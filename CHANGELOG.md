@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.7.1] - 2026-12-30
+### Fixed
+- **Widget Fim de Semana (borda inferior da 8ª linha):** ajuste fino de `-1.5dp` por linha (`row 2dp → 1.5dp`, `marginTop 6dp → 5.5dp`, mantendo `card 7dp`) para exibir a borda arredondada inferior de `15. Butiá` / `16. Canela` inteira, sem vão sobrando nem corte atrás da legenda.
+
 ## [0.7.0] - 2026-12-30
 ### Added
 - **Skill `android-ux-material3`** adicionada em `.agents/skills/android-ux-material3/`.
