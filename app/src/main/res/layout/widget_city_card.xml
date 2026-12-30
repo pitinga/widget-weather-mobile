@@ -4,14 +4,14 @@
     android:layout_width="0dp"
     android:layout_height="match_parent"
     android:layout_weight="1"
-    android:layout_margin="1.5dp"
+    android:layout_margin="1dp"
     android:background="@drawable/bg_card_green"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingLeft="7dp"
-    android:paddingRight="7dp"
-    android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingLeft="6dp"
+    android:paddingRight="6dp"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
     <!-- Header: City name + weekend badge -->
     <LinearLayout
@@ -29,7 +29,7 @@
             android:maxLines="1"
             android:text="1. Porto Alegre"
             android:textColor="#FFF8FAFC"
-            android:textSize="9.5sp"
+            android:textSize="9.8sp"
             android:textStyle="bold" />
 
         <TextView
@@ -39,7 +39,7 @@
             android:layout_marginStart="2dp"
             android:text="&lt;25°C"
             android:textColor="#FF4ADE80"
-            android:textSize="9.5sp"
+            android:textSize="9.8sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -47,7 +47,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -62,14 +62,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Sábado:"
-                android:textColor="#FFCBD5E1"
-                android:textSize="9sp"
+                android:textColor="#FFE2E8F0"
+                android:textSize="9.2sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -78,13 +78,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🌤️"
-                    android:textSize="19sp" />
+                    android:textSize="21sp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginStart="2dp"
                     android:orientation="vertical">
 
                     <TextView
@@ -93,8 +93,8 @@
                         android:layout_height="wrap_content"
                         android:maxLines="1"
                         android:text="--°C"
-                        android:textColor="#FFF8FAFC"
-                        android:textSize="11.5sp"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -103,8 +103,8 @@
                         android:layout_height="wrap_content"
                         android:maxLines="1"
                         android:text="--% chuva"
-                        android:textColor="#FFCBD5E1"
-                        android:textSize="8.5sp" />
+                        android:textColor="#FFD1D5DB"
+                        android:textSize="9sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -112,9 +112,9 @@
         <!-- Vertical divider -->
         <ImageView
             android:layout_width="1dp"
-            android:layout_height="44dp"
-            android:layout_marginLeft="3dp"
-            android:layout_marginRight="3dp"
+            android:layout_height="48dp"
+            android:layout_marginLeft="2.5dp"
+            android:layout_marginRight="2.5dp"
             android:background="#33FFFFFF"
             android:contentDescription="@null" />
 
@@ -129,14 +129,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Domingo:"
-                android:textColor="#FFCBD5E1"
-                android:textSize="9sp"
+                android:textColor="#FFE2E8F0"
+                android:textSize="9.2sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -145,13 +145,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="☀️"
-                    android:textSize="19sp" />
+                    android:textSize="21sp" />
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="3dp"
+                    android:layout_marginStart="2dp"
                     android:orientation="vertical">
 
                     <TextView
@@ -160,8 +160,8 @@
                         android:layout_height="wrap_content"
                         android:maxLines="1"
                         android:text="--°C"
-                        android:textColor="#FFF8FAFC"
-                        android:textSize="11.5sp"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -170,8 +170,8 @@
                         android:layout_height="wrap_content"
                         android:maxLines="1"
                         android:text="--% chance"
-                        android:textColor="#FFCBD5E1"
-                        android:textSize="8.5sp" />
+                        android:textColor="#FFD1D5DB"
+                        android:textSize="9sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

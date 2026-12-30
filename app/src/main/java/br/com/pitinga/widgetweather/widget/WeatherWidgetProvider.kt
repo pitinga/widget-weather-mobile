@@ -29,7 +29,12 @@ class WeatherWidgetProvider : AppWidgetProvider() {
         appWidgetIds.forEach { widgetId ->
             appWidgetManager.updateAppWidget(
                 widgetId,
-                buildRemoteViews(context, cached?.forecasts, cached?.weekendDatesLabel.orEmpty())
+                buildRemoteViews(
+                    context,
+                    cached?.forecasts,
+                    cached?.weekendDatesLabel.orEmpty(),
+                    cached?.sourcesLabel.orEmpty()
+                )
             )
         }
         WeatherWorker.enqueueRefreshNow(context)
@@ -58,7 +63,12 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             ids.forEach { widgetId ->
                 manager.updateAppWidget(
                     widgetId,
-                    buildRemoteViews(context, cached?.forecasts, cached?.weekendDatesLabel.orEmpty())
+                    buildRemoteViews(
+                        context,
+                        cached?.forecasts,
+                        cached?.weekendDatesLabel.orEmpty(),
+                        cached?.sourcesLabel.orEmpty()
+                    )
                 )
             }
         }
@@ -66,16 +76,14 @@ class WeatherWidgetProvider : AppWidgetProvider() {
         private fun buildRemoteViews(
             context: Context,
             forecasts: List<CityForecast>?,
-            weekendDatesLabel: String
+            weekendDatesLabel: String,
+            sourcesLabel: String
         ): RemoteViews {
             val root = RemoteViews(context.packageName, R.layout.widget_weather_grid)
 
-            val footerText = if (weekendDatesLabel.isNotBlank()) {
-                "$weekendDatesLabel  •  Open-Meteo"
-            } else {
-                "Sáb --/-- • Dom --/--  •  Open-Meteo"
-            }
-            root.setTextViewText(R.id.tv_legend_dates, footerText)
+            val datePart = weekendDatesLabel.ifBlank { "Sáb --/-- • Dom --/--" }
+            val sourcePart = sourcesLabel.ifBlank { "CPTEC + ECMWF/GFS/ICON" }
+            root.setTextViewText(R.id.tv_legend_dates, "$datePart  •  $sourcePart")
 
             // Tap anywhere on the widget root triggers immediate background refresh
             val refreshIntent = Intent(context, WeatherWidgetProvider::class.java).apply {
@@ -126,10 +134,14 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 card.setTextViewText(R.id.tv_badge, forecast.headerBadge)
                 card.setTextColor(R.id.tv_badge, badgeColor)
 
-                card.setTextViewText(
-                    R.id.tv_sat_icon,
+                val satEmoji = forecast.saturday.weatherEmoji.ifBlank {
                     WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
-                )
+                }
+                val sunEmoji = forecast.sunday.weatherEmoji.ifBlank {
+                    WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
+                }
+
+                card.setTextViewText(R.id.tv_sat_icon, satEmoji)
                 card.setTextViewText(
                     R.id.tv_sat_temp,
                     "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
@@ -139,10 +151,7 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                     "${forecast.saturday.rainProbability}% chuva"
                 )
 
-                card.setTextViewText(
-                    R.id.tv_sun_icon,
-                    WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
-                )
+                card.setTextViewText(R.id.tv_sun_icon, sunEmoji)
                 card.setTextViewText(
                     R.id.tv_sun_temp,
                     "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"

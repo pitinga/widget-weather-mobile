@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0] - 2026-12-30
+### Added
+- **Multi-fonte ponderada:** **CPTEC/INPE** (`servicos.cptec.inpe.br/XML/cidade/7dias/{id}/previsao.xml`) como fonte **principal (peso 60%)** para todas as 14 cidades do RS + consenso **Open-Meteo multi-modelo (`ECMWF`, `GFS`, `ICON`)** como fonte **auxiliar (peso 40%)** para ajuste fino de temperatura e `%` de chuva.
+- Fallback automático para Open-Meteo multi-modelo caso o CPTEC esteja indisponível ou sem a data desejada.
+- `CptecParser` e testes unitários (`CptecParserTest` + testes de ponderação e média multi-modelo em `WeatherParserTest`).
+- Suporte a assinatura persistente opcional via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`) para permitir atualizar o APK por cima sem desinstalar.
+
+### Changed
+- Espaçamento interno e externo otimizados (`3dp` root, `1dp` card margin), ícones ampliados (`21sp`), temperaturas em destaque (`12sp` branco puro) e legenda inferior exibindo fontes ativas (`CPTEC 60% + ECMWF/GFS/ICON 40%`).
+
 ## [0.1.1] - 2026-12-30
 ### Changed
 - Cards da grade 2×7 agora preenchem a altura da linha (`match_parent`) eliminando os espaços vazios verticais no Motorola Edge 30.

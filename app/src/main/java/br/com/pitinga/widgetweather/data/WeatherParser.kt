@@ -3,10 +3,13 @@ package br.com.pitinga.widgetweather.data
 import br.com.pitinga.widgetweather.model.AlertLevel
 import br.com.pitinga.widgetweather.model.City
 import br.com.pitinga.widgetweather.model.CityForecast
+import br.com.pitinga.widgetweather.model.CptecDayForecast
 import br.com.pitinga.widgetweather.model.DayForecast
 import org.json.JSONArray
+import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -14,22 +17,32 @@ import kotlin.math.roundToInt
 object WeatherParser {
 
     /**
-     * Build a single batched Open-Meteo URL covering all cities.
+     * CPTEC/INPE weight as primary source (60%); Open-Meteo multi-model acts as fine-tuning auxiliary (40%).
+     */
+    const val CPTEC_PRIMARY_WEIGHT = 0.60
+    const val AUX_MODEL_WEIGHT = 0.40
+
+    private val AUX_MODELS = listOf("ecmwf_ifs025", "gfs_seamless", "icon_seamless")
+
+    /**
+     * Build a single batched Open-Meteo URL covering all cities across 3 global models
+     * (ECMWF, GFS, ICON) for auxiliary consensus fine-tuning.
      */
     fun buildOpenMeteoUrl(cities: List<City>, forecastDays: Int = 10): String {
         val lats = cities.joinToString(",") { "%.4f".format(java.util.Locale.US, it.latitude) }
         val lons = cities.joinToString(",") { "%.4f".format(java.util.Locale.US, it.longitude) }
+        val models = AUX_MODELS.joinToString(",")
         return "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$lats" +
             "&longitude=$lons" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&models=$models" +
             "&timezone=America%2FSao_Paulo" +
             "&forecast_days=$forecastDays"
     }
 
     /**
      * Return pair of (saturdayIndex, sundayIndex) inside daily.time array for the upcoming weekend.
-     * On Saturday -> (0, 1). On Sunday -> (6, 7) (next weekend) so both days are valid future/current.
      */
     fun resolveWeekendIndices(dates: List<String>, today: LocalDate? = null): Pair<Int, Int>? {
         val parsed = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -76,51 +89,125 @@ object WeatherParser {
         else -> "☀️"
     }
 
+    /**
+     * Weighted blend where CPTEC/INPE is primary (60%) and Open-Meteo multi-model consensus is auxiliary (40%).
+     * Precipitation probability always comes from Open-Meteo since CPTEC XML does not expose numeric %.
+     */
+    fun blendDayForecast(
+        cptec: CptecDayForecast?,
+        aux: DayForecast,
+        cptecWeight: Double = CPTEC_PRIMARY_WEIGHT
+    ): DayForecast {
+        if (cptec == null) return aux
+        val auxWeight = 1.0 - cptecWeight
+        val blendedMin = (cptec.minTemp * cptecWeight + aux.minTemp * auxWeight).roundToInt()
+        val blendedMax = (cptec.maxTemp * cptecWeight + aux.maxTemp * auxWeight).roundToInt()
+        val emoji = if (cptec.conditionCode.isNotBlank()) {
+            CptecParser.conditionToEmoji(cptec.conditionCode)
+        } else {
+            aux.weatherEmoji.ifBlank { weatherCodeToEmoji(aux.weatherCode) }
+        }
+        return DayForecast(
+            minTemp = min(blendedMin, blendedMax),
+            maxTemp = max(blendedMin, blendedMax),
+            rainProbability = aux.rainProbability,
+            weatherCode = aux.weatherCode,
+            weatherEmoji = emoji
+        )
+    }
+
+    /**
+     * Parse Open-Meteo batch response (supporting both multi-model suffix keys and single-model keys),
+     * optionally blended with CPTEC/INPE daily forecasts keyed by city.cptecId -> date -> CptecDayForecast.
+     */
     fun parseBatchResponse(
         jsonBody: String,
         cities: List<City>,
-        today: LocalDate? = null
+        today: LocalDate? = null,
+        cptecByCityId: Map<Int, Map<String, CptecDayForecast>> = emptyMap()
     ): List<CityForecast> {
         val array = JSONArray(jsonBody)
         val count = min(array.length(), cities.size)
         val results = mutableListOf<CityForecast>()
 
         for (i in 0 until count) {
+            val city = cities[i]
             val daily = array.getJSONObject(i).getJSONObject("daily")
             val timeArr = daily.getJSONArray("time")
             val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
             val (satIdx, sunIdx) = resolveWeekendIndices(dates, today) ?: continue
 
-            val minArr = daily.getJSONArray("temperature_2m_min")
-            val maxArr = daily.getJSONArray("temperature_2m_max")
-            val rainArr = daily.getJSONArray("precipitation_probability_max")
-            val codeArr = daily.getJSONArray("weather_code")
+            val satDate = dates[satIdx]
+            val sunDate = dates[sunIdx]
 
-            val saturday = DayForecast(
-                minTemp = minArr.optDouble(satIdx, 0.0).roundToInt(),
-                maxTemp = maxArr.optDouble(satIdx, 0.0).roundToInt(),
-                rainProbability = rainArr.optDouble(satIdx, 0.0).roundToInt(),
-                weatherCode = codeArr.optInt(satIdx, 0)
-            )
-            val sunday = DayForecast(
-                minTemp = minArr.optDouble(sunIdx, 0.0).roundToInt(),
-                maxTemp = maxArr.optDouble(sunIdx, 0.0).roundToInt(),
-                rainProbability = rainArr.optDouble(sunIdx, 0.0).roundToInt(),
-                weatherCode = codeArr.optInt(sunIdx, 0)
-            )
+            val auxSat = extractAuxDay(daily, satIdx)
+            val auxSun = extractAuxDay(daily, sunIdx)
+
+            val cityCptec = cptecByCityId[city.cptecId].orEmpty()
+            val cptecSat = cityCptec[satDate]
+            val cptecSun = cityCptec[sunDate]
+
+            val saturday = blendDayForecast(cptecSat, auxSat)
+            val sunday = blendDayForecast(cptecSun, auxSun)
+            val usedCptec = cptecSat != null || cptecSun != null
 
             val weekendPeak = max(saturday.maxTemp, sunday.maxTemp)
             results.add(
                 CityForecast(
-                    city = cities[i],
+                    city = city,
                     saturday = saturday,
                     sunday = sunday,
                     alertLevel = classifyAlertLevel(weekendPeak),
-                    headerBadge = formatHeaderBadge(saturday.maxTemp, sunday.maxTemp)
+                    headerBadge = formatHeaderBadge(saturday.maxTemp, sunday.maxTemp),
+                    usedCptec = usedCptec
                 )
             )
         }
         return results
+    }
+
+    private fun extractAuxDay(daily: JSONObject, idx: Int): DayForecast {
+        val minAvg = averageAcrossModels(daily, "temperature_2m_min", idx) ?: 0.0
+        val maxAvg = averageAcrossModels(daily, "temperature_2m_max", idx) ?: 0.0
+        val rainAvg = averageAcrossModels(daily, "precipitation_probability_max", idx) ?: 0.0
+        val code = pickPreferredWeatherCode(daily, idx)
+        return DayForecast(
+            minTemp = minAvg.roundToInt(),
+            maxTemp = maxAvg.roundToInt(),
+            rainProbability = rainAvg.roundToInt().coerceIn(0, 100),
+            weatherCode = code,
+            weatherEmoji = weatherCodeToEmoji(code)
+        )
+    }
+
+    private fun averageAcrossModels(daily: JSONObject, baseKey: String, idx: Int): Double? {
+        val values = mutableListOf<Double>()
+        for (model in AUX_MODELS) {
+            val arr = daily.optJSONArray("${baseKey}_$model") ?: continue
+            if (idx < arr.length() && !arr.isNull(idx)) {
+                val v = arr.optDouble(idx, Double.NaN)
+                if (!v.isNaN()) values.add(v)
+            }
+        }
+        if (values.isNotEmpty()) return values.average()
+
+        // Fallback for standard single-model Open-Meteo response
+        val plain = daily.optJSONArray(baseKey) ?: return null
+        return if (idx < plain.length() && !plain.isNull(idx)) {
+            val v = plain.optDouble(idx, Double.NaN)
+            if (v.isNaN()) null else v
+        } else null
+    }
+
+    private fun pickPreferredWeatherCode(daily: JSONObject, idx: Int): Int {
+        for (model in AUX_MODELS) {
+            val arr = daily.optJSONArray("weather_code_$model") ?: continue
+            if (idx < arr.length() && !arr.isNull(idx)) {
+                return arr.optInt(idx, 0)
+            }
+        }
+        val plain = daily.optJSONArray("weather_code") ?: return 0
+        return if (idx < plain.length() && !plain.isNull(idx)) plain.optInt(idx, 0) else 0
     }
 
     /**
@@ -134,7 +221,7 @@ object WeatherParser {
         val (satIdx, sunIdx) = resolveWeekendIndices(dates, today) ?: return ""
         val sat = LocalDate.parse(dates[satIdx])
         val sun = LocalDate.parse(dates[sunIdx])
-        val fmt = java.time.format.DateTimeFormatter.ofPattern("dd/MM")
+        val fmt = DateTimeFormatter.ofPattern("dd/MM")
         return "Sáb ${sat.format(fmt)} • Dom ${sun.format(fmt)}"
     }
 }

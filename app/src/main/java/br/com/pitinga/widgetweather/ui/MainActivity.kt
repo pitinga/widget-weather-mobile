@@ -89,7 +89,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderPreview(snapshot: WeatherSnapshot) {
         val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
-        tvStatus.text = getString(R.string.status_updated, fmt.format(Date(snapshot.updatedAtMillis)))
+        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))} • ${snapshot.sourcesLabel}"
 
         gridContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
@@ -103,14 +103,14 @@ class MainActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(6) }
+                ).apply { bottomMargin = dp(4) }
             }
 
             for (col in 0..1) {
                 val city = cities.getOrNull(i + col) ?: break
                 val cardView = inflater.inflate(R.layout.widget_city_card, row, false)
                 val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    if (col == 0) marginEnd = dp(3) else marginStart = dp(3)
+                    if (col == 0) marginEnd = dp(2) else marginStart = dp(2)
                 }
                 cardView.layoutParams = lp
 
@@ -129,14 +129,18 @@ class MainActivity : AppCompatActivity() {
                         setTextColor(Color.parseColor(colorHex))
                     }
                     cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
-                        WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+                        forecast.saturday.weatherEmoji.ifBlank {
+                            WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+                        }
                     cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
                         "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
                     cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
                         "${forecast.saturday.rainProbability}% chuva"
 
                     cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
-                        WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
+                        forecast.sunday.weatherEmoji.ifBlank {
+                            WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
+                        }
                     cardView.findViewById<TextView>(R.id.tv_sun_temp).text =
                         "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"
                     cardView.findViewById<TextView>(R.id.tv_sun_rain).text =

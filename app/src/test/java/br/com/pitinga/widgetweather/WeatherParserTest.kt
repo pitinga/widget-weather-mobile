@@ -129,4 +129,77 @@ class WeatherParserTest {
         val label = WeatherParser.extractWeekendDatesLabel(json, LocalDate.parse("2026-12-30"))
         assertEquals("Sáb 02/01 • Dom 03/01", label)
     }
+
+    @Test
+    fun `blendDayForecast gives 60 percent weight to CPTEC and 40 percent to aux`() {
+        val cptec = br.com.pitinga.widgetweather.model.CptecDayForecast(
+            date = "2027-01-02",
+            minTemp = 20,
+            maxTemp = 26,
+            conditionCode = "pn"
+        )
+        val aux = br.com.pitinga.widgetweather.model.DayForecast(
+            minTemp = 22,
+            maxTemp = 31,
+            rainProbability = 45,
+            weatherCode = 61,
+            weatherEmoji = "🌧️"
+        )
+        // min: 0.6*20 + 0.4*22 = 20.8 -> 21
+        // max: 0.6*26 + 0.4*31 = 28.0 -> 28
+        val blended = WeatherParser.blendDayForecast(cptec, aux)
+        assertEquals(21, blended.minTemp)
+        assertEquals(28, blended.maxTemp)
+        assertEquals(45, blended.rainProbability)
+        assertEquals("🌤️", blended.weatherEmoji)
+    }
+
+    @Test
+    fun `parseBatchResponse averages multi-model Open-Meteo keys and blends CPTEC`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min_ecmwf_ifs025": [20,20,20,20,20,20,20,20,20,20],
+                  "temperature_2m_min_gfs_seamless": [20,20,20,22,20,20,20,20,20,20],
+                  "temperature_2m_min_icon_seamless": [20,20,20,24,20,20,20,20,20,20],
+                  "temperature_2m_max_ecmwf_ifs025": [26,26,26,28,28,26,26,26,26,26],
+                  "temperature_2m_max_gfs_seamless": [26,26,26,30,28,26,26,26,26,26],
+                  "temperature_2m_max_icon_seamless": [26,26,26,32,28,26,26,26,26,26],
+                  "precipitation_probability_max_ecmwf_ifs025": [10,10,10,40,20,0,0,0,0,0],
+                  "precipitation_probability_max_gfs_seamless": [10,10,10,60,20,0,0,0,0,0],
+                  "precipitation_probability_max_icon_seamless": [10,10,10,50,20,0,0,0,0,0],
+                  "weather_code_ecmwf_ifs025": [2,2,2,61,2,0,0,0,0,0],
+                  "weather_code_gfs_seamless": [2,2,2,61,2,0,0,0,0,0],
+                  "weather_code_icon_seamless": [2,2,2,61,2,0,0,0,0,0]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        // Aux avg Sat: min=22, max=30, rain=50
+        val cptecMap = mapOf(
+            city.cptecId to mapOf(
+                "2027-01-02" to br.com.pitinga.widgetweather.model.CptecDayForecast("2027-01-02", 20, 25, "pn")
+            )
+        )
+        val parsed = WeatherParser.parseBatchResponse(
+            jsonBody = json,
+            cities = listOf(city),
+            today = LocalDate.parse("2026-12-30"),
+            cptecByCityId = cptecMap
+        )
+        assertEquals(1, parsed.size)
+        val poa = parsed[0]
+        assertTrue(poa.usedCptec)
+        // Sat min: 0.6*20 + 0.4*22 = 20.8 -> 21
+        // Sat max: 0.6*25 + 0.4*30 = 27.0 -> 27
+        assertEquals(21, poa.saturday.minTemp)
+        assertEquals(27, poa.saturday.maxTemp)
+        assertEquals(50, poa.saturday.rainProbability)
+        assertEquals("🌤️", poa.saturday.weatherEmoji)
+    }
 }
