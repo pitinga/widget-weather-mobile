@@ -266,4 +266,104 @@ object WeatherParser {
         val sun = LocalDate.parse(dates[sunIdx])
         return "Sáb ${sat.format(fmt)} • Dom ${sun.format(fmt)}"
     }
+
+    fun shortDayLabelPtBr(date: LocalDate): String {
+        val dow = when (date.dayOfWeek) {
+            DayOfWeek.MONDAY -> "Seg"
+            DayOfWeek.TUESDAY -> "Ter"
+            DayOfWeek.WEDNESDAY -> "Qua"
+            DayOfWeek.THURSDAY -> "Qui"
+            DayOfWeek.FRIDAY -> "Sex"
+            DayOfWeek.SATURDAY -> "Sáb"
+            DayOfWeek.SUNDAY -> "Dom"
+        }
+        return "$dow %02d".format(date.dayOfMonth)
+    }
+
+    /**
+     * Parse Open-Meteo multi-model batch response blended with CPTEC/INPE (60/40)
+     * for the next [dayCount] days starting from [today] (or daily.time[0]).
+     */
+    fun parseMultiDayBatchResponse(
+        jsonBody: String,
+        cities: List<City>,
+        dayCount: Int = 6,
+        today: LocalDate? = null,
+        cptecByCityId: Map<Int, Map<String, CptecDayForecast>> = emptyMap()
+    ): List<br.com.pitinga.widgetweather.model.MultiDayCityForecast> {
+        val array = JSONArray(jsonBody)
+        val count = min(array.length(), cities.size)
+        val results = mutableListOf<br.com.pitinga.widgetweather.model.MultiDayCityForecast>()
+
+        for (i in 0 until count) {
+            val city = cities[i]
+            val daily = array.getJSONObject(i).getJSONObject("daily")
+            val timeArr = daily.getJSONArray("time")
+            val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
+            val parsedDates = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+            if (parsedDates.isEmpty()) continue
+
+            val startIdx = resolveStartIndex(parsedDates, today)
+            val endIdx = min(startIdx + dayCount, parsedDates.size)
+            val cityCptec = cptecByCityId[city.cptecId].orEmpty()
+
+            val namedDays = mutableListOf<br.com.pitinga.widgetweather.model.NamedDayForecast>()
+            var anyCptec = false
+
+            for (idx in startIdx until endIdx) {
+                val iso = dates[idx]
+                val aux = extractAuxDay(daily, idx)
+                val cptec = cityCptec[iso]
+                if (cptec != null) anyCptec = true
+                val blended = blendDayForecast(cptec, aux)
+                namedDays.add(
+                    br.com.pitinga.widgetweather.model.NamedDayForecast(
+                        isoDate = iso,
+                        shortLabel = shortDayLabelPtBr(parsedDates[idx]),
+                        forecast = blended
+                    )
+                )
+            }
+
+            if (namedDays.isEmpty()) continue
+            val maxTemps = namedDays.map { it.forecast.maxTemp }
+            val peak = maxTemps.maxOrNull() ?: 0
+            val lowMax = maxTemps.minOrNull() ?: 0
+            val badge = if (peak < 25) "<25°C" else "$lowMax°-${peak}°C"
+
+            results.add(
+                br.com.pitinga.widgetweather.model.MultiDayCityForecast(
+                    city = city,
+                    days = namedDays,
+                    alertLevel = classifyAlertLevel(peak),
+                    headerBadge = badge,
+                    usedCptec = anyCptec
+                )
+            )
+        }
+        return results
+    }
+
+    /**
+     * Format range label for the 6-day widget legend (e.g. "Qua 30/12 – Seg 04/01").
+     */
+    fun extractMultiDayRangeLabel(
+        jsonBody: String,
+        dayCount: Int = 6,
+        today: LocalDate? = null
+    ): String {
+        val array = JSONArray(jsonBody)
+        if (array.length() == 0) return ""
+        val timeArr = array.getJSONObject(0).getJSONObject("daily").getJSONArray("time")
+        val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
+        val parsed = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (parsed.isEmpty()) return ""
+        val startIdx = resolveStartIndex(parsed, today)
+        val endIdx = min(startIdx + dayCount, parsed.size) - 1
+        if (endIdx < startIdx) return ""
+        val fmt = DateTimeFormatter.ofPattern("dd/MM")
+        val startLabel = shortDayLabelPtBr(parsed[startIdx]).substringBefore(" ") + " " + parsed[startIdx].format(fmt)
+        val endLabel = shortDayLabelPtBr(parsed[endIdx]).substringBefore(" ") + " " + parsed[endIdx].format(fmt)
+        return "$startLabel – $endLabel"
+    }
 }

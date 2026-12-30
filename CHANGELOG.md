@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.0] - 2026-12-30
+### Added
+- **Segundo widget nativo — `Clima RS — Próximos 6 Dias` (`SixDayWidgetProvider` + `SixDayWidgetService`):** 1 cidade por linha com **6 dias consecutivos a partir de hoje**, temperaturas lado a lado (`21°-26°`), ícone, `% chuva`, bordas dinâmicas verde/amarelo/vermelho, rolagem vertical (`ListView`) e toque para atualizar.
+- **Duas listas de cidades completamente independentes (`CityStore` + `WidgetListType`):**
+  - **`Lista FDS`** (preserva as cidades já salvas da `v0.4.1`).
+  - **`Lista 6 Dias`** (armazenamento, busca, ordenação e cache próprios).
+- **Abas em `MainActivity` e `CitiesActivity`:** alternância rápida entre **`Fim de Semana`** e **`Próximos 6 Dias`**, com botões **Cidades**, **Atualizar** e **Fixar** atuando sobre a lista/widget selecionado.
+- **Sincronização dupla no `WeatherWorker`** e caches independentes em `WeatherRepository`.
+- Testes unitários para `parseMultiDayBatchResponse` e `extractMultiDayRangeLabel`.
+
 ## [0.4.1] - 2026-12-30
 ### Added
 - **Modo domingo (hoje):** quando o dia atual no fuso `America/Sao_Paulo` for **domingo**, o widget e o app exibem **somente a previsão de domingo (`Domingo (Hoje):`)**, sem pular para o próximo fim de semana.

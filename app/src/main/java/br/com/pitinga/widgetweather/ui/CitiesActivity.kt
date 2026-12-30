@@ -1,6 +1,8 @@
 package br.com.pitinga.widgetweather.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,22 +21,29 @@ import br.com.pitinga.widgetweather.data.CityStore
 import br.com.pitinga.widgetweather.data.CptecCityMatch
 import br.com.pitinga.widgetweather.data.WeatherWorker
 import br.com.pitinga.widgetweather.model.City
+import br.com.pitinga.widgetweather.model.WidgetListType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Lets the user search Brazilian cities directly from CPTEC/INPE,
- * add/remove/reorder them, or reset to the default 14 RS cities.
+ * Manages two completely independent city lists backed by CPTEC/INPE search:
+ * - Lista FDS (WidgetListType.WEEKEND)
+ * - Lista 6 Dias (WidgetListType.SIX_DAY)
  */
 class CitiesActivity : AppCompatActivity() {
 
     private lateinit var cityStore: CityStore
     private lateinit var etSearch: EditText
     private lateinit var tvSearchStatus: TextView
+    private lateinit var tvActiveListTitle: TextView
     private lateinit var btnClearSearch: Button
+    private lateinit var tabWeekend: Button
+    private lateinit var tabSixDay: Button
     private lateinit var searchResultsContainer: LinearLayout
     private lateinit var activeCitiesContainer: LinearLayout
+
+    private var currentListType: WidgetListType = WidgetListType.WEEKEND
     private val activeCities = mutableListOf<City>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,12 +53,21 @@ class CitiesActivity : AppCompatActivity() {
         cityStore = CityStore(this)
         etSearch = findViewById(R.id.et_search_city)
         tvSearchStatus = findViewById(R.id.tv_search_status)
+        tvActiveListTitle = findViewById(R.id.tv_active_list_title)
         btnClearSearch = findViewById(R.id.btn_clear_search)
+        tabWeekend = findViewById(R.id.tab_cities_weekend)
+        tabSixDay = findViewById(R.id.tab_cities_six_day)
         searchResultsContainer = findViewById(R.id.search_results_container)
         activeCitiesContainer = findViewById(R.id.active_cities_container)
 
-        activeCities.addAll(cityStore.loadCities())
-        renderActiveCities()
+        intent.getStringExtra(EXTRA_LIST_TYPE)?.let { raw ->
+            currentListType = runCatching { WidgetListType.valueOf(raw) }.getOrDefault(WidgetListType.WEEKEND)
+        }
+
+        tabWeekend.setOnClickListener { switchList(WidgetListType.WEEKEND) }
+        tabSixDay.setOnClickListener { switchList(WidgetListType.SIX_DAY) }
+
+        loadCurrentList()
 
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -68,18 +86,46 @@ class CitiesActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_reset_cities).setOnClickListener {
             activeCities.clear()
-            activeCities.addAll(cityStore.resetToDefault())
+            activeCities.addAll(cityStore.resetToDefault(currentListType))
             clearSearchDropdown()
             renderActiveCities()
             WeatherWorker.enqueueRefreshNow(this)
-            Toast.makeText(this, "Lista padrão (14 RS) restaurada", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Padrão (14 RS) restaurado em ${currentListType.label}", Toast.LENGTH_SHORT).show()
         }
 
         findViewById<Button>(R.id.btn_done_cities).setOnClickListener {
-            cityStore.saveCities(activeCities)
+            cityStore.saveCities(activeCities, currentListType)
             WeatherWorker.enqueueRefreshNow(this)
             finish()
         }
+    }
+
+    private fun switchList(target: WidgetListType) {
+        if (currentListType == target) return
+        cityStore.saveCities(activeCities, currentListType)
+        currentListType = target
+        clearSearchDropdown()
+        loadCurrentList()
+    }
+
+    private fun loadCurrentList() {
+        val activeBg = ColorStateList.valueOf(Color.parseColor("#2563EB"))
+        val inactiveBg = ColorStateList.valueOf(Color.parseColor("#1E293B"))
+        if (currentListType == WidgetListType.WEEKEND) {
+            tabWeekend.backgroundTintList = activeBg
+            tabWeekend.setTextColor(Color.WHITE)
+            tabSixDay.backgroundTintList = inactiveBg
+            tabSixDay.setTextColor(Color.parseColor("#CBD5E1"))
+        } else {
+            tabSixDay.backgroundTintList = activeBg
+            tabSixDay.setTextColor(Color.WHITE)
+            tabWeekend.backgroundTintList = inactiveBg
+            tabWeekend.setTextColor(Color.parseColor("#CBD5E1"))
+        }
+        tvActiveListTitle.text = "Suas cidades (${currentListType.label}):"
+        activeCities.clear()
+        activeCities.addAll(cityStore.loadCities(currentListType))
+        renderActiveCities()
     }
 
     private fun hideKeyboard() {
@@ -160,10 +206,14 @@ class CitiesActivity : AppCompatActivity() {
             }
             result.onSuccess { city ->
                 activeCities.add(city)
-                cityStore.saveCities(activeCities)
+                cityStore.saveCities(activeCities, currentListType)
                 renderActiveCities()
                 clearSearchDropdown()
-                Toast.makeText(this@CitiesActivity, "${city.name} adicionada", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@CitiesActivity,
+                    "${city.name} adicionada em ${currentListType.label}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }.onFailure { err ->
                 btnAdd.isEnabled = true
                 btnAdd.text = "+"
@@ -215,7 +265,11 @@ class CitiesActivity : AppCompatActivity() {
         val normalized = activeCities.mapIndexed { idx, c -> c.copy(number = idx + 1) }
         activeCities.clear()
         activeCities.addAll(normalized)
-        cityStore.saveCities(activeCities)
+        cityStore.saveCities(activeCities, currentListType)
         renderActiveCities()
+    }
+
+    companion object {
+        const val EXTRA_LIST_TYPE = "extra_list_type"
     }
 }

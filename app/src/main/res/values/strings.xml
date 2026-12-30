@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Rota Clima RS</string>
-    <string name="widget_name">Clima RS (Tela Cheia)</string>
-    <string name="widget_description">Grade 2x7 com previsão de fim de semana para 14 cidades do RS via Open-Meteo.</string>
+    <string name="widget_name">Clima RS — Fim de Semana</string>
+    <string name="widget_description">Grade 2x7 com previsão de fim de semana (lista própria) via CPTEC + Open-Meteo.</string>
+    <string name="widget_6d_name">Clima RS — Próximos 6 Dias</string>
+    <string name="widget_6d_description">1 cidade por linha com previsão dos próximos 6 dias (lista independente) via CPTEC + Open-Meteo.</string>
     <string name="btn_refresh">Atualizar</string>
     <string name="btn_pin_widget">Fixar Widget</string>
     <string name="status_updating">Atualizando previsão...</string>

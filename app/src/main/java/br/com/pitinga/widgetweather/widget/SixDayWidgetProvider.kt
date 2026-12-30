@@ -1,0 +1,103 @@
+package br.com.pitinga.widgetweather.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.RemoteViews
+import android.widget.Toast
+import br.com.pitinga.widgetweather.R
+import br.com.pitinga.widgetweather.data.WeatherRepository
+import br.com.pitinga.widgetweather.data.WeatherWorker
+
+class SixDayWidgetProvider : AppWidgetProvider() {
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        WeatherWorker.schedulePeriodic(context)
+        val cached = WeatherRepository(context).loadCachedSixDay()
+        appWidgetIds.forEach { widgetId ->
+            updateSingleWidget(
+                context = context,
+                appWidgetManager = appWidgetManager,
+                appWidgetId = widgetId,
+                dateRangeLabel = cached?.dateRangeLabel.orEmpty(),
+                sourcesLabel = cached?.sourcesLabel.orEmpty()
+            )
+        }
+        WeatherWorker.enqueueRefreshNow(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == ACTION_REFRESH) {
+            Toast.makeText(context, "Atualizando previsão (6 dias)...", Toast.LENGTH_SHORT).show()
+            WeatherWorker.enqueueRefreshNow(context)
+        }
+    }
+
+    companion object {
+        const val ACTION_REFRESH = "br.com.pitinga.widgetweather.ACTION_REFRESH_6D"
+
+        fun updateAllWidgets(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, SixDayWidgetProvider::class.java)
+            val ids = manager.getAppWidgetIds(component)
+            if (ids.isEmpty()) return
+            val cached = WeatherRepository(context).loadCachedSixDay()
+            ids.forEach { widgetId ->
+                updateSingleWidget(
+                    context = context,
+                    appWidgetManager = manager,
+                    appWidgetId = widgetId,
+                    dateRangeLabel = cached?.dateRangeLabel.orEmpty(),
+                    sourcesLabel = cached?.sourcesLabel.orEmpty()
+                )
+            }
+            @Suppress("DEPRECATION")
+            manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
+        }
+
+        private fun updateSingleWidget(
+            context: Context,
+            appWidgetManager: AppWidgetManager,
+            appWidgetId: Int,
+            dateRangeLabel: String,
+            sourcesLabel: String
+        ) {
+            val root = RemoteViews(context.packageName, R.layout.widget_weather_grid)
+
+            val serviceIntent = Intent(context, SixDayWidgetService::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
+            }
+            @Suppress("DEPRECATION")
+            root.setRemoteAdapter(R.id.widget_list, serviceIntent)
+
+            val datePart = dateRangeLabel.ifBlank { "Próximos 6 dias" }
+            val sourcePart = sourcesLabel.ifBlank { "CPTEC + ECMWF/GFS/ICON" }
+            root.setTextViewText(R.id.tv_legend_dates, "$datePart  •  $sourcePart")
+
+            val refreshIntent = Intent(context, SixDayWidgetProvider::class.java).apply {
+                action = ACTION_REFRESH
+            }
+            val refreshPending = PendingIntent.getBroadcast(
+                context,
+                1,
+                refreshIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            root.setOnClickPendingIntent(R.id.widget_root, refreshPending)
+            root.setOnClickPendingIntent(R.id.legend_bar, refreshPending)
+            root.setPendingIntentTemplate(R.id.widget_list, refreshPending)
+
+            appWidgetManager.updateAppWidget(appWidgetId, root)
+        }
+    }
+}

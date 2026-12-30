@@ -239,4 +239,40 @@ class WeatherParserTest {
         val label = WeatherParser.extractWeekendDatesLabel(json, LocalDate.parse("2027-01-03"))
         assertEquals("Dom 03/01 (Hoje)", label)
     }
+
+    @Test
+    fun `parseMultiDayBatchResponse parses 6 consecutive days and range label`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min": [21,20,19,21,20,21,20,19,18,18],
+                  "temperature_2m_max": [26,27,26,26,28,31,29,28,27,26],
+                  "precipitation_probability_max": [60,30,20,33,34,12,15,20,10,5],
+                  "weather_code": [61,2,2,2,2,0,1,2,0,0]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        val parsed = WeatherParser.parseMultiDayBatchResponse(
+            jsonBody = json,
+            cities = listOf(city),
+            dayCount = 6,
+            today = LocalDate.parse("2026-12-30")
+        )
+        assertEquals(1, parsed.size)
+        val poa = parsed[0]
+        assertEquals(6, poa.days.size)
+        assertEquals("Qua 30", poa.days[0].shortLabel)
+        assertEquals("Seg 04", poa.days[5].shortLabel)
+        assertEquals(AlertLevel.HOT, poa.alertLevel)
+        assertEquals("26°-31°C", poa.headerBadge)
+
+        val range = WeatherParser.extractMultiDayRangeLabel(json, 6, LocalDate.parse("2026-12-30"))
+        assertEquals("Qua 30/12 – Seg 04/01", range)
+    }
 }

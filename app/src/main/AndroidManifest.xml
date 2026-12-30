@@ -44,5 +44,24 @@
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
+        <receiver
+            android:name=".widget.SixDayWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_6d_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="br.com.pitinga.widgetweather.ACTION_REFRESH_6D" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/six_day_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".widget.SixDayWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
     </application>
 </manifest>

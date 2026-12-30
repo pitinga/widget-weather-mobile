@@ -44,6 +44,40 @@
             android:textSize="11.5sp" />
     </LinearLayout>
 
+    <!-- Selector for which independent widget city list is being edited -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+
+        <Button
+            android:id="@+id/tab_cities_weekend"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="3dp"
+            android:backgroundTint="#FF2563EB"
+            android:padding="0dp"
+            android:text="Lista FDS"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/tab_cities_six_day"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="3dp"
+            android:backgroundTint="#FF1E293B"
+            android:padding="0dp"
+            android:text="Lista 6 Dias"
+            android:textAllCaps="false"
+            android:textColor="#FFCBD5E1"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -131,11 +165,12 @@
                 android:paddingBottom="8dp" />
 
             <TextView
+                android:id="@+id/tv_active_list_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
-                android:text="Suas cidades no widget:"
+                android:text="Suas cidades (Fim de Semana):"
                 android:textColor="#FFE2E8F0"
                 android:textSize="13sp"
                 android:textStyle="bold" />

@@ -3,23 +3,24 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `d793572` (`v0.4.0`)
-- **Objetivo autorizado:** Implementar o **modo domingo (hoje)** (`v0.4.1`): quando o dia atual no fuso `America/Sao_Paulo` for domingo, exibir apenas a previsão de domingo (`Domingo (Hoje):`) sem pular para o próximo fim de semana.
+- **Commit de referência:** `860417c` (`v0.4.1`)
+- **Objetivo autorizado:** Implementar o segundo widget nativo (**`Clima RS — Próximos 6 Dias`**, 1 cidade por linha, temperaturas lado a lado `21°-26°`, rolável `ListView`) com **duas listas de cidades totalmente independentes** (`Lista FDS` e `Lista 6 Dias`) (`v0.5.0`).
 
-## Mudanças realizadas (`v0.4.1`)
-- `model/City.kt`: adicionado `isSundayOnly: Boolean = false` em `CityForecast`.
-- `data/WeatherParser.kt`: adicionados `resolveTodaySundayIndex`, `formatSingleDayBadge`, tratamento `isSundayOnly` em `parseBatchResponse` e formato `"Dom dd/MM (Hoje)"` em `extractWeekendDatesLabel`.
-- `data/WeatherRepository.kt`: passa `LocalDate.now(ZoneId.of("America/Sao_Paulo"))` tanto no `loadCached` quanto no `fetchAndCache`.
-- `res/layout/widget_list_row.xml` e `res/layout/widget_city_card.xml`: adicionados IDs para o bloco de sábado, divisória e rótulo de domingo.
-- `widget/WeatherWidgetService.kt` e `ui/MainActivity.kt`: escondem coluna de sábado e divisória e exibem `"Domingo (Hoje):"` quando `isSundayOnly == true`.
-- `app/src/test/.../WeatherParserTest.kt`: novo teste cobrindo modo domingo.
-- `app/build.gradle.kts`: `versionCode = 7`, `versionName = "0.4.1"`.
+## Mudanças realizadas (`v0.5.0`)
+- `model/City.kt`: adicionados `WidgetListType` (`WEEKEND`, `SIX_DAY`), `NamedDayForecast`, `MultiDayCityForecast` e `MultiDayWeatherSnapshot`.
+- `data/CityStore.kt`: duas chaves independentes (`selected_cities` preservada para FDS e `selected_cities_6d` para 6 dias).
+- `data/WeatherParser.kt`: `shortDayLabelPtBr`, `parseMultiDayBatchResponse` e `extractMultiDayRangeLabel`.
+- `data/WeatherRepository.kt` e `data/WeatherWorker.kt`: caches separados e sincronização de ambos os widgets.
+- `widget/SixDayWidgetProvider.kt`, `widget/SixDayWidgetService.kt`, `res/layout/widget_six_day_card.xml`, `res/xml/six_day_widget_info.xml`, `AndroidManifest.xml`, `res/values/strings.xml`.
+- `ui/MainActivity.kt`, `res/layout/activity_main.xml`, `ui/CitiesActivity.kt`, `res/layout/activity_cities.xml`: abas independentes (`Fim de Semana` | `Próximos 6 Dias` e `Lista FDS` | `Lista 6 Dias`) com **Cidades**, **Atualizar** e **Fixar** contextualizados.
+- `app/build.gradle.kts`: `versionCode = 8`, `versionName = "0.5.0"`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 08s, **0 warnings**.
-- JUnit: **17 testes (`CptecParserTest`: 5, `WeatherParserTest`: 12), 0 falhas, 0 erros, 0 ignorados**.
-- Teste em aparelho físico Motorola Edge 30 no domingo real: **NOT RUN**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m.
+- JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
+- Aviso menor de compilador em `WeatherParser.kt:271` (interop Java nullable em `date.dayOfWeek`).
+- Teste em aparelho físico Motorola Edge 30 (`v0.5.0`): **NOT RUN**.
 
 ## Próximo passo
-Baixar o APK `v0.4.1` e instalar direto por cima da `v0.4.0` (mesma chave persistente).
+Instalar a `v0.5.0` por cima da `v0.4.1`, testar a aba **`Próximos 6 Dias`**, editar a **`Lista 6 Dias`** separadamente da **`Lista FDS`** e fixar o segundo widget na tela inicial.

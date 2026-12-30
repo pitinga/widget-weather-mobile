@@ -6,6 +6,11 @@ enum class AlertLevel {
     HOT         // > 30°C (vermelho)
 }
 
+enum class WidgetListType(val prefKey: String, val label: String) {
+    WEEKEND("selected_cities", "Fim de Semana"),
+    SIX_DAY("selected_cities_6d", "Próximos 6 Dias")
+}
+
 data class City(
     val number: Int,
     val name: String,
@@ -25,6 +30,12 @@ data class DayForecast(
     val weatherEmoji: String = ""
 )
 
+data class NamedDayForecast(
+    val isoDate: String,
+    val shortLabel: String, // e.g. "Qua 30"
+    val forecast: DayForecast
+)
+
 data class CptecDayForecast(
     val date: String,
     val minTemp: Int,
@@ -42,10 +53,25 @@ data class CityForecast(
     val isSundayOnly: Boolean = false
 )
 
+data class MultiDayCityForecast(
+    val city: City,
+    val days: List<NamedDayForecast>,
+    val alertLevel: AlertLevel,
+    val headerBadge: String,
+    val usedCptec: Boolean = false
+)
+
 data class WeatherSnapshot(
     val updatedAtMillis: Long,
     val forecasts: List<CityForecast>,
     val weekendDatesLabel: String = "",
+    val sourcesLabel: String = "Open-Meteo"
+)
+
+data class MultiDayWeatherSnapshot(
+    val updatedAtMillis: Long,
+    val forecasts: List<MultiDayCityForecast>,
+    val dateRangeLabel: String = "",
     val sourcesLabel: String = "Open-Meteo"
 )
 

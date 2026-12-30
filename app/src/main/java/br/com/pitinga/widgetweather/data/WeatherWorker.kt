@@ -20,9 +20,11 @@ class WeatherWorker(
 
     override suspend fun doWork(): Result {
         val repo = WeatherRepository(applicationContext)
-        val fetchResult = repo.fetchAndCache()
+        val weekendResult = repo.fetchAndCache()
+        val sixDayResult = repo.fetchAndCacheSixDay()
         WeatherWidgetProvider.updateAllWidgets(applicationContext)
-        return if (fetchResult.isSuccess) Result.success() else Result.retry()
+        br.com.pitinga.widgetweather.widget.SixDayWidgetProvider.updateAllWidgets(applicationContext)
+        return if (weekendResult.isSuccess || sixDayResult.isSuccess) Result.success() else Result.retry()
     }
 
     companion object {

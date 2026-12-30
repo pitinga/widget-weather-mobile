@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,7 +19,10 @@ import br.com.pitinga.widgetweather.data.WeatherParser
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.data.WeatherWorker
 import br.com.pitinga.widgetweather.model.AlertLevel
+import br.com.pitinga.widgetweather.model.MultiDayWeatherSnapshot
 import br.com.pitinga.widgetweather.model.WeatherSnapshot
+import br.com.pitinga.widgetweather.model.WidgetListType
+import br.com.pitinga.widgetweather.widget.SixDayWidgetProvider
 import br.com.pitinga.widgetweather.widget.WeatherWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,7 +37,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cityStore: CityStore
     private lateinit var tvStatus: TextView
     private lateinit var gridContainer: LinearLayout
-    private var lastCitySignature: String = ""
+    private lateinit var tabWeekend: Button
+    private lateinit var tabSixDay: Button
+
+    private var activeTab: WidgetListType = WidgetListType.WEEKEND
+    private var lastSignatureWeekend: String = ""
+    private var lastSignatureSixDay: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,60 +52,125 @@ class MainActivity : AppCompatActivity() {
         cityStore = CityStore(this)
         tvStatus = findViewById(R.id.tv_status)
         gridContainer = findViewById(R.id.preview_grid_container)
+        tabWeekend = findViewById(R.id.tab_weekend)
+        tabSixDay = findViewById(R.id.tab_six_day)
 
         WeatherWorker.schedulePeriodic(this)
 
+        tabWeekend.setOnClickListener { switchTab(WidgetListType.WEEKEND) }
+        tabSixDay.setOnClickListener { switchTab(WidgetListType.SIX_DAY) }
+
         findViewById<Button>(R.id.btn_cities).setOnClickListener {
-            startActivity(Intent(this, CitiesActivity::class.java))
+            val intent = Intent(this, CitiesActivity::class.java).apply {
+                putExtra(CitiesActivity.EXTRA_LIST_TYPE, activeTab.name)
+            }
+            startActivity(intent)
         }
 
         findViewById<Button>(R.id.btn_refresh).setOnClickListener {
-            refreshForecast()
+            refreshActiveTab()
         }
 
         findViewById<Button>(R.id.btn_pin_widget).setOnClickListener {
-            requestPinWidget()
+            requestPinWidget(activeTab)
         }
 
-        lastCitySignature = currentCitySignature()
-        val cached = repository.loadCached()
-        if (cached != null) {
-            renderPreview(cached)
-        } else {
-            refreshForecast()
-        }
+        lastSignatureWeekend = signatureFor(WidgetListType.WEEKEND)
+        lastSignatureSixDay = signatureFor(WidgetListType.SIX_DAY)
+
+        updateTabStyles()
+        renderActiveFromCacheOrFetch()
     }
 
     override fun onResume() {
         super.onResume()
-        val sig = currentCitySignature()
-        if (lastCitySignature.isNotEmpty() && sig != lastCitySignature) {
-            lastCitySignature = sig
-            refreshForecast()
+        val sigW = signatureFor(WidgetListType.WEEKEND)
+        val sig6 = signatureFor(WidgetListType.SIX_DAY)
+        val weekendChanged = lastSignatureWeekend.isNotEmpty() && sigW != lastSignatureWeekend
+        val sixDayChanged = lastSignatureSixDay.isNotEmpty() && sig6 != lastSignatureSixDay
+        lastSignatureWeekend = sigW
+        lastSignatureSixDay = sig6
+
+        if (weekendChanged && activeTab == WidgetListType.WEEKEND) {
+            refreshActiveTab()
+        } else if (sixDayChanged && activeTab == WidgetListType.SIX_DAY) {
+            refreshActiveTab()
         }
     }
 
-    private fun currentCitySignature(): String =
-        cityStore.loadCities().joinToString(",") { "${it.cptecId}:${it.name}" }
+    private fun switchTab(type: WidgetListType) {
+        if (activeTab == type) return
+        activeTab = type
+        updateTabStyles()
+        renderActiveFromCacheOrFetch()
+    }
 
-    private fun refreshForecast() {
+    private fun updateTabStyles() {
+        val activeBg = android.content.res.ColorStateList.valueOf(Color.parseColor("#2563EB"))
+        val inactiveBg = android.content.res.ColorStateList.valueOf(Color.parseColor("#1E293B"))
+        if (activeTab == WidgetListType.WEEKEND) {
+            tabWeekend.backgroundTintList = activeBg
+            tabWeekend.setTextColor(Color.WHITE)
+            tabSixDay.backgroundTintList = inactiveBg
+            tabSixDay.setTextColor(Color.parseColor("#CBD5E1"))
+        } else {
+            tabSixDay.backgroundTintList = activeBg
+            tabSixDay.setTextColor(Color.WHITE)
+            tabWeekend.backgroundTintList = inactiveBg
+            tabWeekend.setTextColor(Color.parseColor("#CBD5E1"))
+        }
+    }
+
+    private fun renderActiveFromCacheOrFetch() {
+        when (activeTab) {
+            WidgetListType.WEEKEND -> {
+                val cached = repository.loadCached()
+                if (cached != null) renderWeekendPreview(cached) else refreshActiveTab()
+            }
+            WidgetListType.SIX_DAY -> {
+                val cached = repository.loadCachedSixDay()
+                if (cached != null) renderSixDayPreview(cached) else refreshActiveTab()
+            }
+        }
+    }
+
+    private fun signatureFor(type: WidgetListType): String =
+        cityStore.loadCities(type).joinToString(",") { "${it.cptecId}:${it.name}" }
+
+    private fun refreshActiveTab() {
         tvStatus.text = getString(R.string.status_updating)
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.IO) {
-                repository.fetchAndCache()
-            }
-            result.onSuccess { snapshot ->
-                renderPreview(snapshot)
-                WeatherWidgetProvider.updateAllWidgets(this@MainActivity)
-            }.onFailure { err ->
-                tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+            when (activeTab) {
+                WidgetListType.WEEKEND -> {
+                    val result = withContext(Dispatchers.IO) { repository.fetchAndCache() }
+                    result.onSuccess { snapshot ->
+                        renderWeekendPreview(snapshot)
+                        WeatherWidgetProvider.updateAllWidgets(this@MainActivity)
+                    }.onFailure { err ->
+                        tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+                    }
+                }
+                WidgetListType.SIX_DAY -> {
+                    val result = withContext(Dispatchers.IO) { repository.fetchAndCacheSixDay() }
+                    result.onSuccess { snapshot ->
+                        renderSixDayPreview(snapshot)
+                        SixDayWidgetProvider.updateAllWidgets(this@MainActivity)
+                    }.onFailure { err ->
+                        tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+                    }
+                }
             }
         }
     }
 
-    private fun requestPinWidget() {
+    private fun requestPinWidget(type: WidgetListType) {
         val manager = AppWidgetManager.getInstance(this)
-        val provider = ComponentName(this, WeatherWidgetProvider::class.java)
+        val providerClass = if (type == WidgetListType.WEEKEND) {
+            WeatherWidgetProvider::class.java
+        } else {
+            SixDayWidgetProvider::class.java
+        }
+        val provider = ComponentName(this, providerClass)
         if (manager.isRequestPinAppWidgetSupported) {
             manager.requestPinAppWidget(provider, null, null)
         } else {
@@ -108,14 +182,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderPreview(snapshot: WeatherSnapshot) {
+    private fun renderWeekendPreview(snapshot: WeatherSnapshot) {
         val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
-        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))} • ${snapshot.sourcesLabel}"
+        val dates = if (snapshot.weekendDatesLabel.isNotBlank()) " • ${snapshot.weekendDatesLabel}" else ""
+        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))}$dates • ${snapshot.sourcesLabel}"
 
         gridContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
         val byNumber = snapshot.forecasts.associateBy { it.city.number }
-        val cities = cityStore.loadCities()
+        val cities = cityStore.loadCities(WidgetListType.WEEKEND)
 
         var i = 0
         while (i < cities.size) {
@@ -130,7 +205,7 @@ class MainActivity : AppCompatActivity() {
             for (col in 0..1) {
                 val city = cities.getOrNull(i + col)
                 if (city == null) {
-                    val spacer = android.view.View(this).apply {
+                    val spacer = View(this).apply {
                         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                             marginStart = dp(2)
                         }
@@ -147,27 +222,22 @@ class MainActivity : AppCompatActivity() {
                 val forecast = byNumber[city.number]
                 cardView.findViewById<TextView>(R.id.tv_city_name).text = city.displayTitle
                 if (forecast != null) {
-                    val (bgRes, colorHex) = when (forecast.alertLevel) {
-                        AlertLevel.IDEAL -> R.drawable.bg_card_green to "#4ADE80"
-                        AlertLevel.ATTENTION -> R.drawable.bg_card_yellow to "#FACC15"
-                        AlertLevel.HOT -> R.drawable.bg_card_red to "#F87171"
-                    }
-                    cardView.findViewById<LinearLayout>(R.id.card_container)
-                        .setBackgroundResource(bgRes)
+                    val (bgRes, colorHex) = alertStyle(forecast.alertLevel)
+                    cardView.findViewById<LinearLayout>(R.id.card_container).setBackgroundResource(bgRes)
                     cardView.findViewById<TextView>(R.id.tv_badge).apply {
                         text = forecast.headerBadge
                         setTextColor(Color.parseColor(colorHex))
                     }
-                    val satBlock = cardView.findViewById<android.view.View>(R.id.sat_block)
-                    val divider = cardView.findViewById<android.view.View>(R.id.day_divider)
+                    val satBlock = cardView.findViewById<View>(R.id.sat_block)
+                    val divider = cardView.findViewById<View>(R.id.day_divider)
                     val sunLabel = cardView.findViewById<TextView>(R.id.tv_sun_label)
                     if (forecast.isSundayOnly) {
-                        satBlock.visibility = android.view.View.GONE
-                        divider.visibility = android.view.View.GONE
+                        satBlock.visibility = View.GONE
+                        divider.visibility = View.GONE
                         sunLabel.text = "Domingo (Hoje):"
                     } else {
-                        satBlock.visibility = android.view.View.VISIBLE
-                        divider.visibility = android.view.View.VISIBLE
+                        satBlock.visibility = View.VISIBLE
+                        divider.visibility = View.VISIBLE
                         sunLabel.text = "Domingo:"
                         cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
                             forecast.saturday.weatherEmoji.ifBlank {
@@ -193,6 +263,60 @@ class MainActivity : AppCompatActivity() {
             gridContainer.addView(row)
             i += 2
         }
+    }
+
+    private fun renderSixDayPreview(snapshot: MultiDayWeatherSnapshot) {
+        val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
+        val dates = if (snapshot.dateRangeLabel.isNotBlank()) " • ${snapshot.dateRangeLabel}" else ""
+        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))}$dates • ${snapshot.sourcesLabel}"
+
+        gridContainer.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val byNumber = snapshot.forecasts.associateBy { it.city.number }
+        val cities = cityStore.loadCities(WidgetListType.SIX_DAY)
+
+        val dayIds = listOf(
+            Triple(R.id.d0_label, R.id.d0_icon, R.id.d0_temp to R.id.d0_rain),
+            Triple(R.id.d1_label, R.id.d1_icon, R.id.d1_temp to R.id.d1_rain),
+            Triple(R.id.d2_label, R.id.d2_icon, R.id.d2_temp to R.id.d2_rain),
+            Triple(R.id.d3_label, R.id.d3_icon, R.id.d3_temp to R.id.d3_rain),
+            Triple(R.id.d4_label, R.id.d4_icon, R.id.d4_temp to R.id.d4_rain),
+            Triple(R.id.d5_label, R.id.d5_icon, R.id.d5_temp to R.id.d5_rain)
+        )
+
+        for (city in cities) {
+            val card = inflater.inflate(R.layout.widget_six_day_card, gridContainer, false)
+            card.findViewById<TextView>(R.id.tv_city_name).text = city.displayTitle
+            val forecast = byNumber[city.number]
+            if (forecast != null) {
+                val (bgRes, colorHex) = alertStyle(forecast.alertLevel)
+                card.findViewById<LinearLayout>(R.id.card_container).setBackgroundResource(bgRes)
+                card.findViewById<TextView>(R.id.tv_badge).apply {
+                    text = forecast.headerBadge
+                    setTextColor(Color.parseColor(colorHex))
+                }
+                for (i in 0 until 6) {
+                    val day = forecast.days.getOrNull(i) ?: continue
+                    val (lblId, iconId, tempRain) = dayIds[i]
+                    val emoji = day.forecast.weatherEmoji.ifBlank {
+                        WeatherParser.weatherCodeToEmoji(day.forecast.weatherCode)
+                    }
+                    card.findViewById<TextView>(lblId).text = day.shortLabel
+                    card.findViewById<TextView>(iconId).text = emoji
+                    card.findViewById<TextView>(tempRain.first).text =
+                        "${day.forecast.minTemp}°-${day.forecast.maxTemp}°"
+                    card.findViewById<TextView>(tempRain.second).text =
+                        "${day.forecast.rainProbability}%"
+                }
+            }
+            gridContainer.addView(card)
+        }
+    }
+
+    private fun alertStyle(level: AlertLevel): Pair<Int, String> = when (level) {
+        AlertLevel.IDEAL -> R.drawable.bg_card_green to "#4ADE80"
+        AlertLevel.ATTENTION -> R.drawable.bg_card_yellow to "#FACC15"
+        AlertLevel.HOT -> R.drawable.bg_card_red to "#F87171"
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()

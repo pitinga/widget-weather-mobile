@@ -3,13 +3,16 @@ package br.com.pitinga.widgetweather.data
 import android.content.Context
 import br.com.pitinga.widgetweather.model.City
 import br.com.pitinga.widgetweather.model.CptecDayForecast
-import br.com.pitinga.widgetweather.model.DefaultCities
+import br.com.pitinga.widgetweather.model.MultiDayWeatherSnapshot
 import br.com.pitinga.widgetweather.model.WeatherSnapshot
+import br.com.pitinga.widgetweather.model.WidgetListType
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -18,14 +21,15 @@ class WeatherRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private fun brazilToday(): java.time.LocalDate =
-        java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"))
+    private fun brazilToday(): LocalDate =
+        LocalDate.now(ZoneId.of("America/Sao_Paulo"))
 
-    fun loadCached(cities: List<City> = CityStore(context).loadCities()): WeatherSnapshot? {
+    fun loadCached(
+        cities: List<City> = CityStore(context).loadCities(WidgetListType.WEEKEND)
+    ): WeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON, null) ?: return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)
-        val cptecJson = prefs.getString(KEY_CPTEC_XML_MAP, null)
-        val cptecMap = decodeCptecCache(cptecJson)
+        val cptecMap = decodeCptecCache(prefs.getString(KEY_CPTEC_XML_MAP, null))
         val today = brazilToday()
 
         return runCatching {
@@ -48,7 +52,38 @@ class WeatherRepository(private val context: Context) {
         }.getOrNull()
     }
 
-    fun fetchAndCache(cities: List<City> = CityStore(context).loadCities()): Result<WeatherSnapshot> {
+    fun loadCachedSixDay(
+        cities: List<City> = CityStore(context).loadCities(WidgetListType.SIX_DAY)
+    ): MultiDayWeatherSnapshot? {
+        val raw = prefs.getString(KEY_RAW_JSON_6D, null) ?: return null
+        val updatedAt = prefs.getLong(KEY_UPDATED_AT_6D, 0L)
+        val cptecMap = decodeCptecCache(prefs.getString(KEY_CPTEC_XML_MAP_6D, null))
+        val today = brazilToday()
+
+        return runCatching {
+            val forecasts = WeatherParser.parseMultiDayBatchResponse(
+                jsonBody = raw,
+                cities = cities,
+                dayCount = SIX_DAY_COUNT,
+                today = today,
+                cptecByCityId = cptecMap
+            )
+            if (forecasts.isEmpty()) null
+            else {
+                val cptecCount = forecasts.count { it.usedCptec }
+                MultiDayWeatherSnapshot(
+                    updatedAtMillis = updatedAt,
+                    forecasts = forecasts,
+                    dateRangeLabel = WeatherParser.extractMultiDayRangeLabel(raw, SIX_DAY_COUNT, today),
+                    sourcesLabel = buildSourcesLabel(cptecCount, forecasts.size)
+                )
+            }
+        }.getOrNull()
+    }
+
+    fun fetchAndCache(
+        cities: List<City> = CityStore(context).loadCities(WidgetListType.WEEKEND)
+    ): Result<WeatherSnapshot> {
         return runCatching {
             val openMeteoBody = httpGet(
                 urlStr = WeatherParser.buildOpenMeteoUrl(cities),
@@ -56,7 +91,6 @@ class WeatherRepository(private val context: Context) {
                 timeoutMs = 10_000
             ) ?: error("Falha ao consultar Open-Meteo")
 
-            // Fetch CPTEC/INPE XML in parallel (primary source, weight 60%)
             val cptecRawMap = fetchCptecParallel(cities)
             val cptecParsedMap = cptecRawMap.mapValues { (_, xml) ->
                 CptecParser.parseForecastXml(xml)
@@ -86,6 +120,51 @@ class WeatherRepository(private val context: Context) {
                 updatedAtMillis = now,
                 forecasts = forecasts,
                 weekendDatesLabel = WeatherParser.extractWeekendDatesLabel(openMeteoBody, today),
+                sourcesLabel = buildSourcesLabel(cptecCount, forecasts.size)
+            )
+        }
+    }
+
+    fun fetchAndCacheSixDay(
+        cities: List<City> = CityStore(context).loadCities(WidgetListType.SIX_DAY)
+    ): Result<MultiDayWeatherSnapshot> {
+        return runCatching {
+            val openMeteoBody = httpGet(
+                urlStr = WeatherParser.buildOpenMeteoUrl(cities),
+                charset = Charsets.UTF_8,
+                timeoutMs = 10_000
+            ) ?: error("Falha ao consultar Open-Meteo")
+
+            val cptecRawMap = fetchCptecParallel(cities)
+            val cptecParsedMap = cptecRawMap.mapValues { (_, xml) ->
+                CptecParser.parseForecastXml(xml)
+            }
+            val today = brazilToday()
+
+            val forecasts = WeatherParser.parseMultiDayBatchResponse(
+                jsonBody = openMeteoBody,
+                cities = cities,
+                dayCount = SIX_DAY_COUNT,
+                today = today,
+                cptecByCityId = cptecParsedMap
+            )
+            if (forecasts.isEmpty()) {
+                error("Resposta vazia ao compilar previsão de 6 dias")
+            }
+
+            val now = System.currentTimeMillis()
+            val cptecCount = forecasts.count { it.usedCptec }
+
+            prefs.edit()
+                .putString(KEY_RAW_JSON_6D, openMeteoBody)
+                .putString(KEY_CPTEC_XML_MAP_6D, encodeCptecCache(cptecRawMap))
+                .putLong(KEY_UPDATED_AT_6D, now)
+                .apply()
+
+            MultiDayWeatherSnapshot(
+                updatedAtMillis = now,
+                forecasts = forecasts,
+                dateRangeLabel = WeatherParser.extractMultiDayRangeLabel(openMeteoBody, SIX_DAY_COUNT, today),
                 sourcesLabel = buildSourcesLabel(cptecCount, forecasts.size)
             )
         }
@@ -122,7 +201,7 @@ class WeatherRepository(private val context: Context) {
                 requestMethod = "GET"
                 connectTimeout = timeoutMs
                 readTimeout = timeoutMs
-                setRequestProperty("User-Agent", "widget-weather-mobile/0.2.0")
+                setRequestProperty("User-Agent", "widget-weather-mobile/0.5.0")
             }
             try {
                 if (conn.responseCode !in 200..299) return null
@@ -161,9 +240,13 @@ class WeatherRepository(private val context: Context) {
     }
 
     companion object {
+        const val SIX_DAY_COUNT = 6
         private const val PREFS_NAME = "weather_cache"
         private const val KEY_RAW_JSON = "raw_json"
         private const val KEY_CPTEC_XML_MAP = "cptec_xml_map"
         private const val KEY_UPDATED_AT = "updated_at"
+        private const val KEY_RAW_JSON_6D = "raw_json_6d"
+        private const val KEY_CPTEC_XML_MAP_6D = "cptec_xml_map_6d"
+        private const val KEY_UPDATED_AT_6D = "updated_at_6d"
     }
 }
