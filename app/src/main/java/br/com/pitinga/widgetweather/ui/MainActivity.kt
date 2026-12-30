@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repository: WeatherRepository
     private lateinit var cityStore: CityStore
     private lateinit var tvStatus: TextView
+    private lateinit var tvActiveScopeLabel: TextView
     private lateinit var tvWidgetSummary: TextView
     private lateinit var gridContainer: LinearLayout
     private lateinit var tabWeekend: Button
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
         repository = WeatherRepository(this)
         cityStore = CityStore(this)
         tvStatus = findViewById(R.id.tv_status)
+        tvActiveScopeLabel = findViewById(R.id.tv_active_scope_label)
         tvWidgetSummary = findViewById(R.id.tv_widget_summary)
         gridContainer = findViewById(R.id.preview_grid_container)
         tabWeekend = findViewById(R.id.tab_weekend)
@@ -144,10 +146,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateWidgetSummary() {
         val count = cityStore.loadCities(activeTab).size
-        tvWidgetSummary.text = if (activeTab == WidgetListType.WEEKEND) {
-            "2 cidades por linha • $count na lista (16 cabem sem rolar)"
+        if (activeTab == WidgetListType.WEEKEND) {
+            tvActiveScopeLabel.text = "Gerenciando: Fim de Semana"
+            tvWidgetSummary.text = "2 cidades por linha • $count na lista (16 cabem sem rolar)"
         } else {
-            "1 cidade por linha • $count na lista (7 cabem sem rolar)"
+            tvActiveScopeLabel.text = "Gerenciando: Próximos 6 Dias"
+            tvWidgetSummary.text = "1 cidade por linha • $count na lista (7 cabem sem rolar)"
         }
     }
 

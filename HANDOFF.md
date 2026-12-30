@@ -3,23 +3,22 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `07e1d3f` (`v0.6.0`)
-- **Objetivo autorizado:** Corrigir o corte na borda inferior da 8ª linha do widget de Fim de Semana e evoluir a tela `Editar Cidades` com **reordenação arrastando (`RecyclerView` + `ItemTouchHelper`)**, visual limpo, **divisor de dobra do widget** e **barra de `Desfazer` (Undo)** (`v0.6.1`).
+- **Commit de referência:** `466f35b` (`v0.6.1`)
+- **Objetivo autorizado:** Fechar o espaço vazio abaixo da 8ª linha no widget Fim de Semana (com base no print da `v0.6.1`) e eliminar a troca duplicada de listas dentro de `CitiesActivity`, deixando o escopo da aba principal 100% explícito (`v0.6.2`).
 
-## Mudanças realizadas (`v0.6.1`)
-- `app/build.gradle.kts`: adicionada dependência `androidx.recyclerview:recyclerview:1.3.2`; `versionCode = 12`, `versionName = "0.6.1"`.
-- `res/layout/widget_list_row.xml` e `widget_weather_grid.xml`: `row` `1.5dp`, `card` `6.5dp`, `marginTop` `5.5dp`, vão acima da legenda reduzido (`4dp → 2dp`) e `paddingBottom` do root `3dp`.
-- `ui/CitiesAdapter.kt`, `ui/CitiesActivity.kt`, `res/layout/activity_cities.xml`, `res/layout/item_city_manage.xml`:
-  - Drag-and-drop fluido pelo ícone `☰` (renumera e salva automaticamente ao soltar).
-  - Visual limpo sem repetição de botões `↑`/`↓`.
-  - Divisor visual **`↑ Visíveis sem rolar no widget • ↓ Aparecem ao rolar`** após #16 (Fim de Semana) e #7 (Próximos 6 Dias).
-  - Barra inline **`Desfazer`** (6s) ao remover uma cidade.
+## Mudanças realizadas (`v0.6.2`)
+- `app/build.gradle.kts`: `versionCode = 13`, `versionName = "0.6.2"`.
+- `res/layout/widget_list_row.xml`: `row` `1.5dp → 2dp`, `card` `6.5dp → 7dp`, `marginTop` `5.5dp → 6dp` (~+20dp nas 8 linhas para preencher o vão acima da legenda).
+- `res/layout/activity_main.xml` e `ui/MainActivity.kt`: adicionado rótulo **`Gerenciando: Fim de Semana`** / **`Gerenciando: Próximos 6 Dias`** logo acima dos botões do painel.
+- `res/layout/activity_cities.xml` e `ui/CitiesActivity.kt`:
+  - Removidas as abas duplicadas `tab_cities_weekend` / `tab_cities_six_day`, `switchList(...)` e `lastRemovedList`.
+  - Cabeçalho dinâmico **`Cidades — Fim de Semana`** ou **`Cidades — Próximos 6 Dias`** com subtítulo `Lista exclusiva deste widget • arraste ☰ para ordenar`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 59s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 57s, **0 warnings**.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.1`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.2`): **NOT RUN**.
 
 ## Próximo passo
-Instalar a `v0.6.1` por cima da `v0.6.0` e validar o drag-and-drop, o `Desfazer`, o divisor de dobra e a borda inferior da 8ª linha no widget Fim de Semana.
+Instalar a `v0.6.2` por cima da `v0.6.1` e validar o preenchimento vertical acima da legenda do widget Fim de Semana e o novo fluxo único `MainActivity → CitiesActivity`.

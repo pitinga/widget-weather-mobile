@@ -39,11 +39,10 @@ class CitiesActivity : AppCompatActivity() {
 
     private lateinit var cityStore: CityStore
     private lateinit var etSearch: EditText
+    private lateinit var tvHeaderTitle: TextView
     private lateinit var tvSearchStatus: TextView
     private lateinit var tvActiveListTitle: TextView
     private lateinit var btnClearSearch: Button
-    private lateinit var tabWeekend: Button
-    private lateinit var tabSixDay: Button
     private lateinit var searchResultsContainer: LinearLayout
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CitiesAdapter
@@ -56,7 +55,6 @@ class CitiesActivity : AppCompatActivity() {
 
     private var lastRemovedCity: City? = null
     private var lastRemovedIndex: Int = -1
-    private var lastRemovedList: WidgetListType = WidgetListType.WEEKEND
     private val handler = Handler(Looper.getMainLooper())
     private val hideUndoRunnable = Runnable { undoBar.visibility = View.GONE }
 
@@ -66,11 +64,10 @@ class CitiesActivity : AppCompatActivity() {
 
         cityStore = CityStore(this)
         etSearch = findViewById(R.id.et_search_city)
+        tvHeaderTitle = findViewById(R.id.tv_cities_header_title)
         tvSearchStatus = findViewById(R.id.tv_search_status)
         tvActiveListTitle = findViewById(R.id.tv_active_list_title)
         btnClearSearch = findViewById(R.id.btn_clear_search)
-        tabWeekend = findViewById(R.id.tab_cities_weekend)
-        tabSixDay = findViewById(R.id.tab_cities_six_day)
         searchResultsContainer = findViewById(R.id.search_results_container)
         recyclerView = findViewById(R.id.rv_active_cities)
         undoBar = findViewById(R.id.undo_bar)
@@ -80,10 +77,13 @@ class CitiesActivity : AppCompatActivity() {
             currentListType = runCatching { WidgetListType.valueOf(raw) }.getOrDefault(WidgetListType.WEEKEND)
         }
 
-        setupRecyclerView()
+        tvHeaderTitle.text = if (currentListType == WidgetListType.WEEKEND) {
+            "Cidades — Fim de Semana"
+        } else {
+            "Cidades — Próximos 6 Dias"
+        }
 
-        tabWeekend.setOnClickListener { switchList(WidgetListType.WEEKEND) }
-        tabSixDay.setOnClickListener { switchList(WidgetListType.SIX_DAY) }
+        setupRecyclerView()
 
         findViewById<Button>(R.id.btn_undo_remove).setOnClickListener {
             undoLastRemove()
@@ -194,7 +194,6 @@ class CitiesActivity : AppCompatActivity() {
         val removed = activeCities.removeAt(pos)
         lastRemovedCity = removed
         lastRemovedIndex = pos
-        lastRemovedList = currentListType
 
         persistNormalized()
         adapter.notifyItemRemoved(pos)
@@ -209,10 +208,6 @@ class CitiesActivity : AppCompatActivity() {
 
     private fun undoLastRemove() {
         val city = lastRemovedCity ?: return
-        if (lastRemovedList != currentListType) {
-            hideUndo()
-            return
-        }
         val insertAt = lastRemovedIndex.coerceIn(0, activeCities.size)
         activeCities.add(insertAt, city)
         persistNormalized()
@@ -228,29 +223,7 @@ class CitiesActivity : AppCompatActivity() {
         lastRemovedCity = null
     }
 
-    private fun switchList(target: WidgetListType) {
-        if (currentListType == target) return
-        cityStore.saveCities(activeCities, currentListType)
-        currentListType = target
-        hideUndo()
-        clearSearchDropdown()
-        loadCurrentList()
-    }
-
     private fun loadCurrentList() {
-        val activeBg = ColorStateList.valueOf(Color.parseColor("#2563EB"))
-        val inactiveBg = ColorStateList.valueOf(Color.parseColor("#1E293B"))
-        if (currentListType == WidgetListType.WEEKEND) {
-            tabWeekend.backgroundTintList = activeBg
-            tabWeekend.setTextColor(Color.WHITE)
-            tabSixDay.backgroundTintList = inactiveBg
-            tabSixDay.setTextColor(Color.parseColor("#CBD5E1"))
-        } else {
-            tabSixDay.backgroundTintList = activeBg
-            tabSixDay.setTextColor(Color.WHITE)
-            tabWeekend.backgroundTintList = inactiveBg
-            tabWeekend.setTextColor(Color.parseColor("#CBD5E1"))
-        }
         activeCities.clear()
         activeCities.addAll(cityStore.loadCities(currentListType))
         adapter.setVisibleFoldIndex(foldIndexFor(currentListType))

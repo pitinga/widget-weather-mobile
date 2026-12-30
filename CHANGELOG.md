@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.2] - 2026-12-30
+### Changed
+- **Navegação sem confusão entre listas (`MainActivity` → `CitiesActivity`):**
+  - Removidas as abas duplicadas (`Fim de Semana` / `Próximos 6 Dias`) de dentro da tela de edição de cidades.
+  - A aba escolhida na tela principal agora define **estritamente** o escopo de tudo abaixo dela — exibido em destaque (**`Gerenciando: Fim de Semana`** ou **`Gerenciando: Próximos 6 Dias`**).
+  - Ao tocar em **`Editar cidades`**, abre exclusivamente a lista selecionada (**`Cidades — Fim de Semana`** ou **`Cidades — Próximos 6 Dias`**). Para editar a outra lista, basta voltar e trocar a aba na tela principal.
+
+### Fixed
+- **Widget Fim de Semana:** espaçamento vertical das 8 linhas aumentado levemente (`row 1.5dp → 2dp`, `card 6.5dp → 7dp`, `marginTop 5.5dp → 6dp`, +20dp no total) para fechar o espaço vazio acima da barra de legenda sem cortar a 8ª linha.
+
 ## [0.6.1] - 2026-12-30
 ### Added
 - **Reordenar arrastando (`RecyclerView` + `ItemTouchHelper`):** na tela `Editar Cidades`, segure/arraste o ícone **`☰`** para mover cidades de lugar instantaneamente (sem precisar tocar em `↑`/`↓` dezenas de vezes).

@@ -102,13 +102,23 @@
         android:padding="10dp">
 
         <TextView
+            android:id="@+id/tv_active_scope_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Gerenciando: Fim de Semana"
+            android:textColor="#FFFFFFFF"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/tv_widget_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
             android:paddingBottom="8dp"
-            android:text="Widget 2 colunas • Carregando cidades..."
+            android:text="2 cidades por linha • Carregando cidades..."
             android:textColor="#FFCBD5E1"
-            android:textSize="11.5sp" />
+            android:textSize="11sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
