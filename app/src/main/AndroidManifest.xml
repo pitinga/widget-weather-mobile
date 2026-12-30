@@ -39,5 +39,10 @@
                 android:resource="@xml/weather_widget_info" />
         </receiver>
 
+        <service
+            android:name=".widget.WeatherWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
     </application>
 </manifest>

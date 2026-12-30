@@ -3,26 +3,25 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `ae68cba` (`v0.2.1`)
-- **Objetivo autorizado:** Renomear `Morungava (Gravataí)` para `Gravataí`, aumentar fonte do nome das cidades, implementar seleção/gerenciamento de cidades usando **CPTEC/INPE** como referência e configurar assinatura persistente direto nos GitHub Secrets para eliminar necessidade de desinstalar em updates futuros (`v0.3.0`).
+- **Commit de referência:** `35acea6` (`v0.3.0`)
+- **Objetivo autorizado:** Corrigir todos os problemas identificados nos testes reais da `v0.3.0` no Motorola Edge 30 (`v0.4.0`): corte vertical com >14 cidades, card ímpar esticado, `(Origem)` em Porto Alegre, lista de busca persistente e teclado na tela `Cidades`, botão `OK` espremido e status truncado na `MainActivity`.
 
-## Mudanças realizadas (`v0.3.0`)
-- **GitHub Actions Secrets configurados:** `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD` cadastrados com keystore RSA-2048 persistente (nenhum segredo no Git).
-- `model/City.kt`: cidade #2 alterada de `Morungava (Gravataí)` para `Gravataí` (`-29.9422, -50.9928`, CPTEC ID `2179`).
-- `res/layout/widget_city_card.xml`: fonte do nome das cidades ampliada para **`11.6sp` branco puro em negrito**.
-- `data/CptecParser.kt`: adicionados `buildCitySearchUrl` (normaliza acentos/espaços) e `parseCityListXml`.
-- `data/CityStore.kt`: persistência da lista ordenada de cidades em `SharedPreferences`.
-- `data/CitySearchRepository.kt`: busca no CPTEC (`listaCidades`) + geocodificação automática via Open-Meteo Geocoding API.
-- `ui/CitiesActivity.kt` + layouts (`activity_cities.xml`, `item_city_search_result.xml`, `item_city_manage.xml`) + `activity_main.xml` (botão **Cidades**) + `AndroidManifest.xml`.
-- `data/WeatherRepository.kt`, `widget/WeatherWidgetProvider.kt` e `ui/MainActivity.kt` integrados ao `CityStore`.
-- `app/build.gradle.kts`: `versionCode = 5`, `versionName = "0.3.0"`.
+## Mudanças realizadas (`v0.4.0`)
+- **Widget rolável nativo (`ListView` + `RemoteViewsService`):** criado `widget/WeatherWidgetService.kt` + `res/layout/widget_list_row.xml`, atualizado `widget/WeatherWidgetProvider.kt`, `res/layout/widget_weather_grid.xml` e `AndroidManifest.xml` (`BIND_REMOTEVIEWS`).
+- **Card ímpar alinhado:** placeholder invisível na coluna direita tanto no `WeatherWidgetService` quanto na `MainActivity`.
+- **Default limpo:** `Porto Alegre (Origem)` → `Porto Alegre` em `model/City.kt`.
+- **Tela `Cidades` (`CitiesActivity.kt` + `activity_cities.xml` + `item_city_search_result.xml`):**
+  - Fecha a lista de resultados e o teclado automaticamente ao adicionar uma cidade.
+  - Botão **Limpar** visível durante buscas + ação de busca no teclado (`IME_ACTION_SEARCH`) + ocultar teclado ao buscar.
+  - Cidades já adicionadas já aparecem como **`✓` desabilitado** (botão alargado para `52dp`).
+- **Status do app (`activity_main.xml`):** `tv_status` em até 2 linhas para não cortar `40%`.
+- `app/build.gradle.kts`: `versionCode = 6`, `versionName = "0.4.0"`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 50s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 49s, **0 warnings**.
 - JUnit: **16 testes (`CptecParserTest`: 5, `WeatherParserTest`: 11), 0 falhas, 0 erros, 0 ignorados**.
-- `gh secret list`: 4/4 secrets configurados com sucesso em `2026-12-30T19:34Z`.
-- Teste visual e fluxo de busca de cidades no aparelho físico Motorola Edge 30 (`v0.3.0`): **NOT RUN**.
+- Teste em aparelho físico Motorola Edge 30 (`v0.4.0` + primeiro update por cima da `v0.3.0`): **NOT RUN**.
 
 ## Próximo passo
-Validar o run do GitHub Actions da `v0.3.0`, desinstalar a `v0.2.1` **uma última vez** para entrar na chave persistente, instalar a `v0.3.0` e testar a busca de cidades pelo botão **Cidades**.
+Baixar o APK `v0.4.0`, instalar **direto por cima da `v0.3.0`** (validando a chave persistente), testar a rolagem com 17–21 cidades e o fluxo da tela `Cidades`.

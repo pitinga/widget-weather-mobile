@@ -128,7 +128,16 @@ class MainActivity : AppCompatActivity() {
             }
 
             for (col in 0..1) {
-                val city = cities.getOrNull(i + col) ?: break
+                val city = cities.getOrNull(i + col)
+                if (city == null) {
+                    val spacer = android.view.View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            marginStart = dp(2)
+                        }
+                    }
+                    row.addView(spacer)
+                    continue
+                }
                 val cardView = inflater.inflate(R.layout.widget_city_card, row, false)
                 val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                     if (col == 0) marginEnd = dp(2) else marginStart = dp(2)

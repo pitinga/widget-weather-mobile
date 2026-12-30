@@ -51,7 +51,7 @@ data class WeatherSnapshot(
 object DefaultCities {
     // Verified CPTEC/INPE municipality IDs from servicos.cptec.inpe.br/XML/listaCidades
     val RS_WEEKEND_ROUTE: List<City> = listOf(
-        City(1, "Porto Alegre (Origem)", -30.0346, -51.2177, cptecId = 237),
+        City(1, "Porto Alegre", -30.0346, -51.2177, cptecId = 237),
         City(2, "Gravataí", -29.9422, -50.9928, cptecId = 2179),
         City(3, "Montenegro", -29.6889, -51.4608, cptecId = 3356),
         City(4, "Morro Reuter", -29.5382, -51.0807, cptecId = 3385),

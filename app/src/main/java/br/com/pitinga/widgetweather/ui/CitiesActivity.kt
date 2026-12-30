@@ -1,7 +1,11 @@
 package br.com.pitinga.widgetweather.ui
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -28,6 +32,7 @@ class CitiesActivity : AppCompatActivity() {
     private lateinit var cityStore: CityStore
     private lateinit var etSearch: EditText
     private lateinit var tvSearchStatus: TextView
+    private lateinit var btnClearSearch: Button
     private lateinit var searchResultsContainer: LinearLayout
     private lateinit var activeCitiesContainer: LinearLayout
     private val activeCities = mutableListOf<City>()
@@ -39,19 +44,32 @@ class CitiesActivity : AppCompatActivity() {
         cityStore = CityStore(this)
         etSearch = findViewById(R.id.et_search_city)
         tvSearchStatus = findViewById(R.id.tv_search_status)
+        btnClearSearch = findViewById(R.id.btn_clear_search)
         searchResultsContainer = findViewById(R.id.search_results_container)
         activeCitiesContainer = findViewById(R.id.active_cities_container)
 
         activeCities.addAll(cityStore.loadCities())
         renderActiveCities()
 
+        etSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchCities()
+                true
+            } else false
+        }
+
         findViewById<Button>(R.id.btn_search_city).setOnClickListener {
             searchCities()
+        }
+
+        btnClearSearch.setOnClickListener {
+            clearSearchDropdown()
         }
 
         findViewById<Button>(R.id.btn_reset_cities).setOnClickListener {
             activeCities.clear()
             activeCities.addAll(cityStore.resetToDefault())
+            clearSearchDropdown()
             renderActiveCities()
             WeatherWorker.enqueueRefreshNow(this)
             Toast.makeText(this, "Lista padrão (14 RS) restaurada", Toast.LENGTH_SHORT).show()
@@ -64,7 +82,21 @@ class CitiesActivity : AppCompatActivity() {
         }
     }
 
+    private fun hideKeyboard() {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        currentFocus?.let { imm?.hideSoftInputFromWindow(it.windowToken, 0) }
+    }
+
+    private fun clearSearchDropdown() {
+        etSearch.text?.clear()
+        searchResultsContainer.removeAllViews()
+        btnClearSearch.visibility = View.GONE
+        tvSearchStatus.text = "Busque qualquer município brasileiro disponível no CPTEC/INPE."
+        hideKeyboard()
+    }
+
     private fun searchCities() {
+        hideKeyboard()
         val query = etSearch.text.toString().trim()
         if (query.length < 2) {
             Toast.makeText(this, "Digite pelo menos 2 letras", Toast.LENGTH_SHORT).show()
@@ -72,6 +104,7 @@ class CitiesActivity : AppCompatActivity() {
         }
         tvSearchStatus.text = "Buscando no CPTEC..."
         searchResultsContainer.removeAllViews()
+        btnClearSearch.visibility = View.VISIBLE
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
@@ -93,12 +126,21 @@ class CitiesActivity : AppCompatActivity() {
     private fun renderSearchResults(matches: List<CptecCityMatch>) {
         searchResultsContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
+        val existingIds = activeCities.map { it.cptecId }.toSet()
+
         for (match in matches) {
             val row = inflater.inflate(R.layout.item_city_search_result, searchResultsContainer, false)
             row.findViewById<TextView>(R.id.tv_result_name).text = "${match.label}  (ID ${match.id})"
             val btnAdd = row.findViewById<Button>(R.id.btn_add_city)
-            btnAdd.setOnClickListener {
-                addCityFromMatch(match, btnAdd)
+            if (existingIds.contains(match.id)) {
+                btnAdd.isEnabled = false
+                btnAdd.text = "✓"
+            } else {
+                btnAdd.isEnabled = true
+                btnAdd.text = "+"
+                btnAdd.setOnClickListener {
+                    addCityFromMatch(match, btnAdd)
+                }
             }
             searchResultsContainer.addView(row)
         }
@@ -120,7 +162,7 @@ class CitiesActivity : AppCompatActivity() {
                 activeCities.add(city)
                 cityStore.saveCities(activeCities)
                 renderActiveCities()
-                btnAdd.text = "OK"
+                clearSearchDropdown()
                 Toast.makeText(this@CitiesActivity, "${city.name} adicionada", Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
                 btnAdd.isEnabled = true

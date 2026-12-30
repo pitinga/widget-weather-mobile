@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0] - 2026-12-30
+### Fixed
+- **Widget rolável (`ListView` + `WeatherWidgetService`):** suporta qualquer quantidade de cidades (14, 17, 21+) sem cortar ícones, temperaturas ou `% chuva`.
+- **Card ímpar alinhado:** última cidade sozinha na linha agora mantém a largura de 1 coluna (tanto no widget quanto no app).
+- **Busca de cidades (`CitiesActivity`):** ao adicionar uma cidade, a lista de resultados fecha automaticamente e o teclado recolhe; adicionado botão **Limpar** e suporte à lupa do teclado (`IME_ACTION_SEARCH`); cidades já adicionadas já aparecem como **`✓` desabilitado** (botão alargado para `52dp`).
+- **Status do app:** `tv_status` agora suporta 2 linhas sem cortar `40%`.
+
+### Changed
+- Lista padrão: **`Porto Alegre (Origem)`** alterado para **`Porto Alegre`**.
+
 ## [0.3.0] - 2026-12-30
 ### Added
 - **Seleção e gerenciamento de cidades (CPTEC):** nova tela `CitiesActivity` (botão **Cidades** no app) permitindo buscar qualquer município brasileiro disponível no **CPTEC/INPE** (`listaCidades`), resolver coordenadas automaticamente via Open-Meteo Geocoding, **adicionar**, **remover**, **reordenar (↑/↓)** e **restaurar padrão (14 RS)**.
