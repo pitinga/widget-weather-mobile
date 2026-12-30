@@ -104,7 +104,7 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             root.removeAllViews(R.id.widget_grid_container)
 
             val byNumber = forecasts?.associateBy { it.city.number }.orEmpty()
-            val cities = DefaultCities.RS_WEEKEND_ROUTE
+            val cities = br.com.pitinga.widgetweather.data.CityStore(context).loadCities()
 
             var i = 0
             while (i < cities.size) {

@@ -31,8 +31,8 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="1. Porto Alegre"
-            android:textColor="#FFF8FAFC"
-            android:textSize="10.8sp"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11.6sp"
             android:textStyle="bold" />
 
         <TextView

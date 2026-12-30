@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0] - 2026-12-30
+### Added
+- **Seleção e gerenciamento de cidades (CPTEC):** nova tela `CitiesActivity` (botão **Cidades** no app) permitindo buscar qualquer município brasileiro disponível no **CPTEC/INPE** (`listaCidades`), resolver coordenadas automaticamente via Open-Meteo Geocoding, **adicionar**, **remover**, **reordenar (↑/↓)** e **restaurar padrão (14 RS)**.
+- Persistência das cidades escolhidas em `CityStore` (`SharedPreferences`), compartilhada entre `MainActivity`, `WeatherRepository`, `WeatherWorker` e `WeatherWidgetProvider`.
+- **Assinatura persistente configurada no GitHub Actions:** secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD` cadastrados no repositório para permitir atualizações por cima sem desinstalar a partir da `v0.3.0`.
+- Testes unitários para busca/normalização de cidades do CPTEC em `CptecParserTest`.
+
+### Changed
+- Cidade #2 renomeada de **`Morungava (Gravataí)`** para **`Gravataí`** (coordenadas exatas do centro).
+- Fonte do nome das cidades ampliada para **`11.6sp` branco puro em negrito**.
+
 ## [0.2.1] - 2026-12-30
 ### Changed
 - Espaçamento horizontal ampliado dentro e entre os cards (`8dp` padding lateral, `2.5dp` margem horizontal, `5dp` padding externo), equilíbrio vertical ajustado e **nomes das cidades maiores** (`10.8sp`).

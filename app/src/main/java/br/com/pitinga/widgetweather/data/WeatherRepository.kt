@@ -18,7 +18,7 @@ class WeatherRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun loadCached(cities: List<City> = DefaultCities.RS_WEEKEND_ROUTE): WeatherSnapshot? {
+    fun loadCached(cities: List<City> = CityStore(context).loadCities()): WeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON, null) ?: return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)
         val cptecJson = prefs.getString(KEY_CPTEC_XML_MAP, null)
@@ -43,7 +43,7 @@ class WeatherRepository(private val context: Context) {
         }.getOrNull()
     }
 
-    fun fetchAndCache(cities: List<City> = DefaultCities.RS_WEEKEND_ROUTE): Result<WeatherSnapshot> {
+    fun fetchAndCache(cities: List<City> = CityStore(context).loadCities()): Result<WeatherSnapshot> {
         return runCatching {
             val openMeteoBody = httpGet(
                 urlStr = WeatherParser.buildOpenMeteoUrl(cities),

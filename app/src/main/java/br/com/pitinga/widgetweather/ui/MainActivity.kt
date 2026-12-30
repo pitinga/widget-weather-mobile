@@ -2,6 +2,7 @@ package br.com.pitinga.widgetweather.ui
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,11 +13,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import br.com.pitinga.widgetweather.R
+import br.com.pitinga.widgetweather.data.CityStore
 import br.com.pitinga.widgetweather.data.WeatherParser
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.data.WeatherWorker
 import br.com.pitinga.widgetweather.model.AlertLevel
-import br.com.pitinga.widgetweather.model.DefaultCities
 import br.com.pitinga.widgetweather.model.WeatherSnapshot
 import br.com.pitinga.widgetweather.widget.WeatherWidgetProvider
 import kotlinx.coroutines.Dispatchers
@@ -29,18 +30,25 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
 
     private lateinit var repository: WeatherRepository
+    private lateinit var cityStore: CityStore
     private lateinit var tvStatus: TextView
     private lateinit var gridContainer: LinearLayout
+    private var lastCitySignature: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         repository = WeatherRepository(this)
+        cityStore = CityStore(this)
         tvStatus = findViewById(R.id.tv_status)
         gridContainer = findViewById(R.id.preview_grid_container)
 
         WeatherWorker.schedulePeriodic(this)
+
+        findViewById<Button>(R.id.btn_cities).setOnClickListener {
+            startActivity(Intent(this, CitiesActivity::class.java))
+        }
 
         findViewById<Button>(R.id.btn_refresh).setOnClickListener {
             refreshForecast()
@@ -50,6 +58,7 @@ class MainActivity : AppCompatActivity() {
             requestPinWidget()
         }
 
+        lastCitySignature = currentCitySignature()
         val cached = repository.loadCached()
         if (cached != null) {
             renderPreview(cached)
@@ -57,6 +66,18 @@ class MainActivity : AppCompatActivity() {
             refreshForecast()
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        val sig = currentCitySignature()
+        if (lastCitySignature.isNotEmpty() && sig != lastCitySignature) {
+            lastCitySignature = sig
+            refreshForecast()
+        }
+    }
+
+    private fun currentCitySignature(): String =
+        cityStore.loadCities().joinToString(",") { "${it.cptecId}:${it.name}" }
 
     private fun refreshForecast() {
         tvStatus.text = getString(R.string.status_updating)
@@ -94,7 +115,7 @@ class MainActivity : AppCompatActivity() {
         gridContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
         val byNumber = snapshot.forecasts.associateBy { it.city.number }
-        val cities = DefaultCities.RS_WEEKEND_ROUTE
+        val cities = cityStore.loadCities()
 
         var i = 0
         while (i < cities.size) {

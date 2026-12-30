@@ -59,4 +59,27 @@ class CptecParserTest {
         assertEquals("⛈️", CptecParser.conditionToEmoji("t"))
         assertEquals("☁️", CptecParser.conditionToEmoji("n"))
     }
+
+    @Test
+    fun `parseCityListXml parses Brazilian municipalities from CPTEC`() {
+        val xml = """
+            <?xml version='1.0' encoding='ISO-8859-1'?>
+            <cidades>
+              <cidade><nome>Gravataí</nome><uf>RS</uf><id>2179</id></cidade>
+              <cidade><nome>Canela</nome><uf>RS</uf><id>1156</id></cidade>
+            </cidades>
+        """.trimIndent()
+        val list = CptecParser.parseCityListXml(xml)
+        assertEquals(2, list.size)
+        assertEquals(2179, list[0].id)
+        assertEquals("Gravataí", list[0].name)
+        assertEquals("RS", list[0].uf)
+        assertEquals("Canela - RS", list[1].label)
+    }
+
+    @Test
+    fun `buildCitySearchUrl normalizes accents and spaces`() {
+        val url = CptecParser.buildCitySearchUrl("São Francisco de Paula")
+        assertTrue(url.contains("city=sao%20francisco%20de%20paula"))
+    }
 }

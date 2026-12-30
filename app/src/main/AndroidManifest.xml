@@ -21,6 +21,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.CitiesActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".widget.WeatherWidgetProvider"
             android:exported="true"

@@ -1,9 +1,20 @@
 package br.com.pitinga.widgetweather.data
 
 import br.com.pitinga.widgetweather.model.CptecDayForecast
+import java.net.URLEncoder
+import java.text.Normalizer
+
+data class CptecCityMatch(
+    val id: Int,
+    val name: String,
+    val uf: String
+) {
+    val label: String
+        get() = "$name - $uf"
+}
 
 /**
- * Pure Kotlin parser for CPTEC/INPE XML 7-day forecast responses.
+ * Pure Kotlin parser for CPTEC/INPE XML responses (city search and 7-day forecast).
  * Works identically on Android runtime and plain JVM unit tests.
  */
 object CptecParser {
@@ -13,8 +24,38 @@ object CptecParser {
         setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
     )
 
+    private val CIDADE_REGEX = Regex(
+        "<cidade>(.*?)</cidade>",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+
     fun buildCityForecastUrl(cptecId: Int): String =
         "https://servicos.cptec.inpe.br/XML/cidade/7dias/$cptecId/previsao.xml"
+
+    fun buildCitySearchUrl(query: String): String {
+        val normalized = Normalizer.normalize(query.trim(), Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .lowercase()
+        val encoded = URLEncoder.encode(normalized, "UTF-8").replace("+", "%20")
+        return "https://servicos.cptec.inpe.br/XML/listaCidades?city=$encoded"
+    }
+
+    /**
+     * Parse CPTEC listaCidades XML into a list of available Brazilian cities.
+     */
+    fun parseCityListXml(xmlBody: String): List<CptecCityMatch> {
+        val result = mutableListOf<CptecCityMatch>()
+        for (match in CIDADE_REGEX.findAll(xmlBody)) {
+            val block = match.groupValues[1]
+            val id = extractTag(block, "id")?.trim()?.toIntOrNull() ?: continue
+            val name = extractTag(block, "nome")?.trim().orEmpty()
+            val uf = extractTag(block, "uf")?.trim().orEmpty()
+            if (name.isNotEmpty()) {
+                result.add(CptecCityMatch(id = id, name = name, uf = uf))
+            }
+        }
+        return result
+    }
 
     /**
      * Parse CPTEC XML into a map keyed by ISO date ("YYYY-MM-DD").
