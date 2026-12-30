@@ -3,23 +3,22 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `7a767c5` (`v0.5.0`)
-- **Objetivo autorizado:** Corrigir interferência entre `Lista FDS` e `Lista 6 Dias` e ajustar o espaçamento vertical dos dois widgets no Motorola Edge 30 para caber **exatamente 16 cidades (8 linhas)** na lista dupla e **exatamente 7 cidades** na lista simples, sem pedaço da próxima cidade aparecendo (`v0.5.1`).
+- **Commit de referência:** `b12693d` (`v0.5.1`)
+- **Objetivo autorizado:** Adicionar botão dedicado de atualização (`↻`) no canto inferior direito dos dois widgets com feedback visual imediato no próprio widget e horário da última atualização (`HH:mm`), além de ajuste fino de altura para exibir **16 cidades inteiras (FDS)** e **7 cidades inteiras (6 Dias)** sem cortar a última linha (`v0.5.2`).
 
-## Mudanças realizadas (`v0.5.1`)
-- `ui/CitiesActivity.kt`: `addCityFromMatch` captura `targetList = currentListType` antes da chamada assíncrona de geocodificação e só atualiza a tela se a aba ativa ainda for a mesma.
-- `data/WeatherRepository.kt`: adicionadas chaves `cities_sig` / `cities_sig_6d` para invalidar cache deslocado sempre que a lista mudar.
-- `ui/MainActivity.kt`: `onResume` dispara sincronização de ambos os widgets quando qualquer lista mudar.
-- `res/layout/widget_list_row.xml`: altura/margens ajustadas (`paddingTop/Bottom` da linha `2.5dp`, cards `7.5dp`, gap `7dp`) para encaixar exatamente 16 cidades (8 linhas).
-- `res/layout/widget_six_day_card.xml`: altura/margens ajustadas (`marginTop/Bottom` `3dp`, padding `6.5dp`, gap `6dp`) para encaixar exatamente 7 cidades.
-- `data/WeatherParser.kt`: removido aviso menor de compilador em `shortDayLabelPtBr`.
-- `app/build.gradle.kts`: `versionCode = 9`, `versionName = "0.5.1"`.
+## Mudanças realizadas (`v0.5.2`)
+- `res/drawable/bg_refresh_btn.xml`: estilo discreto de botão arredondado para `↻`.
+- `res/layout/widget_weather_grid.xml`: botão `btn_widget_refresh` (`↻`) posicionado no canto inferior direito da barra da legenda.
+- `widget/WeatherWidgetProvider.kt` e `widget/SixDayWidgetProvider.kt`: feedback visual instantâneo (`…` + `"Atualizando previsão..."`) ao tocar no botão/legenda e exibição do horário `HH:mm` da última atualização ao concluir.
+- `res/layout/widget_list_row.xml`: ajuste fino (`row` `1.5dp`, `card` `6.5dp`, gap `5.5dp`) para caber 16 cidades (8 linhas) inteiras.
+- `res/layout/widget_six_day_card.xml`: ajuste fino (`margin` `2dp`, `padding` `5.5dp`, gap `4.5dp`) para caber 7 cidades inteiras.
+- `app/build.gradle.kts`: `versionCode = 10`, `versionName = "0.5.2"`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 53s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 50s, **0 warnings**.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.5.1`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.5.2`): **NOT RUN**.
 
 ## Próximo passo
-Instalar a `v0.5.1` por cima da `v0.5.0` e validar o isolamento das duas listas e o encaixe exato de 16 cidades (FDS) e 7 cidades (6 Dias).
+Instalar a `v0.5.2` por cima da `v0.5.1` e validar o botão `↻`, o feedback visual `"Atualizando previsão..."` e o encaixe de 16 cidades (FDS) e 7 cidades (6 Dias).

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.5.2] - 2026-12-30
+### Added
+- **Botão discreto de atualização (`↻`) no canto inferior direito** da barra da legenda em ambos os widgets.
+- **Feedback visual imediato no próprio widget:** ao tocar em `↻`, o botão muda para `…` e o rodapé exibe **`"Atualizando previsão..."`**; ao concluir, volta para `↻` e mostra o **horário exato da última atualização (`HH:mm`)**.
+
+### Fixed
+- **Ajuste fino de altura (ponto exato):**
+  - Widget Fim de Semana: **16 cidades (8 linhas)** inteiras sem cortar a 8ª linha.
+  - Widget Próximos 6 Dias: **7 cidades** inteiras sem cortar a 7ª cidade.
+
 ## [0.5.1] - 2026-12-30
 ### Fixed
 - **Isolamento estrito entre `Lista FDS` e `Lista 6 Dias`:** corrigida condição de corrida assíncrona em `CitiesActivity.addCityFromMatch` (captura `targetList` antes da geocodificação) e adicionada validação de assinatura de cidades no cache em `WeatherRepository` para impedir previsões deslocadas entre listas.

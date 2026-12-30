@@ -8,10 +8,12 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.RemoteViews
-import android.widget.Toast
 import br.com.pitinga.widgetweather.R
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.data.WeatherWorker
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class WeatherWidgetProvider : AppWidgetProvider() {
 
@@ -28,7 +30,9 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 appWidgetManager = appWidgetManager,
                 appWidgetId = widgetId,
                 weekendDatesLabel = cached?.weekendDatesLabel.orEmpty(),
-                sourcesLabel = cached?.sourcesLabel.orEmpty()
+                sourcesLabel = cached?.sourcesLabel.orEmpty(),
+                updatedAtMillis = cached?.updatedAtMillis ?: 0L,
+                isRefreshing = false
             )
         }
         WeatherWorker.enqueueRefreshNow(context)
@@ -37,13 +41,31 @@ class WeatherWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) {
-            Toast.makeText(context, "Atualizando previsão...", Toast.LENGTH_SHORT).show()
+            showRefreshingState(context)
             WeatherWorker.enqueueRefreshNow(context)
         }
     }
 
     companion object {
         const val ACTION_REFRESH = "br.com.pitinga.widgetweather.ACTION_REFRESH"
+
+        fun showRefreshingState(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val component = ComponentName(context, WeatherWidgetProvider::class.java)
+            val ids = manager.getAppWidgetIds(component)
+            if (ids.isEmpty()) return
+            ids.forEach { widgetId ->
+                updateSingleWidget(
+                    context = context,
+                    appWidgetManager = manager,
+                    appWidgetId = widgetId,
+                    weekendDatesLabel = "",
+                    sourcesLabel = "",
+                    updatedAtMillis = 0L,
+                    isRefreshing = true
+                )
+            }
+        }
 
         fun updateAllWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -57,7 +79,9 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                     appWidgetManager = manager,
                     appWidgetId = widgetId,
                     weekendDatesLabel = cached?.weekendDatesLabel.orEmpty(),
-                    sourcesLabel = cached?.sourcesLabel.orEmpty()
+                    sourcesLabel = cached?.sourcesLabel.orEmpty(),
+                    updatedAtMillis = cached?.updatedAtMillis ?: 0L,
+                    isRefreshing = false
                 )
             }
             @Suppress("DEPRECATION")
@@ -69,7 +93,9 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int,
             weekendDatesLabel: String,
-            sourcesLabel: String
+            sourcesLabel: String,
+            updatedAtMillis: Long,
+            isRefreshing: Boolean
         ) {
             val root = RemoteViews(context.packageName, R.layout.widget_weather_grid)
 
@@ -80,9 +106,19 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             @Suppress("DEPRECATION")
             root.setRemoteAdapter(R.id.widget_list, serviceIntent)
 
-            val datePart = weekendDatesLabel.ifBlank { "Sáb --/-- • Dom --/--" }
-            val sourcePart = sourcesLabel.ifBlank { "CPTEC + ECMWF/GFS/ICON" }
-            root.setTextViewText(R.id.tv_legend_dates, "$datePart  •  $sourcePart")
+            if (isRefreshing) {
+                root.setTextViewText(R.id.tv_legend_dates, "Atualizando previsão...")
+                root.setTextViewText(R.id.btn_widget_refresh, "…")
+            } else {
+                val datePart = weekendDatesLabel.ifBlank { "Sáb --/-- • Dom --/--" }
+                val timePart = if (updatedAtMillis > 0L) {
+                    val fmt = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
+                    " • ${fmt.format(Date(updatedAtMillis))}"
+                } else ""
+                val sourcePart = compactSources(sourcesLabel)
+                root.setTextViewText(R.id.tv_legend_dates, "$datePart$timePart • $sourcePart")
+                root.setTextViewText(R.id.btn_widget_refresh, "↻")
+            }
 
             val refreshIntent = Intent(context, WeatherWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
@@ -93,11 +129,16 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 refreshIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            root.setOnClickPendingIntent(R.id.widget_root, refreshPending)
+            root.setOnClickPendingIntent(R.id.btn_widget_refresh, refreshPending)
             root.setOnClickPendingIntent(R.id.legend_bar, refreshPending)
-            root.setPendingIntentTemplate(R.id.widget_list, refreshPending)
 
             appWidgetManager.updateAppWidget(appWidgetId, root)
+        }
+
+        private fun compactSources(label: String): String = when {
+            label.contains("CPTEC 60%") -> "CPTEC 60% + Multi 40%"
+            label.isBlank() -> "CPTEC + Multi"
+            else -> label.replace("ECMWF/GFS/ICON", "Multi")
         }
     }
 }
