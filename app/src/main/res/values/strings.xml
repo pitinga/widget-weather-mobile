@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rota Clima RS</string>
+    <string name="widget_name">Clima RS (Tela Cheia)</string>
+    <string name="widget_description">Grade 2x7 com previsão de fim de semana para 14 cidades do RS via Open-Meteo.</string>
+    <string name="btn_refresh">Atualizar</string>
+    <string name="btn_pin_widget">Fixar Widget</string>
+    <string name="status_updating">Atualizando previsão...</string>
+    <string name="status_updated">Atualizado em %1$s • Toque no widget para atualizar</string>
+    <string name="status_error">Erro: %1$s</string>
+</resources>

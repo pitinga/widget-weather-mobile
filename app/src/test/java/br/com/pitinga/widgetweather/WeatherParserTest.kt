@@ -1,0 +1,124 @@
+package br.com.pitinga.widgetweather
+
+import br.com.pitinga.widgetweather.data.WeatherParser
+import br.com.pitinga.widgetweather.model.AlertLevel
+import br.com.pitinga.widgetweather.model.DefaultCities
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class WeatherParserTest {
+
+    private val sampleDates = listOf(
+        "2026-12-30", // Wednesday (0)
+        "2026-12-31", // Thursday (1)
+        "2027-01-01", // Friday (2)
+        "2027-01-02", // Saturday (3)
+        "2027-01-03", // Sunday (4)
+        "2027-01-04", // Monday (5)
+        "2027-01-05", // Tuesday (6)
+        "2027-01-06", // Wednesday (7)
+        "2027-01-07", // Thursday (8)
+        "2027-01-08"  // Friday (9)
+    )
+
+    @Test
+    fun `resolveWeekendIndices returns Saturday and Sunday from Wednesday`() {
+        val result = WeatherParser.resolveWeekendIndices(sampleDates, LocalDate.parse("2026-12-30"))
+        assertEquals(3 to 4, result)
+    }
+
+    @Test
+    fun `resolveWeekendIndices returns today and tomorrow on Saturday`() {
+        val result = WeatherParser.resolveWeekendIndices(sampleDates, LocalDate.parse("2027-01-02"))
+        assertEquals(3 to 4, result)
+    }
+
+    @Test
+    fun `resolveWeekendIndices returns null when list lacks weekend`() {
+        val result = WeatherParser.resolveWeekendIndices(listOf("2026-12-30", "2026-12-31"))
+        assertNull(result)
+    }
+
+    @Test
+    fun `classifyAlertLevel handles boundaries accurately`() {
+        assertEquals(AlertLevel.IDEAL, WeatherParser.classifyAlertLevel(24))
+        assertEquals(AlertLevel.ATTENTION, WeatherParser.classifyAlertLevel(25))
+        assertEquals(AlertLevel.ATTENTION, WeatherParser.classifyAlertLevel(30))
+        assertEquals(AlertLevel.HOT, WeatherParser.classifyAlertLevel(31))
+    }
+
+    @Test
+    fun `formatHeaderBadge uses less than 25 below threshold and range otherwise`() {
+        assertEquals("<25°C", WeatherParser.formatHeaderBadge(22, 24))
+        assertEquals("24°-27°C", WeatherParser.formatHeaderBadge(24, 27))
+        assertEquals("25°-28°C", WeatherParser.formatHeaderBadge(28, 25))
+    }
+
+    @Test
+    fun `weatherCodeToEmoji maps key WMO codes`() {
+        assertEquals("☀️", WeatherParser.weatherCodeToEmoji(0))
+        assertEquals("🌤️", WeatherParser.weatherCodeToEmoji(2))
+        assertEquals("☁️", WeatherParser.weatherCodeToEmoji(3))
+        assertEquals("🌫️", WeatherParser.weatherCodeToEmoji(45))
+        assertEquals("🌦️", WeatherParser.weatherCodeToEmoji(53))
+        assertEquals("🌧️", WeatherParser.weatherCodeToEmoji(63))
+        assertEquals("⛈️", WeatherParser.weatherCodeToEmoji(95))
+    }
+
+    @Test
+    fun `parseBatchResponse parses cities with correct alert levels`() {
+        val cities = DefaultCities.RS_WEEKEND_ROUTE.take(2)
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min": [20,20,20,21.0,19.0,18,18,18,18,18],
+                  "temperature_2m_max": [25,25,25,24.2,27.4,26,26,26,26,26],
+                  "precipitation_probability_max": [10,10,10,15,10,0,0,0,0,0],
+                  "weather_code": [0,0,0,2,1,0,0,0,0,0]
+                }
+              },
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min": [16,16,16,17.0,16.0,16,16,16,16,16],
+                  "temperature_2m_max": [22,22,22,22.1,24.0,23,23,23,23,23],
+                  "precipitation_probability_max": [30,30,30,40,10,5,5,5,5,5],
+                  "weather_code": [3,3,3,61,2,0,0,0,0,0]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        val parsed = WeatherParser.parseBatchResponse(json, cities, LocalDate.parse("2026-12-30"))
+        assertEquals(2, parsed.size)
+
+        val poa = parsed[0]
+        assertEquals(AlertLevel.ATTENTION, poa.alertLevel)
+        assertEquals("24°-27°C", poa.headerBadge)
+        assertEquals(21, poa.saturday.minTemp)
+        assertEquals(24, poa.saturday.maxTemp)
+        assertEquals(15, poa.saturday.rainProbability)
+
+        val morungava = parsed[1]
+        assertEquals(AlertLevel.IDEAL, morungava.alertLevel)
+        assertEquals("<25°C", morungava.headerBadge)
+        assertEquals(40, morungava.saturday.rainProbability)
+    }
+
+    @Test
+    fun `buildOpenMeteoUrl includes all 14 cities in one request`() {
+        val url = WeatherParser.buildOpenMeteoUrl(DefaultCities.RS_WEEKEND_ROUTE)
+        assertNotNull(url)
+        assertTrue(url.startsWith("https://api.open-meteo.com/v1/forecast?"))
+        assertTrue(url.contains("-30.0346"))
+        assertTrue(url.contains("-28.8583"))
+        assertTrue(url.contains("America%2FSao_Paulo"))
+    }
+}

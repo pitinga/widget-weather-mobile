@@ -1,0 +1,153 @@
+package br.com.pitinga.widgetweather.ui
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.graphics.Color
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import br.com.pitinga.widgetweather.R
+import br.com.pitinga.widgetweather.data.WeatherParser
+import br.com.pitinga.widgetweather.data.WeatherRepository
+import br.com.pitinga.widgetweather.data.WeatherWorker
+import br.com.pitinga.widgetweather.model.AlertLevel
+import br.com.pitinga.widgetweather.model.DefaultCities
+import br.com.pitinga.widgetweather.model.WeatherSnapshot
+import br.com.pitinga.widgetweather.widget.WeatherWidgetProvider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var repository: WeatherRepository
+    private lateinit var tvStatus: TextView
+    private lateinit var gridContainer: LinearLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        repository = WeatherRepository(this)
+        tvStatus = findViewById(R.id.tv_status)
+        gridContainer = findViewById(R.id.preview_grid_container)
+
+        WeatherWorker.schedulePeriodic(this)
+
+        findViewById<Button>(R.id.btn_refresh).setOnClickListener {
+            refreshForecast()
+        }
+
+        findViewById<Button>(R.id.btn_pin_widget).setOnClickListener {
+            requestPinWidget()
+        }
+
+        val cached = repository.loadCached()
+        if (cached != null) {
+            renderPreview(cached)
+        } else {
+            refreshForecast()
+        }
+    }
+
+    private fun refreshForecast() {
+        tvStatus.text = getString(R.string.status_updating)
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                repository.fetchAndCache()
+            }
+            result.onSuccess { snapshot ->
+                renderPreview(snapshot)
+                WeatherWidgetProvider.updateAllWidgets(this@MainActivity)
+            }.onFailure { err ->
+                tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+            }
+        }
+    }
+
+    private fun requestPinWidget() {
+        val manager = AppWidgetManager.getInstance(this)
+        val provider = ComponentName(this, WeatherWidgetProvider::class.java)
+        if (manager.isRequestPinAppWidgetSupported) {
+            manager.requestPinAppWidget(provider, null, null)
+        } else {
+            Toast.makeText(
+                this,
+                "Segure na tela inicial → Widgets → Clima RS",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun renderPreview(snapshot: WeatherSnapshot) {
+        val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
+        tvStatus.text = getString(R.string.status_updated, fmt.format(Date(snapshot.updatedAtMillis)))
+
+        gridContainer.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        val byNumber = snapshot.forecasts.associateBy { it.city.number }
+        val cities = DefaultCities.RS_WEEKEND_ROUTE
+
+        var i = 0
+        while (i < cities.size) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = dp(6) }
+            }
+
+            for (col in 0..1) {
+                val city = cities.getOrNull(i + col) ?: break
+                val cardView = inflater.inflate(R.layout.widget_city_card, row, false)
+                val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    if (col == 0) marginEnd = dp(3) else marginStart = dp(3)
+                }
+                cardView.layoutParams = lp
+
+                val forecast = byNumber[city.number]
+                cardView.findViewById<TextView>(R.id.tv_city_name).text = city.displayTitle
+                if (forecast != null) {
+                    val (bgRes, colorHex) = when (forecast.alertLevel) {
+                        AlertLevel.IDEAL -> R.drawable.bg_card_green to "#4ADE80"
+                        AlertLevel.ATTENTION -> R.drawable.bg_card_yellow to "#FACC15"
+                        AlertLevel.HOT -> R.drawable.bg_card_red to "#F87171"
+                    }
+                    cardView.findViewById<LinearLayout>(R.id.card_container)
+                        .setBackgroundResource(bgRes)
+                    cardView.findViewById<TextView>(R.id.tv_badge).apply {
+                        text = forecast.headerBadge
+                        setTextColor(Color.parseColor(colorHex))
+                    }
+                    cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
+                        WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+                    cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
+                        "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
+                    cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
+                        "${forecast.saturday.rainProbability}% chuva"
+
+                    cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
+                        WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
+                    cardView.findViewById<TextView>(R.id.tv_sun_temp).text =
+                        "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"
+                    cardView.findViewById<TextView>(R.id.tv_sun_rain).text =
+                        "${forecast.sunday.rainProbability}% chance"
+                }
+                row.addView(cardView)
+            }
+            gridContainer.addView(row)
+            i += 2
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+}

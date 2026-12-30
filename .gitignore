@@ -6,3 +6,15 @@
 .DS_Store
 Thumbs.db
 *.tmp
+
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+*.iml
