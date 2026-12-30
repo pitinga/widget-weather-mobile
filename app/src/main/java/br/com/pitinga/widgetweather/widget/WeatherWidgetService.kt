@@ -69,6 +69,9 @@ private class WeatherWidgetFactory(
         val containerId = if (isLeft) R.id.left_card_container else R.id.right_card_container
         val nameId = if (isLeft) R.id.left_tv_city_name else R.id.right_tv_city_name
         val badgeId = if (isLeft) R.id.left_tv_badge else R.id.right_tv_badge
+        val satBlockId = if (isLeft) R.id.left_sat_block else R.id.right_sat_block
+        val dividerId = if (isLeft) R.id.left_divider else R.id.right_divider
+        val sunLabelId = if (isLeft) R.id.left_tv_sun_label else R.id.right_tv_sun_label
         val satIconId = if (isLeft) R.id.left_tv_sat_icon else R.id.right_tv_sat_icon
         val satTempId = if (isLeft) R.id.left_tv_sat_temp else R.id.right_tv_sat_temp
         val satRainId = if (isLeft) R.id.left_tv_sat_rain else R.id.right_tv_sat_rain
@@ -94,17 +97,26 @@ private class WeatherWidgetFactory(
             row.setTextViewText(badgeId, forecast.headerBadge)
             row.setTextColor(badgeId, badgeColor)
 
-            val satEmoji = forecast.saturday.weatherEmoji.ifBlank {
-                WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+            if (forecast.isSundayOnly) {
+                row.setViewVisibility(satBlockId, View.GONE)
+                row.setViewVisibility(dividerId, View.GONE)
+                row.setTextViewText(sunLabelId, "Domingo (Hoje):")
+            } else {
+                row.setViewVisibility(satBlockId, View.VISIBLE)
+                row.setViewVisibility(dividerId, View.VISIBLE)
+                row.setTextViewText(sunLabelId, "Domingo:")
+
+                val satEmoji = forecast.saturday.weatherEmoji.ifBlank {
+                    WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+                }
+                row.setTextViewText(satIconId, satEmoji)
+                row.setTextViewText(satTempId, "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C")
+                row.setTextViewText(satRainId, "${forecast.saturday.rainProbability}% chuva")
             }
+
             val sunEmoji = forecast.sunday.weatherEmoji.ifBlank {
                 WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
             }
-
-            row.setTextViewText(satIconId, satEmoji)
-            row.setTextViewText(satTempId, "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C")
-            row.setTextViewText(satRainId, "${forecast.saturday.rainProbability}% chuva")
-
             row.setTextViewText(sunIconId, sunEmoji)
             row.setTextViewText(sunTempId, "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C")
             row.setTextViewText(sunRainId, "${forecast.sunday.rainProbability}% chance")
@@ -112,6 +124,9 @@ private class WeatherWidgetFactory(
             row.setInt(containerId, "setBackgroundResource", R.drawable.bg_card_green)
             row.setTextViewText(badgeId, "--")
             row.setTextColor(badgeId, COLOR_GREEN)
+            row.setViewVisibility(satBlockId, View.VISIBLE)
+            row.setViewVisibility(dividerId, View.VISIBLE)
+            row.setTextViewText(sunLabelId, "Domingo:")
             row.setTextViewText(satIconId, "🌤️")
             row.setTextViewText(satTempId, "--°C")
             row.setTextViewText(satRainId, "--% chuva")

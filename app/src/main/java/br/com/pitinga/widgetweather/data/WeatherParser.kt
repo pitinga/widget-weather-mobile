@@ -41,6 +41,12 @@ object WeatherParser {
             "&forecast_days=$forecastDays"
     }
 
+    private fun resolveStartIndex(parsed: List<LocalDate>, today: LocalDate?): Int {
+        if (today == null) return 0
+        val found = parsed.indexOfFirst { !it.isBefore(today) }
+        return if (found >= 0) found else 0
+    }
+
     /**
      * Return pair of (saturdayIndex, sundayIndex) inside daily.time array for the upcoming weekend.
      */
@@ -48,12 +54,7 @@ object WeatherParser {
         val parsed = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
         if (parsed.size < 2) return null
 
-        val startIndex = if (today != null) {
-            val found = parsed.indexOfFirst { !it.isBefore(today) }
-            if (found >= 0) found else 0
-        } else {
-            0
-        }
+        val startIndex = resolveStartIndex(parsed, today)
 
         val satIdx = (startIndex until parsed.size).firstOrNull {
             parsed[it].dayOfWeek == DayOfWeek.SATURDAY
@@ -64,6 +65,16 @@ object WeatherParser {
         } ?: return null
 
         return satIdx to sunIdx
+    }
+
+    /**
+     * Return Sunday's index if the reference date (today or daily.time[0]) is a Sunday; otherwise null.
+     */
+    fun resolveTodaySundayIndex(dates: List<String>, today: LocalDate? = null): Int? {
+        val parsed = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
+        if (parsed.isEmpty()) return null
+        val startIndex = resolveStartIndex(parsed, today)
+        return if (parsed[startIndex].dayOfWeek == DayOfWeek.SUNDAY) startIndex else null
     }
 
     fun classifyAlertLevel(maxWeekendTemp: Int): AlertLevel = when {
@@ -77,6 +88,9 @@ object WeatherParser {
         val low = min(saturdayMax, sundayMax)
         return if (high < 25) "<25°C" else "$low°-${high}°C"
     }
+
+    fun formatSingleDayBadge(dayMax: Int): String =
+        if (dayMax < 25) "<25°C" else "${dayMax}°C"
 
     fun weatherCodeToEmoji(code: Int): String = when {
         code >= 95 -> "⛈️"
@@ -119,6 +133,7 @@ object WeatherParser {
     /**
      * Parse Open-Meteo batch response (supporting both multi-model suffix keys and single-model keys),
      * optionally blended with CPTEC/INPE daily forecasts keyed by city.cptecId -> date -> CptecDayForecast.
+     * When today is Sunday, returns only today's Sunday forecast (isSundayOnly = true).
      */
     fun parseBatchResponse(
         jsonBody: String,
@@ -135,6 +150,28 @@ object WeatherParser {
             val daily = array.getJSONObject(i).getJSONObject("daily")
             val timeArr = daily.getJSONArray("time")
             val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
+            val cityCptec = cptecByCityId[city.cptecId].orEmpty()
+
+            val todaySundayIdx = resolveTodaySundayIndex(dates, today)
+            if (todaySundayIdx != null) {
+                val sunDate = dates[todaySundayIdx]
+                val auxSun = extractAuxDay(daily, todaySundayIdx)
+                val cptecSun = cityCptec[sunDate]
+                val sunday = blendDayForecast(cptecSun, auxSun)
+                results.add(
+                    CityForecast(
+                        city = city,
+                        saturday = sunday,
+                        sunday = sunday,
+                        alertLevel = classifyAlertLevel(sunday.maxTemp),
+                        headerBadge = formatSingleDayBadge(sunday.maxTemp),
+                        usedCptec = cptecSun != null,
+                        isSundayOnly = true
+                    )
+                )
+                continue
+            }
+
             val (satIdx, sunIdx) = resolveWeekendIndices(dates, today) ?: continue
 
             val satDate = dates[satIdx]
@@ -143,7 +180,6 @@ object WeatherParser {
             val auxSat = extractAuxDay(daily, satIdx)
             val auxSun = extractAuxDay(daily, sunIdx)
 
-            val cityCptec = cptecByCityId[city.cptecId].orEmpty()
             val cptecSat = cityCptec[satDate]
             val cptecSun = cityCptec[sunDate]
 
@@ -159,7 +195,8 @@ object WeatherParser {
                     sunday = sunday,
                     alertLevel = classifyAlertLevel(weekendPeak),
                     headerBadge = formatHeaderBadge(saturday.maxTemp, sunday.maxTemp),
-                    usedCptec = usedCptec
+                    usedCptec = usedCptec,
+                    isSundayOnly = false
                 )
             )
         }
@@ -218,10 +255,15 @@ object WeatherParser {
         if (array.length() == 0) return ""
         val timeArr = array.getJSONObject(0).getJSONObject("daily").getJSONArray("time")
         val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
+        val fmt = DateTimeFormatter.ofPattern("dd/MM")
+        val todaySundayIdx = resolveTodaySundayIndex(dates, today)
+        if (todaySundayIdx != null) {
+            val sun = LocalDate.parse(dates[todaySundayIdx])
+            return "Dom ${sun.format(fmt)} (Hoje)"
+        }
         val (satIdx, sunIdx) = resolveWeekendIndices(dates, today) ?: return ""
         val sat = LocalDate.parse(dates[satIdx])
         val sun = LocalDate.parse(dates[sunIdx])
-        val fmt = DateTimeFormatter.ofPattern("dd/MM")
         return "Sáb ${sat.format(fmt)} • Dom ${sun.format(fmt)}"
     }
 }

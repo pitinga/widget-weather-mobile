@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-12-30
+### Added
+- **Modo domingo (hoje):** quando o dia atual no fuso `America/Sao_Paulo` for **domingo**, o widget e o app exibem **somente a previsão de domingo (`Domingo (Hoje):`)**, sem pular para o próximo fim de semana.
+- Legenda exibe **`Dom dd/MM (Hoje)`** e o cabeçalho do card exibe apenas a máxima do dia (ex.: `28°C` ou `<25°C`).
+- Teste unitário cobrindo o modo domingo em `WeatherParserTest`.
+
 ## [0.4.0] - 2026-12-30
 ### Fixed
 - **Widget rolável (`ListView` + `WeatherWidgetService`):** suporta qualquer quantidade de cidades (14, 17, 21+) sem cortar ícones, temperaturas ou `% chuva`.

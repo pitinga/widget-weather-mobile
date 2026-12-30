@@ -56,6 +56,7 @@
 
         <!-- Sábado -->
         <LinearLayout
+            android:id="@+id/sat_block"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -114,6 +115,7 @@
 
         <!-- Vertical divider -->
         <ImageView
+            android:id="@+id/day_divider"
             android:layout_width="1dp"
             android:layout_height="44dp"
             android:layout_marginLeft="3.5dp"
@@ -129,6 +131,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tv_sun_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Domingo:"

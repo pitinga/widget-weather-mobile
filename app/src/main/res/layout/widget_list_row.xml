@@ -58,6 +58,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/left_sat_block"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -115,6 +116,7 @@
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/left_divider"
                 android:layout_width="1dp"
                 android:layout_height="44dp"
                 android:layout_marginLeft="3.5dp"
@@ -129,6 +131,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/left_tv_sun_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Domingo:"
@@ -232,6 +235,7 @@
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/right_sat_block"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -289,6 +293,7 @@
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/right_divider"
                 android:layout_width="1dp"
                 android:layout_height="44dp"
                 android:layout_marginLeft="3.5dp"
@@ -303,6 +308,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/right_tv_sun_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Domingo:"

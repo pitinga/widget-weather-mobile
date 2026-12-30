@@ -202,4 +202,41 @@ class WeatherParserTest {
         assertEquals(50, poa.saturday.rainProbability)
         assertEquals("🌤️", poa.saturday.weatherEmoji)
     }
+
+    @Test
+    fun `parseBatchResponse returns only today forecast when today is Sunday`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min": [20,20,20,21,19,18,18,18,18,18],
+                  "temperature_2m_max": [25,25,25,24,28,26,26,26,26,26],
+                  "precipitation_probability_max": [10,10,10,15,35,0,0,0,0,0],
+                  "weather_code": [0,0,0,2,61,0,0,0,0,0]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        // 2027-01-03 is Sunday (index 4)
+        val parsed = WeatherParser.parseBatchResponse(
+            jsonBody = json,
+            cities = listOf(city),
+            today = LocalDate.parse("2027-01-03")
+        )
+        assertEquals(1, parsed.size)
+        val poa = parsed[0]
+        assertTrue(poa.isSundayOnly)
+        assertEquals(19, poa.sunday.minTemp)
+        assertEquals(28, poa.sunday.maxTemp)
+        assertEquals(35, poa.sunday.rainProbability)
+        assertEquals("28°C", poa.headerBadge)
+        assertEquals(AlertLevel.ATTENTION, poa.alertLevel)
+
+        val label = WeatherParser.extractWeekendDatesLabel(json, LocalDate.parse("2027-01-03"))
+        assertEquals("Dom 03/01 (Hoje)", label)
+    }
 }

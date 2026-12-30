@@ -158,14 +158,26 @@ class MainActivity : AppCompatActivity() {
                         text = forecast.headerBadge
                         setTextColor(Color.parseColor(colorHex))
                     }
-                    cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
-                        forecast.saturday.weatherEmoji.ifBlank {
-                            WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
-                        }
-                    cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
-                        "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
-                    cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
-                        "${forecast.saturday.rainProbability}% chuva"
+                    val satBlock = cardView.findViewById<android.view.View>(R.id.sat_block)
+                    val divider = cardView.findViewById<android.view.View>(R.id.day_divider)
+                    val sunLabel = cardView.findViewById<TextView>(R.id.tv_sun_label)
+                    if (forecast.isSundayOnly) {
+                        satBlock.visibility = android.view.View.GONE
+                        divider.visibility = android.view.View.GONE
+                        sunLabel.text = "Domingo (Hoje):"
+                    } else {
+                        satBlock.visibility = android.view.View.VISIBLE
+                        divider.visibility = android.view.View.VISIBLE
+                        sunLabel.text = "Domingo:"
+                        cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
+                            forecast.saturday.weatherEmoji.ifBlank {
+                                WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
+                            }
+                        cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
+                            "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
+                        cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
+                            "${forecast.saturday.rainProbability}% chuva"
+                    }
 
                     cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
                         forecast.sunday.weatherEmoji.ifBlank {

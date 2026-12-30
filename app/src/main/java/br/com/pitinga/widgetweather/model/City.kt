@@ -38,7 +38,8 @@ data class CityForecast(
     val sunday: DayForecast,
     val alertLevel: AlertLevel,
     val headerBadge: String,
-    val usedCptec: Boolean = false
+    val usedCptec: Boolean = false,
+    val isSundayOnly: Boolean = false
 )
 
 data class WeatherSnapshot(

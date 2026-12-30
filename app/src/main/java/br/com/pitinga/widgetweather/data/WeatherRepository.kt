@@ -18,16 +18,21 @@ class WeatherRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    private fun brazilToday(): java.time.LocalDate =
+        java.time.LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"))
+
     fun loadCached(cities: List<City> = CityStore(context).loadCities()): WeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON, null) ?: return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)
         val cptecJson = prefs.getString(KEY_CPTEC_XML_MAP, null)
         val cptecMap = decodeCptecCache(cptecJson)
+        val today = brazilToday()
 
         return runCatching {
             val forecasts = WeatherParser.parseBatchResponse(
                 jsonBody = raw,
                 cities = cities,
+                today = today,
                 cptecByCityId = cptecMap
             )
             if (forecasts.isEmpty()) null
@@ -36,7 +41,7 @@ class WeatherRepository(private val context: Context) {
                 WeatherSnapshot(
                     updatedAtMillis = updatedAt,
                     forecasts = forecasts,
-                    weekendDatesLabel = WeatherParser.extractWeekendDatesLabel(raw),
+                    weekendDatesLabel = WeatherParser.extractWeekendDatesLabel(raw, today),
                     sourcesLabel = buildSourcesLabel(cptecCount, forecasts.size)
                 )
             }
@@ -56,10 +61,12 @@ class WeatherRepository(private val context: Context) {
             val cptecParsedMap = cptecRawMap.mapValues { (_, xml) ->
                 CptecParser.parseForecastXml(xml)
             }
+            val today = brazilToday()
 
             val forecasts = WeatherParser.parseBatchResponse(
                 jsonBody = openMeteoBody,
                 cities = cities,
+                today = today,
                 cptecByCityId = cptecParsedMap
             )
             if (forecasts.isEmpty()) {
@@ -78,7 +85,7 @@ class WeatherRepository(private val context: Context) {
             WeatherSnapshot(
                 updatedAtMillis = now,
                 forecasts = forecasts,
-                weekendDatesLabel = WeatherParser.extractWeekendDatesLabel(openMeteoBody),
+                weekendDatesLabel = WeatherParser.extractWeekendDatesLabel(openMeteoBody, today),
                 sourcesLabel = buildSourcesLabel(cptecCount, forecasts.size)
             )
         }
