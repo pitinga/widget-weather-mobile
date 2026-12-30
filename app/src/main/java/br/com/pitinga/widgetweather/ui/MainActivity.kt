@@ -14,7 +14,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import android.widget.ProgressBar
 import br.com.pitinga.widgetweather.R
 import br.com.pitinga.widgetweather.data.CityStore
 import br.com.pitinga.widgetweather.data.WeatherParser
@@ -43,6 +48,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var gridContainer: LinearLayout
     private lateinit var tabWeekend: Button
     private lateinit var tabSixDay: Button
+    private lateinit var btnRefresh: Button
+    private lateinit var pbLoading: ProgressBar
+    private lateinit var retryBar: LinearLayout
+    private lateinit var tvRetryMessage: TextView
 
     private var activeTab: WidgetListType = WidgetListType.WEEKEND
     private var lastSignatureWeekend: String = ""
@@ -50,7 +59,26 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_main)
+
+        val root = findViewById<View>(R.id.main_root)
+        val baseLeft = root.paddingLeft
+        val baseTop = root.paddingTop
+        val baseRight = root.paddingRight
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(
+                baseLeft + bars.left,
+                baseTop + bars.top,
+                baseRight + bars.right,
+                baseBottom + bars.bottom
+            )
+            insets
+        }
 
         repository = WeatherRepository(this)
         cityStore = CityStore(this)
@@ -60,6 +88,10 @@ class MainActivity : AppCompatActivity() {
         gridContainer = findViewById(R.id.preview_grid_container)
         tabWeekend = findViewById(R.id.tab_weekend)
         tabSixDay = findViewById(R.id.tab_six_day)
+        btnRefresh = findViewById(R.id.btn_refresh)
+        pbLoading = findViewById(R.id.pb_loading)
+        retryBar = findViewById(R.id.retry_bar)
+        tvRetryMessage = findViewById(R.id.tv_retry_message)
 
         WeatherWorker.schedulePeriodic(this)
 
@@ -77,7 +109,11 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        findViewById<Button>(R.id.btn_refresh).setOnClickListener {
+        btnRefresh.setOnClickListener {
+            refreshActiveTab()
+        }
+
+        findViewById<Button>(R.id.btn_retry_fetch).setOnClickListener {
             refreshActiveTab()
         }
 
@@ -122,7 +158,7 @@ class MainActivity : AppCompatActivity() {
                     "  – Fim de Semana: 2 cidades por linha (mostra Sáb e Dom; aos domingos mostra só hoje).\n" +
                     "  – Próximos 6 Dias: 1 cidade por linha com previsão para 6 dias.\n\n" +
                     "• Listas separadas:\n" +
-                    "  Toque em \"Editar cidades\" para escolher cidades diferentes para cada widget.\n\n" +
+                    "  Escolha a aba acima e toque em \"Editar cidades\" para configurar somente aquele widget.\n\n" +
                     "• Cores das bordas (pela máxima do período):\n" +
                     "  – Verde: Ideal (< 25°C)\n" +
                     "  – Amarelo: Atenção (25°C a 30°C)\n" +
@@ -139,6 +175,7 @@ class MainActivity : AppCompatActivity() {
     private fun switchTab(type: WidgetListType) {
         if (activeTab == type) return
         activeTab = type
+        retryBar.visibility = View.GONE
         updateTabStyles()
         updateWidgetSummary()
         renderActiveFromCacheOrFetch()
@@ -156,18 +193,37 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateTabStyles() {
-        val activeBg = ColorStateList.valueOf(Color.parseColor("#2563EB"))
-        val inactiveBg = ColorStateList.valueOf(Color.parseColor("#1E293B"))
+        val activeBg = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primary))
+        val inactiveBg = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_container_high))
+        val activeText = ContextCompat.getColor(this, R.color.on_primary)
+        val inactiveText = ContextCompat.getColor(this, R.color.on_surface_secondary)
         if (activeTab == WidgetListType.WEEKEND) {
             tabWeekend.backgroundTintList = activeBg
-            tabWeekend.setTextColor(Color.WHITE)
+            tabWeekend.setTextColor(activeText)
             tabSixDay.backgroundTintList = inactiveBg
-            tabSixDay.setTextColor(Color.parseColor("#CBD5E1"))
+            tabSixDay.setTextColor(inactiveText)
         } else {
             tabSixDay.backgroundTintList = activeBg
-            tabSixDay.setTextColor(Color.WHITE)
+            tabSixDay.setTextColor(activeText)
             tabWeekend.backgroundTintList = inactiveBg
-            tabWeekend.setTextColor(Color.parseColor("#CBD5E1"))
+            tabWeekend.setTextColor(inactiveText)
+        }
+    }
+
+    private fun setLoading(loading: Boolean) {
+        pbLoading.visibility = if (loading) View.VISIBLE else View.INVISIBLE
+        btnRefresh.isEnabled = !loading
+        btnRefresh.text = if (loading) "Atualizando..." else "Atualizar"
+    }
+
+    private fun showFetchError(errorMessage: String?, hasCache: Boolean, cachedTimeMillis: Long?) {
+        retryBar.visibility = View.VISIBLE
+        if (hasCache && cachedTimeMillis != null) {
+            val fmt = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
+            tvRetryMessage.text = "Sem conexão • exibindo previsão de ${fmt.format(Date(cachedTimeMillis))}"
+        } else {
+            tvRetryMessage.text = getString(R.string.status_error, errorMessage ?: "sem conexão")
+            tvStatus.text = getString(R.string.status_error, errorMessage ?: "sem conexão")
         }
     }
 
@@ -188,25 +244,31 @@ class MainActivity : AppCompatActivity() {
         cityStore.loadCities(type).joinToString(",") { "${it.cptecId}:${it.name}" }
 
     private fun refreshActiveTab() {
+        setLoading(true)
+        retryBar.visibility = View.GONE
         tvStatus.text = getString(R.string.status_updating)
         lifecycleScope.launch {
             when (activeTab) {
                 WidgetListType.WEEKEND -> {
                     val result = withContext(Dispatchers.IO) { repository.fetchAndCache() }
+                    setLoading(false)
                     result.onSuccess { snapshot ->
                         renderWeekendPreview(snapshot)
                         WeatherWidgetProvider.updateAllWidgets(this@MainActivity)
                     }.onFailure { err ->
-                        tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+                        val cached = repository.loadCached()
+                        showFetchError(err.message, cached != null, cached?.updatedAtMillis)
                     }
                 }
                 WidgetListType.SIX_DAY -> {
                     val result = withContext(Dispatchers.IO) { repository.fetchAndCacheSixDay() }
+                    setLoading(false)
                     result.onSuccess { snapshot ->
                         renderSixDayPreview(snapshot)
                         SixDayWidgetProvider.updateAllWidgets(this@MainActivity)
                     }.onFailure { err ->
-                        tvStatus.text = getString(R.string.status_error, err.message ?: "sem conexão")
+                        val cached = repository.loadCachedSixDay()
+                        showFetchError(err.message, cached != null, cached?.updatedAtMillis)
                     }
                 }
             }

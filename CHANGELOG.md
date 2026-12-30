@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0] - 2026-12-30
+### Added
+- **Skill `android-ux-material3`** adicionada em `.agents/skills/android-ux-material3/`.
+- **Tokens semânticos em `res/values/colors.xml`** (hierarquia dark M3: `surface`, `surface_container*`, `primary`, `action_positive`, `on_surface*`, `error*`, `info*`).
+- **Edge-to-Edge + `WindowInsets` (`systemBars`, `displayCutout` e `ime`)** em `MainActivity` e `CitiesActivity` (compatível com Android 15 / API 35, sem atributos obsoletos no tema base).
+- **Botão voltar (`←`)** `48×48 dp` no topo esquerdo de `CitiesActivity`.
+- **Feedback visual de carregamento e erro/offline:** `ProgressBar` linear horizontal em `MainActivity` e na busca de cidades; barra não-bloqueante **`Sem conexão • exibindo previsão de HH:mm`** com botão **`Tentar novamente`**.
+
+### Changed
+- **Ergonomia (alvos `≥ 48 dp` e escala de fonte):** botões, abas, campo de busca, `☰` (arrastar) e `✕` (remover) atualizados para `minHeight="48dp"` / `48×48 dp` com `layout_height="wrap_content"` e margens laterais de `16 dp` (grade M3 Compact).
+- **Acessibilidade (WCAG 2.2 AA & TalkBack):** `contentDescription` em `btn_help` (`"Ajuda"`), `btn_back_cities` (`"Voltar"`) e `btn_widget_refresh` (`"Atualizar previsão"`); `accessibilityLiveRegion="polite"` em `tv_status`, `tv_search_status` e `tv_undo_message`; contraste secundário elevado (`#64748B → #94A3B8`).
+- **Widgets `RemoteViews` preservados:** nenhum ajuste de altura feito nos cards calibrados (`widget_list_row.xml` / `widget_six_day_card.xml`).
+
 ## [0.6.2] - 2026-12-30
 ### Changed
 - **Navegação sem confusão entre listas (`MainActivity` → `CitiesActivity`):**

@@ -3,13 +3,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="4dp"
-    android:background="#FF0B1018"
+    android:background="@color/surface"
     android:gravity="center_vertical"
+    android:minHeight="48dp"
     android:orientation="horizontal"
-    android:paddingLeft="10dp"
+    android:paddingLeft="12dp"
     android:paddingRight="6dp"
-    android:paddingTop="5dp"
-    android:paddingBottom="5dp">
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
     <TextView
         android:id="@+id/tv_result_name"
@@ -17,24 +18,24 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:ellipsize="end"
-        android:maxLines="1"
+        android:maxLines="2"
         android:text="Canela - RS"
-        android:textColor="#FFF8FAFC"
-        android:textSize="13sp" />
+        android:textColor="@color/on_surface_subtle"
+        android:textSize="14sp" />
 
     <Button
         android:id="@+id/btn_add_city"
         android:layout_width="wrap_content"
-        android:layout_height="34dp"
-        android:backgroundTint="#FF16A34A"
-        android:minWidth="74dp"
-        android:paddingLeft="10dp"
-        android:paddingRight="10dp"
-        android:paddingTop="0dp"
-        android:paddingBottom="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:backgroundTint="@color/action_positive"
+        android:minWidth="84dp"
+        android:minHeight="48dp"
+        android:paddingLeft="12dp"
+        android:paddingRight="12dp"
         android:text="Adicionar"
         android:textAllCaps="false"
-        android:textColor="#FFFFFFFF"
-        android:textSize="11.5sp"
+        android:textColor="@color/on_action_positive"
+        android:textSize="12.5sp"
         android:textStyle="bold" />
 </LinearLayout>

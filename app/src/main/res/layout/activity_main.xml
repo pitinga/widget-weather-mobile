@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0B1018"
+    android:background="@color/surface"
     android:orientation="vertical"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
     android:paddingTop="12dp"
-    android:paddingBottom="8dp">
+    android:paddingBottom="12dp">
 
-    <!-- Header: Title + Help button -->
+    <!-- Header: Title + Help button (48dp touch target) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -27,7 +28,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/app_name"
-                android:textColor="#FFFFFFFF"
+                android:textColor="@color/on_surface"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -35,28 +36,74 @@
                 android:id="@+id/tv_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
+                android:layout_marginTop="2dp"
+                android:accessibilityLiveRegion="polite"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/status_updating"
-                android:textColor="#FF94A3B8"
-                android:textSize="11.5sp" />
+                android:textColor="@color/on_surface_variant"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btn_help"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_refresh_btn"
-            android:minWidth="0dp"
+            android:contentDescription="Ajuda"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
             android:padding="0dp"
             android:text="?"
-            android:textColor="#FFE2E8F0"
-            android:textSize="15sp"
+            android:textColor="@color/on_surface_secondary"
+            android:textSize="18sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Widget Selector Tabs -->
+    <!-- Non-blocking Offline / Error banner with direct recovery action -->
+    <LinearLayout
+        android:id="@+id/retry_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:background="@color/error_container"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingRight="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_retry_message"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:text="Sem conexão — exibindo dados salvos"
+            android:textColor="@color/on_surface_subtle"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btn_retry_fetch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/surface_container_highest"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:text="Tentar novamente"
+            android:textAllCaps="false"
+            android:textColor="@color/on_surface"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Widget Selector Tabs (minHeight 48dp, 8dp gap) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -66,29 +113,37 @@
         <Button
             android:id="@+id/tab_weekend"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            android:backgroundTint="#FF2563EB"
-            android:padding="0dp"
+            android:backgroundTint="@color/primary"
+            android:minHeight="48dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:text="Fim de Semana"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12.5sp"
+            android:textColor="@color/on_primary"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/tab_six_day"
             android:layout_width="0dp"
-            android:layout_height="38dp"
+            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            android:backgroundTint="#FF1E293B"
-            android:padding="0dp"
+            android:backgroundTint="@color/surface_container_high"
+            android:minHeight="48dp"
+            android:paddingLeft="8dp"
+            android:paddingRight="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:text="Próximos 6 Dias"
             android:textAllCaps="false"
-            android:textColor="#FFCBD5E1"
-            android:textSize="12.5sp"
+            android:textColor="@color/on_surface_secondary"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -96,29 +151,29 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="4dp"
         android:background="@drawable/bg_panel"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="12dp">
 
         <TextView
             android:id="@+id/tv_active_scope_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Gerenciando: Fim de Semana"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12.5sp"
+            android:textColor="@color/on_surface"
+            android:textSize="13.5sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tv_widget_summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="1dp"
+            android:layout_marginTop="2dp"
             android:paddingBottom="8dp"
             android:text="2 cidades por linha • Carregando cidades..."
-            android:textColor="#FFCBD5E1"
-            android:textSize="11sp" />
+            android:textColor="@color/on_surface_secondary"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -128,48 +183,64 @@
             <Button
                 android:id="@+id/btn_cities"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
-                android:backgroundTint="#FF334155"
+                android:backgroundTint="@color/surface_container_highest"
                 android:minWidth="0dp"
+                android:minHeight="48dp"
                 android:paddingLeft="6dp"
                 android:paddingRight="6dp"
                 android:text="Editar cidades"
                 android:textAllCaps="false"
-                android:textColor="#FFF8FAFC"
-                android:textSize="11.5sp" />
+                android:textColor="@color/on_surface_subtle"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btn_refresh"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
-                android:backgroundTint="#FF1E293B"
+                android:backgroundTint="@color/surface_container_high"
                 android:minWidth="0dp"
+                android:minHeight="48dp"
                 android:paddingLeft="12dp"
                 android:paddingRight="12dp"
                 android:text="Atualizar"
                 android:textAllCaps="false"
-                android:textColor="#FFF8FAFC"
-                android:textSize="11.5sp" />
+                android:textColor="@color/on_surface_subtle"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btn_pin_widget"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:backgroundTint="#FF16A34A"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="@color/action_positive"
                 android:minWidth="0dp"
+                android:minHeight="48dp"
                 android:paddingLeft="6dp"
                 android:paddingRight="6dp"
                 android:text="+ Na tela inicial"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFFFF"
-                android:textSize="11.5sp"
+                android:textColor="@color/on_action_positive"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
+
+    <!-- Linear indeterminate progress indicator during forecast fetch -->
+    <ProgressBar
+        android:id="@+id/pb_loading"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginBottom="4dp"
+        android:indeterminate="true"
+        android:indeterminateTint="@color/primary"
+        android:visibility="invisible" />
 
     <ScrollView
         android:layout_width="match_parent"

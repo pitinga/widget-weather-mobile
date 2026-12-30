@@ -13,10 +13,15 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -42,7 +47,9 @@ class CitiesActivity : AppCompatActivity() {
     private lateinit var tvHeaderTitle: TextView
     private lateinit var tvSearchStatus: TextView
     private lateinit var tvActiveListTitle: TextView
+    private lateinit var btnSearchCity: Button
     private lateinit var btnClearSearch: Button
+    private lateinit var pbSearchLoading: ProgressBar
     private lateinit var searchResultsContainer: LinearLayout
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: CitiesAdapter
@@ -60,18 +67,45 @@ class CitiesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(R.layout.activity_cities)
+
+        val root = findViewById<View>(R.id.cities_root)
+        val baseLeft = root.paddingLeft
+        val baseTop = root.paddingTop
+        val baseRight = root.paddingRight
+        val baseBottom = root.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+                    or WindowInsetsCompat.Type.displayCutout()
+                    or WindowInsetsCompat.Type.ime()
+            )
+            v.setPadding(
+                baseLeft + bars.left,
+                baseTop + bars.top,
+                baseRight + bars.right,
+                baseBottom + bars.bottom
+            )
+            insets
+        }
 
         cityStore = CityStore(this)
         etSearch = findViewById(R.id.et_search_city)
         tvHeaderTitle = findViewById(R.id.tv_cities_header_title)
         tvSearchStatus = findViewById(R.id.tv_search_status)
         tvActiveListTitle = findViewById(R.id.tv_active_list_title)
+        btnSearchCity = findViewById(R.id.btn_search_city)
         btnClearSearch = findViewById(R.id.btn_clear_search)
+        pbSearchLoading = findViewById(R.id.pb_search_loading)
         searchResultsContainer = findViewById(R.id.search_results_container)
         recyclerView = findViewById(R.id.rv_active_cities)
         undoBar = findViewById(R.id.undo_bar)
         tvUndoMessage = findViewById(R.id.tv_undo_message)
+
+        findViewById<Button>(R.id.btn_back_cities).setOnClickListener {
+            finish()
+        }
 
         intent.getStringExtra(EXTRA_LIST_TYPE)?.let { raw ->
             currentListType = runCatching { WidgetListType.valueOf(raw) }.getOrDefault(WidgetListType.WEEKEND)
@@ -98,7 +132,7 @@ class CitiesActivity : AppCompatActivity() {
             } else false
         }
 
-        findViewById<Button>(R.id.btn_search_city).setOnClickListener {
+        btnSearchCity.setOnClickListener {
             searchCities()
         }
 
@@ -264,20 +298,24 @@ class CitiesActivity : AppCompatActivity() {
         tvSearchStatus.text = "Buscando cidades..."
         searchResultsContainer.removeAllViews()
         btnClearSearch.visibility = View.VISIBLE
+        btnSearchCity.isEnabled = false
+        pbSearchLoading.visibility = View.VISIBLE
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 CitySearchRepository.searchCptecCities(query)
             }
+            pbSearchLoading.visibility = View.GONE
+            btnSearchCity.isEnabled = true
             result.onSuccess { matches ->
                 if (matches.isEmpty()) {
-                    tvSearchStatus.text = "Nenhuma cidade encontrada para \"$query\"."
+                    tvSearchStatus.text = "Nenhuma cidade para \"$query\". Tente sem acentos ou parte do nome."
                 } else {
                     tvSearchStatus.text = "${matches.size} encontrada(s) — toque em Adicionar:"
                     renderSearchResults(matches.take(15))
                 }
             }.onFailure {
-                tvSearchStatus.text = "Não foi possível buscar agora. Tente novamente."
+                tvSearchStatus.text = "Sem conexão para buscar agora. Tente novamente."
             }
         }
     }
@@ -286,6 +324,8 @@ class CitiesActivity : AppCompatActivity() {
         searchResultsContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
         val existingIds = activeCities.map { it.cptecId }.toSet()
+        val disabledColor = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.surface_container_highest))
+        val addColor = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.action_positive))
 
         for (match in matches) {
             val row = inflater.inflate(R.layout.item_city_search_result, searchResultsContainer, false)
@@ -294,11 +334,11 @@ class CitiesActivity : AppCompatActivity() {
             if (existingIds.contains(match.id)) {
                 btnAdd.isEnabled = false
                 btnAdd.text = "Na lista"
-                btnAdd.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#334155"))
+                btnAdd.backgroundTintList = disabledColor
             } else {
                 btnAdd.isEnabled = true
                 btnAdd.text = "Adicionar"
-                btnAdd.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
+                btnAdd.backgroundTintList = addColor
                 btnAdd.setOnClickListener {
                     addCityFromMatch(match, btnAdd)
                 }

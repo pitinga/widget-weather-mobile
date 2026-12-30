@@ -3,22 +3,21 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `466f35b` (`v0.6.1`)
-- **Objetivo autorizado:** Fechar o espaço vazio abaixo da 8ª linha no widget Fim de Semana (com base no print da `v0.6.1`) e eliminar a troca duplicada de listas dentro de `CitiesActivity`, deixando o escopo da aba principal 100% explícito (`v0.6.2`).
+- **Commit de referência:** `460e6fb` (skill `android-ux-material3` adicionada após `v0.6.2` `25177a2`)
+- **Objetivo autorizado:** Aplicar todas as correções levantadas na revisão de interface com `android-ux-material3` (Edge-to-Edge, `WindowInsets`, alvos `48dp`, acessibilidade WCAG 2.2 AA, tokens em `colors.xml`, botão voltar, estados de loading/offline) sem alterar o encaixe vertical dos widgets (`v0.7.0`).
 
-## Mudanças realizadas (`v0.6.2`)
-- `app/build.gradle.kts`: `versionCode = 13`, `versionName = "0.6.2"`.
-- `res/layout/widget_list_row.xml`: `row` `1.5dp → 2dp`, `card` `6.5dp → 7dp`, `marginTop` `5.5dp → 6dp` (~+20dp nas 8 linhas para preencher o vão acima da legenda).
-- `res/layout/activity_main.xml` e `ui/MainActivity.kt`: adicionado rótulo **`Gerenciando: Fim de Semana`** / **`Gerenciando: Próximos 6 Dias`** logo acima dos botões do painel.
-- `res/layout/activity_cities.xml` e `ui/CitiesActivity.kt`:
-  - Removidas as abas duplicadas `tab_cities_weekend` / `tab_cities_six_day`, `switchList(...)` e `lastRemovedList`.
-  - Cabeçalho dinâmico **`Cidades — Fim de Semana`** ou **`Cidades — Próximos 6 Dias`** com subtítulo `Lista exclusiva deste widget • arraste ☰ para ordenar`.
+## Mudanças realizadas (`v0.7.0`)
+- `app/build.gradle.kts`: `versionCode = 14`, `versionName = "0.7.0"`.
+- `res/values/colors.xml` e `res/values/styles.xml`: tokens semânticos dark M3 e remoção de `statusBarColor`/`navigationBarColor` obsoletos no API 35.
+- `ui/MainActivity.kt` e `res/layout/activity_main.xml`: Edge-to-Edge (`WindowCompat` + `WindowInsetsCompat`), margens `16dp`, alvos `minHeight="48dp"`, `contentDescription="Ajuda"`, `LiveRegion`, `ProgressBar` linear `pb_loading`, barra offline/erro `retry_bar` com `Tentar novamente`.
+- `ui/CitiesActivity.kt`, `res/layout/activity_cities.xml`, `res/layout/item_city_manage.xml`, `res/layout/item_city_search_result.xml`: Edge-to-Edge + `ime` insets, botão `←` (`48×48dp`), `drag_handle` e `btn_remove_city` `48×48dp`, contraste `#94A3B8`, `pb_search_loading`, `LiveRegion`, copy aprimorado de busca vazia.
+- `res/layout/widget_weather_grid.xml`: adicionado `contentDescription="Atualizar previsão"` em `btn_widget_refresh` (sem mudar dimensões).
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 57s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 45s, **0 warnings**.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.2`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.7.0`): **NOT RUN**.
 
 ## Próximo passo
-Instalar a `v0.6.2` por cima da `v0.6.1` e validar o preenchimento vertical acima da legenda do widget Fim de Semana e o novo fluxo único `MainActivity → CitiesActivity`.
+Instalar a `v0.7.0` por cima da `v0.6.2` e validar Edge-to-Edge, teclado na busca de cidades, alvos `48dp`, barra offline/loading e acessibilidade.

@@ -1,18 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cities_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FF0B1018"
+    android:background="@color/surface"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
-    <!-- Clean Header -->
+    <!-- Clean Header with Back button (48dp), Dynamic Scope Title, and Done button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingBottom="8dp">
+
+        <Button
+            android:id="@+id/btn_back_cities"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Voltar"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:padding="0dp"
+            android:text="←"
+            android:textColor="@color/on_surface"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -25,8 +44,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Cidades — Fim de Semana"
-                android:textColor="#FFFFFFFF"
-                android:textSize="18.5sp"
+                android:textColor="@color/on_surface"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -35,22 +54,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:text="Lista exclusiva deste widget • arraste ☰ para ordenar"
-                android:textColor="#FF94A3B8"
-                android:textSize="11sp" />
+                android:textColor="@color/on_surface_variant"
+                android:textSize="11.5sp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/btn_done_cities"
             android:layout_width="wrap_content"
-            android:layout_height="36dp"
-            android:backgroundTint="#FF16A34A"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/action_positive"
             android:minWidth="0dp"
+            android:minHeight="48dp"
             android:paddingLeft="14dp"
             android:paddingRight="14dp"
             android:text="Concluir"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12sp"
+            android:textColor="@color/on_action_positive"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -61,7 +82,7 @@
         android:layout_marginBottom="8dp"
         android:background="@drawable/bg_panel"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -72,34 +93,48 @@
             <EditText
                 android:id="@+id/et_search_city"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#FF0B1018"
+                android:background="@color/surface"
                 android:hint="Adicionar cidade (ex.: Canela, Torres...)"
                 android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
+                android:inputType="textCapWords"
+                android:minHeight="48dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
                 android:singleLine="true"
-                android:textColor="#FFFFFFFF"
-                android:textColorHint="#FF64748B"
-                android:textSize="13sp" />
+                android:textColor="@color/on_surface"
+                android:textColorHint="@color/on_surface_variant"
+                android:textSize="14sp" />
 
             <Button
                 android:id="@+id/btn_search_city"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="6dp"
-                android:backgroundTint="#FF2563EB"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/primary"
                 android:minWidth="0dp"
+                android:minHeight="48dp"
                 android:paddingLeft="14dp"
                 android:paddingRight="14dp"
                 android:text="Buscar"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFFFF"
-                android:textSize="12sp"
+                android:textColor="@color/on_primary"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pb_search_loading"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginTop="4dp"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/primary"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -113,25 +148,25 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
                 android:text="Busque qualquer município brasileiro."
-                android:textColor="#FF94A3B8"
-                android:textSize="11sp" />
+                android:textColor="@color/on_surface_variant"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btn_clear_search"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginStart="6dp"
-                android:backgroundTint="#FF334155"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/surface_container_highest"
                 android:minWidth="0dp"
-                android:paddingLeft="10dp"
-                android:paddingRight="10dp"
-                android:paddingTop="0dp"
-                android:paddingBottom="0dp"
+                android:minHeight="48dp"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
                 android:text="Fechar busca"
                 android:textAllCaps="false"
-                android:textColor="#FFE2E8F0"
-                android:textSize="10.5sp"
+                android:textColor="@color/on_surface_subtle"
+                android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -149,7 +184,7 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="6dp">
+        android:paddingBottom="4dp">
 
         <TextView
             android:id="@+id/tv_active_list_title"
@@ -157,24 +192,23 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Suas cidades (14)"
-            android:textColor="#FFE2E8F0"
-            android:textSize="13.5sp"
+            android:textColor="@color/on_surface_subtle"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_reset_cities"
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:backgroundTint="#FF1E293B"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/surface_container_high"
             android:minWidth="0dp"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            android:minHeight="48dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
             android:text="Restaurar padrão"
             android:textAllCaps="false"
-            android:textColor="#FFCBD5E1"
-            android:textSize="10.5sp" />
+            android:textColor="@color/on_surface_secondary"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- Smooth drag-and-drop RecyclerView -->
@@ -186,12 +220,12 @@
         android:clipToPadding="false"
         android:paddingBottom="8dp" />
 
-    <!-- Inline Undo bar after deleting a city -->
+    <!-- Inline Undo bar after deleting a city (NN/g Error Prevention) -->
     <LinearLayout
         android:id="@+id/undo_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:background="@drawable/bg_panel"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -206,24 +240,25 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
             android:text="Cidade removida"
-            android:textColor="#FFF8FAFC"
-            android:textSize="12.5sp" />
+            android:textColor="@color/on_surface_subtle"
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btn_undo_remove"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:backgroundTint="#FF2563EB"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/primary"
             android:minWidth="0dp"
-            android:paddingLeft="12dp"
-            android:paddingRight="12dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            android:minHeight="48dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
             android:text="Desfazer"
             android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="11.5sp"
+            android:textColor="@color/on_primary"
+            android:textSize="12.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Surface hierarchy (AMOLED Dark M3-inspired roles) -->
+    <color name="surface">#FF0B1018</color>
+    <color name="surface_container">#FF111824</color>
+    <color name="surface_container_high">#FF1E293B</color>
+    <color name="surface_container_highest">#FF334155</color>
+
+    <!-- Primary & Action roles -->
+    <color name="primary">#FF2563EB</color>
+    <color name="on_primary">#FFFFFFFF</color>
+    <color name="action_positive">#FF16A34A</color>
+    <color name="on_action_positive">#FFFFFFFF</color>
+
+    <!-- Content roles (WCAG 2.2 AA contrast >= 4.5:1 against dark surfaces) -->
+    <color name="on_surface">#FFFFFFFF</color>
+    <color name="on_surface_subtle">#FFF8FAFC</color>
+    <color name="on_surface_secondary">#FFCBD5E1</color>
+    <color name="on_surface_variant">#FF94A3B8</color>
+
+    <!-- Semantic feedback roles -->
+    <color name="error">#FFF87171</color>
+    <color name="warning">#FFFACC15</color>
+    <color name="success">#FF4ADE80</color>
+    <color name="info_container">#1A2563EB</color>
+    <color name="info_text">#FF93C5FD</color>
+    <color name="error_container">#33DC2626</color>
+</resources>
