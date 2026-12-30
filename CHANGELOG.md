@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.2] - 2026-12-30
+### Added
+- **Prévias reais no seletor de widgets do Android (`android:previewLayout`):**
+  - `preview_widget_weekend.xml` e `preview_widget_six_day.xml` substituem a grade branca vazia com ícone no meio por prévias escuras realistas (cards verdes/amarelos/vermelhos, temperaturas, ícones, legenda e botão `↻`).
+- **Ícone adaptativo (`mipmap-anydpi-v26`):** `ic_launcher.xml` e `ic_launcher_round.xml` com fundo AMOLED (`#0B1018`) e sol/nuvem centralizados na safe zone — elimina a borda branca ao redor do ícone no launcher e no seletor de widgets.
+
+### Fixed
+- **Descrições dos widgets em `strings.xml`:** corrigida a referência antiga `"Grade 2x7"` para `"2 cidades por linha... (até 16 visíveis sem rolar)"` e padronizada a descrição do widget de 6 dias (`até 7 visíveis sem rolar`).
+
 ## [0.7.1] - 2026-12-30
 ### Fixed
 - **Widget Fim de Semana (borda inferior da 8ª linha):** ajuste fino de `-1.5dp` por linha (`row 2dp → 1.5dp`, `marginTop 6dp → 5.5dp`, mantendo `card 7dp`) para exibir a borda arredondada inferior de `15. Butiá` / `16. Canela` inteira, sem vão sobrando nem corte atrás da legenda.
