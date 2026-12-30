@@ -121,4 +121,12 @@ class WeatherParserTest {
         assertTrue(url.contains("-28.8583"))
         assertTrue(url.contains("America%2FSao_Paulo"))
     }
+
+    @Test
+    fun `extractWeekendDatesLabel formats upcoming Saturday and Sunday`() {
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        val json = """[{"daily": {"time": [$datesJson]}}]"""
+        val label = WeatherParser.extractWeekendDatesLabel(json, LocalDate.parse("2026-12-30"))
+        assertEquals("Sáb 02/01 • Dom 03/01", label)
+    }
 }

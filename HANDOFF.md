@@ -3,30 +3,21 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `63a77da` (`Initial commit`)
-- **Objetivo autorizado:** Criar a v0.1.0 nativa Android (Kotlin + `AppWidgetProvider` + `WorkManager` + Open-Meteo) otimizada para Motorola Edge 30 (`1080 × 2400`, 20:9), configurar workflow CI para geração de APK e inicializar `.agents/` com o conteúdo de `pitinga/ai-agent-skills/.agents`.
+- **Commit de referência:** `a8c2b47` (`feat: scaffold native Android weather widget v0.1.0 and sync .agents skills`)
+- **Objetivo autorizado:** Ajustar o espaçamento vertical entre os cards na tela cheia do Motorola Edge 30, ampliar legibilidade e exibir discretamente as datas da previsão (`Sáb dd/MM • Dom dd/MM`) na barra da legenda inferior (`v0.1.1`).
 
-## Mudanças realizadas
-- Estrutura Android nativa criada em `app/` (Gradle 8.8, AGP 8.5.2, Kotlin 1.9.24, `minSdk 26`, `compileSdk / targetSdk 35`):
-  - `model/City.kt`: 14 cidades padrão do RS e modelos de domínio (`AlertLevel`, `CityForecast`, `WeatherSnapshot`).
-  - `data/WeatherParser.kt`: URL em lote Open-Meteo, resolução de sábado/domingo, classificação térmica (`< 25°C` verde, `25–30°C` amarelo, `> 30°C` vermelho) e mapeamento de códigos WMO.
-  - `data/WeatherRepository.kt`: requisição HTTP em lote + cache local em `SharedPreferences`.
-  - `data/WeatherWorker.kt`: sincronização periódica (60 min) e sob demanda via `WorkManager`.
-  - `widget/WeatherWidgetProvider.kt`: widget nativo `RemoteViews` em grade **2 × 7** usando `addView` por card (sem colisão de IDs), bordas com brilho AMOLED e toque para atualizar.
-  - `ui/MainActivity.kt`: prévia ao vivo em tema escuro AMOLED, botão **Atualizar** e botão **Fixar Widget** (`requestPinAppWidget`).
-- Workflow CI criado em `.github/workflows/android-apk.yml` (testes + `assembleDebug` + upload de artifact).
-- Conteúdo de `pitinga/ai-agent-skills/.agents` copiado para `.agents/`.
-- Documentação atualizada: `README.md`, `ROADMAP.md`, `CHANGELOG.md`, `HANDOFF.md`.
+## Mudanças realizadas (`v0.1.1`)
+- `app/build.gradle.kts`: `versionCode` `1 → 2`, `versionName` `0.1.0 → 0.1.1`.
+- `res/layout/widget_city_card.xml`: `layout_height="match_parent"` e `gravity="center_vertical"` para eliminar espaços vazios entre as linhas, margens reduzidas (`1.5dp`), fontes e ícones ampliados e ajuste do cabeçalho (`9.5sp`) para evitar truncar `9. São Francisco de Paula`.
+- `res/layout/widget_weather_grid.xml`: adicionada linha discreta `tv_legend_dates` dentro da legenda inferior.
+- `model/City.kt`, `data/WeatherParser.kt`, `data/WeatherRepository.kt`, `widget/WeatherWidgetProvider.kt`: extração e exibição dinâmica de `Sáb dd/MM • Dom dd/MM  •  Open-Meteo`.
+- `app/src/test/.../WeatherParserTest.kt`: adicionado teste `extractWeekendDatesLabel`.
+- `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 2m 43s.
-- `WeatherParserTest`: **8 testes, 0 falhas, 0 erros, 0 ignorados**.
-- APK debug gerado: `app/build/outputs/apk/debug/app-debug.apk` (3,5 MB).
-- Teste visual em aparelho físico Motorola Edge 30: **NOT RUN** (sem emulador/dispositivo conectado neste ambiente).
-
-## Limitações / observações
-- O AGP 8.5.2 emitiu aviso de compatibilidade para `compileSdk = 35` (compila normalmente; migrar para AGP mais recente em iteração futura).
-- Build de release assinado ainda não configurado.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 08s.
+- `WeatherParserTest`: **9 testes, 0 falhas, 0 erros, 0 ignorados** (`0.151s`).
+- Visual no aparelho físico após `v0.1.1`: **NOT RUN** (aguardando instalação do novo APK no Motorola Edge 30).
 
 ## Próximo passo
-Instalar o APK debug no Motorola Edge 30, tocar em **Fixar Widget** no app, redimensionar para tela cheia e registrar eventuais ajustes finos de tipografia/espaçamento antes de iniciar a `v0.2.0` (personalização de cidades e limites).
+Validar visualmente a `v0.1.1` no Motorola Edge 30. Para a `v0.2.0`, decidir se ativamos o compilado **multi-modelo** (ECMWF + GFS + ICON via Open-Meteo) e/ou integração complementar com **CPTEC/INPE**.

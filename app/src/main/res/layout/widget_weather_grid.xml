@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_widget_root"
     android:orientation="vertical"
-    android:padding="5dp">
+    android:padding="4dp">
 
     <LinearLayout
         android:id="@+id/widget_grid_container"
@@ -14,61 +14,77 @@
         android:layout_weight="1"
         android:orientation="vertical" />
 
-    <!-- Bottom Legend -->
+    <!-- Bottom Legend + discrete weekend dates -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="3dp"
         android:background="@drawable/bg_legend"
         android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
         android:paddingLeft="6dp"
         android:paddingRight="6dp">
 
-        <ImageView
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/dot_green"
-            android:contentDescription="@null" />
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:text="Ideal (&lt; 25°C)"
-            android:textColor="#FF4ADE80"
-            android:textSize="8sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ImageView
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/dot_yellow"
-            android:contentDescription="@null" />
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:text="Atenção (25–30°C)"
-            android:textColor="#FFFACC15"
-            android:textSize="8sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/dot_green"
+                android:contentDescription="@null" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="8dp"
+                android:text="Ideal (&lt; 25°C)"
+                android:textColor="#FF4ADE80"
+                android:textSize="8sp"
+                android:textStyle="bold" />
 
-        <ImageView
-            android:layout_width="8dp"
-            android:layout_height="8dp"
-            android:background="@drawable/dot_red"
-            android:contentDescription="@null" />
+            <ImageView
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/dot_yellow"
+                android:contentDescription="@null" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="8dp"
+                android:text="Atenção (25–30°C)"
+                android:textColor="#FFFACC15"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:background="@drawable/dot_red"
+                android:contentDescription="@null" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="Quente (&gt; 30°C)"
+                android:textColor="#FFF87171"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
+            android:id="@+id/tv_legend_dates"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:text="Quente (&gt; 30°C)"
-            android:textColor="#FFF87171"
-            android:textSize="8sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="1dp"
+            android:text="Sáb --/-- • Dom --/--  •  Open-Meteo"
+            android:textColor="#FF94A3B8"
+            android:textSize="7.5sp" />
     </LinearLayout>
 </LinearLayout>

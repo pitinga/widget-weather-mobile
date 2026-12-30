@@ -18,7 +18,8 @@ class WeatherRepository(private val context: Context) {
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)
         return runCatching {
             val forecasts = WeatherParser.parseBatchResponse(raw, cities)
-            if (forecasts.isEmpty()) null else WeatherSnapshot(updatedAt, forecasts)
+            if (forecasts.isEmpty()) null
+            else WeatherSnapshot(updatedAt, forecasts, WeatherParser.extractWeekendDatesLabel(raw))
         }.getOrNull()
     }
 
@@ -49,7 +50,7 @@ class WeatherRepository(private val context: Context) {
                     .putString(KEY_RAW_JSON, body)
                     .putLong(KEY_UPDATED_AT, now)
                     .apply()
-                WeatherSnapshot(now, forecasts)
+                WeatherSnapshot(now, forecasts, WeatherParser.extractWeekendDatesLabel(body))
             } finally {
                 conn.disconnect()
             }

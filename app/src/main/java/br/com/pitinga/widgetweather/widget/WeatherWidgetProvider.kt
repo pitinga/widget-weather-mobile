@@ -27,7 +27,10 @@ class WeatherWidgetProvider : AppWidgetProvider() {
         WeatherWorker.schedulePeriodic(context)
         val cached = WeatherRepository(context).loadCached()
         appWidgetIds.forEach { widgetId ->
-            appWidgetManager.updateAppWidget(widgetId, buildRemoteViews(context, cached?.forecasts))
+            appWidgetManager.updateAppWidget(
+                widgetId,
+                buildRemoteViews(context, cached?.forecasts, cached?.weekendDatesLabel.orEmpty())
+            )
         }
         WeatherWorker.enqueueRefreshNow(context)
     }
@@ -53,15 +56,26 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             if (ids.isEmpty()) return
             val cached = WeatherRepository(context).loadCached()
             ids.forEach { widgetId ->
-                manager.updateAppWidget(widgetId, buildRemoteViews(context, cached?.forecasts))
+                manager.updateAppWidget(
+                    widgetId,
+                    buildRemoteViews(context, cached?.forecasts, cached?.weekendDatesLabel.orEmpty())
+                )
             }
         }
 
         private fun buildRemoteViews(
             context: Context,
-            forecasts: List<CityForecast>?
+            forecasts: List<CityForecast>?,
+            weekendDatesLabel: String
         ): RemoteViews {
             val root = RemoteViews(context.packageName, R.layout.widget_weather_grid)
+
+            val footerText = if (weekendDatesLabel.isNotBlank()) {
+                "$weekendDatesLabel  •  Open-Meteo"
+            } else {
+                "Sáb --/-- • Dom --/--  •  Open-Meteo"
+            }
+            root.setTextViewText(R.id.tv_legend_dates, footerText)
 
             // Tap anywhere on the widget root triggers immediate background refresh
             val refreshIntent = Intent(context, WeatherWidgetProvider::class.java).apply {

@@ -33,7 +33,8 @@ data class CityForecast(
 
 data class WeatherSnapshot(
     val updatedAtMillis: Long,
-    val forecasts: List<CityForecast>
+    val forecasts: List<CityForecast>,
+    val weekendDatesLabel: String = ""
 )
 
 object DefaultCities {
