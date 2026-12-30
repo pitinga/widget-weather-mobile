@@ -3,25 +3,22 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `469f9bb` (`v0.1.1`)
-- **Objetivo autorizado:** Implementar previsão multi-fonte ponderada (**CPTEC/INPE principal 60% + Open-Meteo ECMWF/GFS/ICON auxiliar 40%**), melhorar aproveitamento de espaço/tipografia no Motorola Edge 30 e preparar assinatura persistente no CI para permitir atualização sem desinstalar (`v0.2.0`).
+- **Commit de referência:** `344a95f` (`v0.2.0`)
+- **Objetivo autorizado:** Melhorar espaçamento horizontal/vertical dos cards e aumentar fonte dos nomes das cidades no Motorola Edge 30, adicionar feedback visual ao tocar no widget para atualizar, e eliminar todos os avisos de build/CI migrando para versões LTS/Node 24 (`v0.2.1`).
 
-## Mudanças realizadas (`v0.2.0`)
-- `model/City.kt`: adicionados os 14 IDs oficiais do CPTEC/INPE verificados ao vivo, `CptecDayForecast`, `weatherEmoji` e `sourcesLabel`.
-- `data/CptecParser.kt`: parser XML puro para `servicos.cptec.inpe.br/XML/cidade/7dias/{id}/previsao.xml` + mapeamento de siglas `<tempo>` para emojis.
-- `data/WeatherParser.kt`: Open-Meteo multi-modelo (`ecmwf_ifs025`, `gfs_seamless`, `icon_seamless`) + ponderação `0.60 * CPTEC + 0.40 * Open-Meteo` com fallback automático.
-- `data/WeatherRepository.kt`: fetch paralelo do CPTEC (pool de 5 threads, timeout 6s) + Open-Meteo em lote + cache offline completo.
-- `widget/WeatherWidgetProvider.kt` e `ui/MainActivity.kt`: ícones prioritários do CPTEC e exibição dinâmica das fontes ativas na legenda/status.
-- `res/layout/widget_city_card.xml` e `widget_weather_grid.xml`: margens reduzidas (`3dp` root, `1dp` card), ícones (`21sp`), temperaturas (`12sp` branco puro), divisória (`48dp`).
-- `app/build.gradle.kts` (`versionCode = 3`, `versionName = "0.2.0"`) e `.github/workflows/android-apk.yml`: suporte a keystore persistente via GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
-- Testes: `CptecParserTest` (3) e `WeatherParserTest` (11).
+## Mudanças realizadas (`v0.2.1`)
+- `res/layout/widget_city_card.xml` e `widget_weather_grid.xml`: padding interno horizontal `8dp`, margem horizontal entre cards `2.5dp`, padding externo horizontal `5dp`, **nomes das cidades ampliados para `10.8sp`**, equilíbrio vertical ajustado (`marginTop="6dp"`, `paddingTop/Bottom="5dp"`, divisória `44dp`).
+- `widget/WeatherWidgetProvider.kt`: adicionado `Toast` curto (`"Atualizando previsão..."`) ao tocar no widget para forçar atualização.
+- `build.gradle.kts`: **AGP `8.5.2 → 8.6.1`** (suporte nativo a `compileSdk = 35`, zero warnings no Gradle).
+- `app/build.gradle.kts`: `versionCode = 4`, `versionName = "0.2.1"`.
+- `.github/workflows/android-apk.yml`: **JDK 21 (Temurin LTS)**, `actions/checkout@v6`, `actions/setup-java@v6`, `gradle/actions/setup-gradle@v6`, `actions/upload-artifact@v7` (`archive: false` para download direto do `.apk` sem `.zip`).
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 51s.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 38s, **0 warnings**.
 - JUnit: **14 testes (`CptecParserTest`: 3, `WeatherParserTest`: 11), 0 falhas, 0 erros, 0 ignorados**.
-- IDs CPTEC e chaves JSON multi-modelo do Open-Meteo verificados ao vivo em `2026-12-30`.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.2.0`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.2.1`): **NOT RUN**.
+- Warnings no GitHub Actions (`v0.2.1`): pendente de confirmação após conclusão do run.
 
 ## Próximo passo
-Configurar os secrets de keystore no GitHub (para atualizações por cima sem desinstalar), instalar a `v0.2.0` no Edge 30 e validar a renderização e o consenso `CPTEC 60% + ECMWF/GFS/ICON 40%`.
+Validar o run do GitHub Actions (confirmar 0 warnings + download direto `.apk`) e testar a `v0.2.1` no Motorola Edge 30.

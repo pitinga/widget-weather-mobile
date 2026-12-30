@@ -43,6 +43,11 @@ class WeatherWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) {
+            android.widget.Toast.makeText(
+                context,
+                "Atualizando previsão...",
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
             WeatherWorker.enqueueRefreshNow(context)
         }
     }
