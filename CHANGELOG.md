@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0] - 2026-12-30
+### Changed
+- **Usabilidade de gerenciamento (`MainActivity`):**
+  - Cabeçalho limpo sem jargão técnico (`Atualizado DD/MM às HH:mm • datas`) + botão **`?`** com guia rápido (cores, fontes `CPTEC/INPE 60% + Open-Meteo 40%`, listas independentes e atualização).
+  - Painel de ações claro abaixo das abas com contagem e capacidade (`16 cabem sem rolar` / `7 cabem sem rolar`) e botões autoexplicativos: **`Editar cidades`**, **`Atualizar`** e **`+ Na tela inicial`**.
+- **Usabilidade de cidades (`CitiesActivity`):**
+  - Removidos jargões e códigos internos (`Cidades (CPTEC)` → **`Editar Cidades`**, sem `CPTEC ID` nos cards).
+  - Abas com os mesmos nomes da tela principal (`Fim de Semana` / `Próximos 6 Dias`).
+  - Botões claros: **`Adicionar`** / **`Na lista`**, **`Fechar busca`**, **`Concluir`** (com aviso de salvamento automático) e **`Restaurar padrão`** com diálogo de confirmação.
+- **Widget Fim de Semana:** ajuste fino final para fechar o pequeno espaço vazio abaixo da 8ª linha (16 cidades inteiras).
+
 ## [0.5.2] - 2026-12-30
 ### Added
 - **Botão discreto de atualização (`↻`) no canto inferior direito** da barra da legenda em ambos os widgets.

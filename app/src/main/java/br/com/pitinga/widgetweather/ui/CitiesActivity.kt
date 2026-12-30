@@ -13,6 +13,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import br.com.pitinga.widgetweather.R
@@ -27,9 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Manages two completely independent city lists backed by CPTEC/INPE search:
- * - Lista FDS (WidgetListType.WEEKEND)
- * - Lista 6 Dias (WidgetListType.SIX_DAY)
+ * Beginner-friendly city manager for the two independent widget lists.
  */
 class CitiesActivity : AppCompatActivity() {
 
@@ -37,6 +36,7 @@ class CitiesActivity : AppCompatActivity() {
     private lateinit var etSearch: EditText
     private lateinit var tvSearchStatus: TextView
     private lateinit var tvActiveListTitle: TextView
+    private lateinit var tvActiveListHint: TextView
     private lateinit var btnClearSearch: Button
     private lateinit var tabWeekend: Button
     private lateinit var tabSixDay: Button
@@ -54,6 +54,7 @@ class CitiesActivity : AppCompatActivity() {
         etSearch = findViewById(R.id.et_search_city)
         tvSearchStatus = findViewById(R.id.tv_search_status)
         tvActiveListTitle = findViewById(R.id.tv_active_list_title)
+        tvActiveListHint = findViewById(R.id.tv_active_list_hint)
         btnClearSearch = findViewById(R.id.btn_clear_search)
         tabWeekend = findViewById(R.id.tab_cities_weekend)
         tabSixDay = findViewById(R.id.tab_cities_six_day)
@@ -85,12 +86,25 @@ class CitiesActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btn_reset_cities).setOnClickListener {
-            activeCities.clear()
-            activeCities.addAll(cityStore.resetToDefault(currentListType))
-            clearSearchDropdown()
-            renderActiveCities()
-            WeatherWorker.enqueueRefreshNow(this)
-            Toast.makeText(this, "Padrão (14 RS) restaurado em ${currentListType.label}", Toast.LENGTH_SHORT).show()
+            AlertDialog.Builder(this)
+                .setTitle("Restaurar lista padrão?")
+                .setMessage(
+                    "Isso vai substituir a lista de \"${currentListType.label}\" pelas 14 cidades padrão do Rio Grande do Sul."
+                )
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Restaurar") { _, _ ->
+                    activeCities.clear()
+                    activeCities.addAll(cityStore.resetToDefault(currentListType))
+                    clearSearchDropdown()
+                    renderActiveCities()
+                    WeatherWorker.enqueueRefreshNow(this)
+                    Toast.makeText(
+                        this,
+                        "Lista padrão restaurada em ${currentListType.label}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                .show()
         }
 
         findViewById<Button>(R.id.btn_done_cities).setOnClickListener {
@@ -122,7 +136,6 @@ class CitiesActivity : AppCompatActivity() {
             tabWeekend.backgroundTintList = inactiveBg
             tabWeekend.setTextColor(Color.parseColor("#CBD5E1"))
         }
-        tvActiveListTitle.text = "Suas cidades (${currentListType.label}):"
         activeCities.clear()
         activeCities.addAll(cityStore.loadCities(currentListType))
         renderActiveCities()
@@ -137,7 +150,7 @@ class CitiesActivity : AppCompatActivity() {
         etSearch.text?.clear()
         searchResultsContainer.removeAllViews()
         btnClearSearch.visibility = View.GONE
-        tvSearchStatus.text = "Busque qualquer município brasileiro disponível no CPTEC/INPE."
+        tvSearchStatus.text = "Qualquer município brasileiro disponível."
         hideKeyboard()
     }
 
@@ -148,7 +161,7 @@ class CitiesActivity : AppCompatActivity() {
             Toast.makeText(this, "Digite pelo menos 2 letras", Toast.LENGTH_SHORT).show()
             return
         }
-        tvSearchStatus.text = "Buscando no CPTEC..."
+        tvSearchStatus.text = "Buscando cidades..."
         searchResultsContainer.removeAllViews()
         btnClearSearch.visibility = View.VISIBLE
 
@@ -160,11 +173,11 @@ class CitiesActivity : AppCompatActivity() {
                 if (matches.isEmpty()) {
                     tvSearchStatus.text = "Nenhuma cidade encontrada para \"$query\"."
                 } else {
-                    tvSearchStatus.text = "${matches.size} cidade(s) encontrada(s) no CPTEC:"
+                    tvSearchStatus.text = "${matches.size} encontrada(s) — toque em Adicionar:"
                     renderSearchResults(matches.take(15))
                 }
-            }.onFailure { err ->
-                tvSearchStatus.text = "Erro ao buscar no CPTEC: ${err.message}"
+            }.onFailure {
+                tvSearchStatus.text = "Não foi possível buscar agora. Tente novamente."
             }
         }
     }
@@ -176,14 +189,16 @@ class CitiesActivity : AppCompatActivity() {
 
         for (match in matches) {
             val row = inflater.inflate(R.layout.item_city_search_result, searchResultsContainer, false)
-            row.findViewById<TextView>(R.id.tv_result_name).text = "${match.label}  (ID ${match.id})"
+            row.findViewById<TextView>(R.id.tv_result_name).text = match.label
             val btnAdd = row.findViewById<Button>(R.id.btn_add_city)
             if (existingIds.contains(match.id)) {
                 btnAdd.isEnabled = false
-                btnAdd.text = "✓"
+                btnAdd.text = "Na lista"
+                btnAdd.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#334155"))
             } else {
                 btnAdd.isEnabled = true
-                btnAdd.text = "+"
+                btnAdd.text = "Adicionar"
+                btnAdd.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
                 btnAdd.setOnClickListener {
                     addCityFromMatch(match, btnAdd)
                 }
@@ -223,21 +238,27 @@ class CitiesActivity : AppCompatActivity() {
                     "${city.name} adicionada em ${targetList.label}",
                     Toast.LENGTH_SHORT
                 ).show()
-            }.onFailure { err ->
+            }.onFailure {
                 btnAdd.isEnabled = true
-                btnAdd.text = "+"
-                Toast.makeText(this@CitiesActivity, "Erro: ${err.message}", Toast.LENGTH_SHORT).show()
+                btnAdd.text = "Adicionar"
+                Toast.makeText(this@CitiesActivity, "Erro ao adicionar cidade", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun renderActiveCities() {
+        tvActiveListTitle.text = "Suas cidades (${activeCities.size})"
+        tvActiveListHint.text = if (currentListType == WidgetListType.WEEKEND) {
+            "16 cabem sem rolar no widget • ↑ ↓ para ordenar"
+        } else {
+            "7 cabem sem rolar no widget • ↑ ↓ para ordenar"
+        }
+
         activeCitiesContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
         activeCities.forEachIndexed { index, city ->
             val row = inflater.inflate(R.layout.item_city_manage, activeCitiesContainer, false)
             row.findViewById<TextView>(R.id.tv_manage_name).text = "${index + 1}. ${city.name}"
-            row.findViewById<TextView>(R.id.tv_manage_meta).text = "CPTEC ID ${city.cptecId}"
 
             val btnUp = row.findViewById<Button>(R.id.btn_move_up)
             btnUp.isEnabled = index > 0
@@ -262,8 +283,9 @@ class CitiesActivity : AppCompatActivity() {
                     Toast.makeText(this, "Mantenha ao menos 1 cidade", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                activeCities.removeAt(index)
+                val removed = activeCities.removeAt(index)
                 persistAndRedraw()
+                Toast.makeText(this, "${removed.name} removida", Toast.LENGTH_SHORT).show()
             }
 
             activeCitiesContainer.addView(row)

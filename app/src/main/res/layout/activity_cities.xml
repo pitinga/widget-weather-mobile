@@ -6,6 +6,7 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <!-- Clean Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -13,38 +14,45 @@
         android:orientation="horizontal"
         android:paddingBottom="8dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Cidades (CPTEC)"
-            android:textColor="#FFFFFFFF"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
 
-        <Button
-            android:id="@+id/btn_reset_cities"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_marginEnd="6dp"
-            android:backgroundTint="#FF334155"
-            android:text="Padrão RS"
-            android:textAllCaps="false"
-            android:textColor="#FFF8FAFC"
-            android:textSize="11.5sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Editar Cidades"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:text="Listas independentes • salva automaticamente"
+                android:textColor="#FF94A3B8"
+                android:textSize="11sp" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btn_done_cities"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="36dp"
             android:backgroundTint="#FF16A34A"
-            android:text="Salvar"
+            android:minWidth="0dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:text="Concluir"
             android:textAllCaps="false"
             android:textColor="#FFFFFFFF"
-            android:textSize="11.5sp" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Selector for which independent widget city list is being edited -->
+    <!-- Full matching list tabs -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -54,30 +62,131 @@
         <Button
             android:id="@+id/tab_cities_weekend"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
-            android:layout_marginEnd="3dp"
+            android:layout_marginEnd="4dp"
             android:backgroundTint="#FF2563EB"
             android:padding="0dp"
-            android:text="Lista FDS"
+            android:text="Fim de Semana"
             android:textAllCaps="false"
             android:textColor="#FFFFFFFF"
-            android:textSize="11.5sp" />
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/tab_cities_six_day"
             android:layout_width="0dp"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_weight="1"
-            android:layout_marginStart="3dp"
+            android:layout_marginStart="4dp"
             android:backgroundTint="#FF1E293B"
             android:padding="0dp"
-            android:text="Lista 6 Dias"
+            android:text="Próximos 6 Dias"
             android:textAllCaps="false"
             android:textColor="#FFCBD5E1"
-            android:textSize="11.5sp" />
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- Add city search panel -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_panel"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="6dp"
+            android:text="Adicionar cidade"
+            android:textColor="#FFE2E8F0"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_search_city"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="#FF0B1018"
+                android:hint="Digite o nome (ex.: Canela, Torres...)"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFFFF"
+                android:textColorHint="#FF64748B"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btn_search_city"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#FF2563EB"
+                android:minWidth="0dp"
+                android:paddingLeft="14dp"
+                android:paddingRight="14dp"
+                android:text="Buscar"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_search_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Qualquer município brasileiro disponível."
+                android:textColor="#FF94A3B8"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/btn_clear_search"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#FF334155"
+                android:minWidth="0dp"
+                android:paddingLeft="10dp"
+                android:paddingRight="10dp"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:text="Fechar busca"
+                android:textAllCaps="false"
+                android:textColor="#FFE2E8F0"
+                android:textSize="10.5sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/search_results_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <!-- Active list header + safe reset -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -85,66 +194,42 @@
         android:orientation="horizontal"
         android:paddingBottom="6dp">
 
-        <EditText
-            android:id="@+id/et_search_city"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_weight="1"
-            android:background="#FF141E2E"
-            android:hint="Ex.: Canela, Torres, Florianópolis..."
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:paddingLeft="10dp"
-            android:paddingRight="10dp"
-            android:singleLine="true"
-            android:textColor="#FFFFFFFF"
-            android:textColorHint="#FF64748B"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/btn_search_city"
-            android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:backgroundTint="#FF2563EB"
-            android:text="Buscar"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFFFF"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingBottom="4dp">
-
-        <TextView
-            android:id="@+id/tv_search_status"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Busque qualquer município brasileiro disponível no CPTEC/INPE."
-            android:textColor="#FF94A3B8"
-            android:textSize="11sp" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_active_list_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Suas cidades (14)"
+                android:textColor="#FFE2E8F0"
+                android:textSize="13.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_active_list_hint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="16 cabem sem rolar no widget • ↑ ↓ para ordenar"
+                android:textColor="#FF94A3B8"
+                android:textSize="10.5sp" />
+        </LinearLayout>
 
         <Button
-            android:id="@+id/btn_clear_search"
+            android:id="@+id/btn_reset_cities"
             android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginStart="6dp"
-            android:backgroundTint="#FF334155"
+            android:layout_height="32dp"
+            android:backgroundTint="#FF1E293B"
             android:minWidth="0dp"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
-            android:text="Limpar"
+            android:text="Restaurar padrão"
             android:textAllCaps="false"
-            android:textColor="#FFE2E8F0"
-            android:textSize="10.5sp"
-            android:visibility="gone" />
+            android:textColor="#FFCBD5E1"
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <ScrollView
@@ -153,34 +238,10 @@
         android:layout_weight="1">
 
         <LinearLayout
+            android:id="@+id/active_cities_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/search_results_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingBottom="8dp" />
-
-            <TextView
-                android:id="@+id/tv_active_list_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:text="Suas cidades (Fim de Semana):"
-                android:textColor="#FFE2E8F0"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/active_cities_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-        </LinearLayout>
+            android:orientation="vertical" />
     </ScrollView>
 
 </LinearLayout>

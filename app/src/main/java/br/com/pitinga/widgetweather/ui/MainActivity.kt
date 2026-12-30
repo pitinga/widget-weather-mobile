@@ -3,6 +3,7 @@ package br.com.pitinga.widgetweather.ui
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +12,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import br.com.pitinga.widgetweather.R
@@ -36,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repository: WeatherRepository
     private lateinit var cityStore: CityStore
     private lateinit var tvStatus: TextView
+    private lateinit var tvWidgetSummary: TextView
     private lateinit var gridContainer: LinearLayout
     private lateinit var tabWeekend: Button
     private lateinit var tabSixDay: Button
@@ -51,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         repository = WeatherRepository(this)
         cityStore = CityStore(this)
         tvStatus = findViewById(R.id.tv_status)
+        tvWidgetSummary = findViewById(R.id.tv_widget_summary)
         gridContainer = findViewById(R.id.preview_grid_container)
         tabWeekend = findViewById(R.id.tab_weekend)
         tabSixDay = findViewById(R.id.tab_six_day)
@@ -59,6 +63,10 @@ class MainActivity : AppCompatActivity() {
 
         tabWeekend.setOnClickListener { switchTab(WidgetListType.WEEKEND) }
         tabSixDay.setOnClickListener { switchTab(WidgetListType.SIX_DAY) }
+
+        findViewById<Button>(R.id.btn_help).setOnClickListener {
+            showHelpDialog()
+        }
 
         findViewById<Button>(R.id.btn_cities).setOnClickListener {
             val intent = Intent(this, CitiesActivity::class.java).apply {
@@ -79,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         lastSignatureSixDay = signatureFor(WidgetListType.SIX_DAY)
 
         updateTabStyles()
+        updateWidgetSummary()
         renderActiveFromCacheOrFetch()
     }
 
@@ -91,6 +100,8 @@ class MainActivity : AppCompatActivity() {
         lastSignatureWeekend = sigW
         lastSignatureSixDay = sig6
 
+        updateWidgetSummary()
+
         if (weekendChanged || sixDayChanged) {
             WeatherWorker.enqueueRefreshNow(this)
             if (activeTab == WidgetListType.WEEKEND && weekendChanged) {
@@ -101,16 +112,48 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showHelpDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Como funciona o Rota Clima RS")
+            .setMessage(
+                "• Dois widgets independentes:\n" +
+                    "  – Fim de Semana: 2 cidades por linha (mostra Sáb e Dom; aos domingos mostra só hoje).\n" +
+                    "  – Próximos 6 Dias: 1 cidade por linha com previsão para 6 dias.\n\n" +
+                    "• Listas separadas:\n" +
+                    "  Toque em \"Editar cidades\" para escolher cidades diferentes para cada widget.\n\n" +
+                    "• Cores das bordas (pela máxima do período):\n" +
+                    "  – Verde: Ideal (< 25°C)\n" +
+                    "  – Amarelo: Atenção (25°C a 30°C)\n" +
+                    "  – Vermelho: Quente (> 30°C)\n\n" +
+                    "• Fontes dos dados:\n" +
+                    "  Previsão principal do CPTEC/INPE (60%), com ajuste fino e chance de chuva da Open-Meteo (ECMWF, GFS e ICON — 40%).\n\n" +
+                    "• Atualização:\n" +
+                    "  Automática a cada hora ou manual tocando no botão ↻ no canto inferior direito do widget."
+            )
+            .setPositiveButton("Entendi", null)
+            .show()
+    }
+
     private fun switchTab(type: WidgetListType) {
         if (activeTab == type) return
         activeTab = type
         updateTabStyles()
+        updateWidgetSummary()
         renderActiveFromCacheOrFetch()
     }
 
+    private fun updateWidgetSummary() {
+        val count = cityStore.loadCities(activeTab).size
+        tvWidgetSummary.text = if (activeTab == WidgetListType.WEEKEND) {
+            "2 cidades por linha • $count na lista (16 cabem sem rolar)"
+        } else {
+            "1 cidade por linha • $count na lista (7 cabem sem rolar)"
+        }
+    }
+
     private fun updateTabStyles() {
-        val activeBg = android.content.res.ColorStateList.valueOf(Color.parseColor("#2563EB"))
-        val inactiveBg = android.content.res.ColorStateList.valueOf(Color.parseColor("#1E293B"))
+        val activeBg = ColorStateList.valueOf(Color.parseColor("#2563EB"))
+        val inactiveBg = ColorStateList.valueOf(Color.parseColor("#1E293B"))
         if (activeTab == WidgetListType.WEEKEND) {
             tabWeekend.backgroundTintList = activeBg
             tabWeekend.setTextColor(Color.WHITE)
@@ -186,9 +229,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderWeekendPreview(snapshot: WeatherSnapshot) {
-        val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
+        val fmt = SimpleDateFormat("dd/MM 'às' HH:mm", Locale("pt", "BR"))
         val dates = if (snapshot.weekendDatesLabel.isNotBlank()) " • ${snapshot.weekendDatesLabel}" else ""
-        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))}$dates • ${snapshot.sourcesLabel}"
+        tvStatus.text = "Atualizado ${fmt.format(Date(snapshot.updatedAtMillis))}$dates"
 
         gridContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)
@@ -269,9 +312,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderSixDayPreview(snapshot: MultiDayWeatherSnapshot) {
-        val fmt = SimpleDateFormat("dd/MM HH:mm", Locale("pt", "BR"))
+        val fmt = SimpleDateFormat("dd/MM 'às' HH:mm", Locale("pt", "BR"))
         val dates = if (snapshot.dateRangeLabel.isNotBlank()) " • ${snapshot.dateRangeLabel}" else ""
-        tvStatus.text = "${fmt.format(Date(snapshot.updatedAtMillis))}$dates • ${snapshot.sourcesLabel}"
+        tvStatus.text = "Atualizado ${fmt.format(Date(snapshot.updatedAtMillis))}$dates"
 
         gridContainer.removeAllViews()
         val inflater = LayoutInflater.from(this)

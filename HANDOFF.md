@@ -3,22 +3,26 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `b12693d` (`v0.5.1`)
-- **Objetivo autorizado:** Adicionar botão dedicado de atualização (`↻`) no canto inferior direito dos dois widgets com feedback visual imediato no próprio widget e horário da última atualização (`HH:mm`), além de ajuste fino de altura para exibir **16 cidades inteiras (FDS)** e **7 cidades inteiras (6 Dias)** sem cortar a última linha (`v0.5.2`).
+- **Commit de referência:** `c386503` (`v0.5.2`)
+- **Objetivo autorizado:** Fechar o espaço vazio restante na parte inferior do widget de Fim de Semana e reformular a usabilidade das telas de gerenciamento (`MainActivity` e `CitiesActivity`) para que qualquer pessoa entenda e use sem contexto técnico (`v0.6.0`).
 
-## Mudanças realizadas (`v0.5.2`)
-- `res/drawable/bg_refresh_btn.xml`: estilo discreto de botão arredondado para `↻`.
-- `res/layout/widget_weather_grid.xml`: botão `btn_widget_refresh` (`↻`) posicionado no canto inferior direito da barra da legenda.
-- `widget/WeatherWidgetProvider.kt` e `widget/SixDayWidgetProvider.kt`: feedback visual instantâneo (`…` + `"Atualizando previsão..."`) ao tocar no botão/legenda e exibição do horário `HH:mm` da última atualização ao concluir.
-- `res/layout/widget_list_row.xml`: ajuste fino (`row` `1.5dp`, `card` `6.5dp`, gap `5.5dp`) para caber 16 cidades (8 linhas) inteiras.
-- `res/layout/widget_six_day_card.xml`: ajuste fino (`margin` `2dp`, `padding` `5.5dp`, gap `4.5dp`) para caber 7 cidades inteiras.
-- `app/build.gradle.kts`: `versionCode = 10`, `versionName = "0.5.2"`.
+## Mudanças realizadas (`v0.6.0`)
+- `res/layout/widget_list_row.xml`: ajuste fino (`row` `2dp`, `card` `7dp`, gap `6dp`) para fechar o espaço vazio abaixo da 8ª linha (16 cidades).
+- `res/drawable/bg_panel.xml`: superfície de card sutil para os painéis de gerenciamento.
+- `res/layout/activity_main.xml` e `ui/MainActivity.kt`:
+  - Cabeçalho limpo (`Atualizado DD/MM às HH:mm • datas`) + botão **`?`** com diálogo de ajuda explicando widgets, listas independentes, cores e fontes (`CPTEC/INPE 60% + Open-Meteo 40%`).
+  - Painel de ações claro abaixo das abas com contagem e capacidade (`16 cabem sem rolar` / `7 cabem sem rolar`) e botões **`Editar cidades`**, **`Atualizar`** e **`+ Na tela inicial`**.
+- `res/layout/activity_cities.xml`, `res/layout/item_city_search_result.xml`, `res/layout/item_city_manage.xml` e `ui/CitiesActivity.kt`:
+  - Removidos jargões/IDs (`Cidades (CPTEC)` → `Editar Cidades`, sem `CPTEC ID` nos cards).
+  - Abas idênticas à tela principal (`Fim de Semana` / `Próximos 6 Dias`).
+  - Fluxo claro: **`Adicionar`** / **`Na lista`**, **`Fechar busca`**, **`Concluir`** (com aviso de salvamento automático) e **`Restaurar padrão`** com confirmação.
+- `app/build.gradle.kts`: `versionCode = 11`, `versionName = "0.6.0"`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 50s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 04s, **0 warnings**.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.5.2`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.0`): **NOT RUN**.
 
 ## Próximo passo
-Instalar a `v0.5.2` por cima da `v0.5.1` e validar o botão `↻`, o feedback visual `"Atualizando previsão..."` e o encaixe de 16 cidades (FDS) e 7 cidades (6 Dias).
+Instalar a `v0.6.0` por cima da `v0.5.2`, validar as novas telas de gerenciamento (`MainActivity` e `CitiesActivity`) e o encaixe final da 8ª linha no widget de Fim de Semana.
