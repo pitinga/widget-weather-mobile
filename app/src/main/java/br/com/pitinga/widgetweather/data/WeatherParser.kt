@@ -276,6 +276,7 @@ object WeatherParser {
             DayOfWeek.FRIDAY -> "Sex"
             DayOfWeek.SATURDAY -> "Sáb"
             DayOfWeek.SUNDAY -> "Dom"
+            else -> ""
         }
         return "$dow %02d".format(date.dayOfMonth)
     }

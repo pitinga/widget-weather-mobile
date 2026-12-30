@@ -24,10 +24,15 @@ class WeatherRepository(private val context: Context) {
     private fun brazilToday(): LocalDate =
         LocalDate.now(ZoneId.of("America/Sao_Paulo"))
 
+    private fun citiesSignature(cities: List<City>): String =
+        cities.joinToString(",") { "${it.cptecId}:${it.name}" }
+
     fun loadCached(
         cities: List<City> = CityStore(context).loadCities(WidgetListType.WEEKEND)
     ): WeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON, null) ?: return null
+        val savedSig = prefs.getString(KEY_SIG, null)
+        if (!savedSig.isNullOrEmpty() && savedSig != citiesSignature(cities)) return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)
         val cptecMap = decodeCptecCache(prefs.getString(KEY_CPTEC_XML_MAP, null))
         val today = brazilToday()
@@ -56,6 +61,8 @@ class WeatherRepository(private val context: Context) {
         cities: List<City> = CityStore(context).loadCities(WidgetListType.SIX_DAY)
     ): MultiDayWeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON_6D, null) ?: return null
+        val savedSig = prefs.getString(KEY_SIG_6D, null)
+        if (!savedSig.isNullOrEmpty() && savedSig != citiesSignature(cities)) return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT_6D, 0L)
         val cptecMap = decodeCptecCache(prefs.getString(KEY_CPTEC_XML_MAP_6D, null))
         val today = brazilToday()
@@ -113,6 +120,7 @@ class WeatherRepository(private val context: Context) {
             prefs.edit()
                 .putString(KEY_RAW_JSON, openMeteoBody)
                 .putString(KEY_CPTEC_XML_MAP, encodeCptecCache(cptecRawMap))
+                .putString(KEY_SIG, citiesSignature(cities))
                 .putLong(KEY_UPDATED_AT, now)
                 .apply()
 
@@ -158,6 +166,7 @@ class WeatherRepository(private val context: Context) {
             prefs.edit()
                 .putString(KEY_RAW_JSON_6D, openMeteoBody)
                 .putString(KEY_CPTEC_XML_MAP_6D, encodeCptecCache(cptecRawMap))
+                .putString(KEY_SIG_6D, citiesSignature(cities))
                 .putLong(KEY_UPDATED_AT_6D, now)
                 .apply()
 
@@ -244,9 +253,11 @@ class WeatherRepository(private val context: Context) {
         private const val PREFS_NAME = "weather_cache"
         private const val KEY_RAW_JSON = "raw_json"
         private const val KEY_CPTEC_XML_MAP = "cptec_xml_map"
+        private const val KEY_SIG = "cities_sig"
         private const val KEY_UPDATED_AT = "updated_at"
         private const val KEY_RAW_JSON_6D = "raw_json_6d"
         private const val KEY_CPTEC_XML_MAP_6D = "cptec_xml_map_6d"
+        private const val KEY_SIG_6D = "cities_sig_6d"
         private const val KEY_UPDATED_AT_6D = "updated_at_6d"
     }
 }

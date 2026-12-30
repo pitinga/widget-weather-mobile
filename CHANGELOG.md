@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1] - 2026-12-30
+### Fixed
+- **Isolamento estrito entre `Lista FDS` e `Lista 6 Dias`:** corrigida condição de corrida assíncrona em `CitiesActivity.addCityFromMatch` (captura `targetList` antes da geocodificação) e adicionada validação de assinatura de cidades no cache em `WeatherRepository` para impedir previsões deslocadas entre listas.
+- `MainActivity.onResume` agora dispara atualização de ambos os widgets sempre que qualquer uma das listas for alterada.
+- **Encaixe exato no Motorola Edge 30:** altura/margens ajustadas para exibir **exatamente 16 cidades (8 linhas)** no widget de Fim de Semana e **exatamente 7 cidades** no widget de Próximos 6 Dias, sem pedaço da próxima cidade aparecendo.
+- Removido aviso menor do compilador em `WeatherParser.shortDayLabelPtBr`.
+
 ## [0.5.0] - 2026-12-30
 ### Added
 - **Segundo widget nativo — `Clima RS — Próximos 6 Dias` (`SixDayWidgetProvider` + `SixDayWidgetService`):** 1 cidade por linha com **6 dias consecutivos a partir de hoje**, temperaturas lado a lado (`21°-26°`), ícone, `% chuva`, bordas dinâmicas verde/amarelo/vermelho, rolagem vertical (`ListView`) e toque para atualizar.

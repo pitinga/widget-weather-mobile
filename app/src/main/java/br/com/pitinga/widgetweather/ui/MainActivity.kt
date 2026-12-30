@@ -91,10 +91,13 @@ class MainActivity : AppCompatActivity() {
         lastSignatureWeekend = sigW
         lastSignatureSixDay = sig6
 
-        if (weekendChanged && activeTab == WidgetListType.WEEKEND) {
-            refreshActiveTab()
-        } else if (sixDayChanged && activeTab == WidgetListType.SIX_DAY) {
-            refreshActiveTab()
+        if (weekendChanged || sixDayChanged) {
+            WeatherWorker.enqueueRefreshNow(this)
+            if (activeTab == WidgetListType.WEEKEND && weekendChanged) {
+                refreshActiveTab()
+            } else if (activeTab == WidgetListType.SIX_DAY && sixDayChanged) {
+                refreshActiveTab()
+            }
         }
     }
 

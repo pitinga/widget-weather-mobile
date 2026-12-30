@@ -193,8 +193,10 @@ class CitiesActivity : AppCompatActivity() {
     }
 
     private fun addCityFromMatch(match: CptecCityMatch, btnAdd: Button) {
-        if (activeCities.any { it.cptecId == match.id }) {
-            Toast.makeText(this, "${match.name} já está na lista", Toast.LENGTH_SHORT).show()
+        val targetList = currentListType
+        val targetCities = cityStore.loadCities(targetList).toMutableList()
+        if (targetCities.any { it.cptecId == match.id }) {
+            Toast.makeText(this, "${match.name} já está em ${targetList.label}", Toast.LENGTH_SHORT).show()
             return
         }
         btnAdd.isEnabled = false
@@ -202,16 +204,23 @@ class CitiesActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
-                CitySearchRepository.resolveCoordinatesForCity(match, activeCities.size + 1)
+                CitySearchRepository.resolveCoordinatesForCity(match, targetCities.size + 1)
             }
             result.onSuccess { city ->
-                activeCities.add(city)
-                cityStore.saveCities(activeCities, currentListType)
-                renderActiveCities()
-                clearSearchDropdown()
+                val latest = cityStore.loadCities(targetList).toMutableList()
+                if (latest.none { it.cptecId == city.cptecId }) {
+                    latest.add(city.copy(number = latest.size + 1))
+                    cityStore.saveCities(latest, targetList)
+                }
+                if (currentListType == targetList) {
+                    activeCities.clear()
+                    activeCities.addAll(cityStore.loadCities(targetList))
+                    renderActiveCities()
+                    clearSearchDropdown()
+                }
                 Toast.makeText(
                     this@CitiesActivity,
-                    "${city.name} adicionada em ${currentListType.label}",
+                    "${city.name} adicionada em ${targetList.label}",
                     Toast.LENGTH_SHORT
                 ).show()
             }.onFailure { err ->
