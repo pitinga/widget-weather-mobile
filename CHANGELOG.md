@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.6.1] - 2026-12-30
+### Added
+- **Reordenar arrastando (`RecyclerView` + `ItemTouchHelper`):** na tela `Editar Cidades`, segure/arraste o ícone **`☰`** para mover cidades de lugar instantaneamente (sem precisar tocar em `↑`/`↓` dezenas de vezes).
+- **Barra de `Desfazer` (Undo):** ao remover uma cidade tocando no `✕`, aparece opção para restaurá-la imediatamente.
+- **Divisor visual de dobra do widget:** linha discreta **`↑ Visíveis sem rolar no widget • ↓ Aparecem ao rolar`** após a cidade #16 (*Fim de Semana*) ou #7 (*Próximos 6 Dias*).
+
+### Fixed
+- **Widget Fim de Semana:** margem acima da legenda reduzida (`4dp → 2dp`) e cards ajustados (`6.5dp` / linha `1.5dp`) para exibir a 8ª linha (`15. Butiá` / `16. Canela`) inteira sem cortar a borda inferior.
+
 ## [0.6.0] - 2026-12-30
 ### Changed
 - **Usabilidade de gerenciamento (`MainActivity`):**

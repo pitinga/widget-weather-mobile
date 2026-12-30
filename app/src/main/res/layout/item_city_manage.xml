@@ -2,62 +2,84 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="4dp"
-    android:background="#FF111824"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingLeft="12dp"
-    android:paddingRight="6dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tv_manage_name"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/city_row_card"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="1. Porto Alegre"
-        android:textColor="#FFFFFFFF"
-        android:textSize="13.5sp"
-        android:textStyle="bold" />
+        android:layout_marginBottom="4dp"
+        android:background="#FF111824"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
-    <Button
-        android:id="@+id/btn_move_up"
-        android:layout_width="36dp"
-        android:layout_height="34dp"
-        android:layout_marginEnd="3dp"
-        android:backgroundTint="#FF1E293B"
-        android:contentDescription="Mover para cima"
-        android:minWidth="0dp"
-        android:padding="0dp"
-        android:text="↑"
-        android:textColor="#FFFFFFFF"
-        android:textSize="13sp" />
+        <!-- Drag handle -->
+        <TextView
+            android:id="@+id/drag_handle"
+            android:layout_width="34dp"
+            android:layout_height="32dp"
+            android:contentDescription="Arrastar para reordenar"
+            android:gravity="center"
+            android:text="☰"
+            android:textColor="#FF64748B"
+            android:textSize="16sp" />
 
-    <Button
-        android:id="@+id/btn_move_down"
-        android:layout_width="36dp"
-        android:layout_height="34dp"
-        android:layout_marginEnd="3dp"
-        android:backgroundTint="#FF1E293B"
-        android:contentDescription="Mover para baixo"
-        android:minWidth="0dp"
-        android:padding="0dp"
-        android:text="↓"
-        android:textColor="#FFFFFFFF"
-        android:textSize="13sp" />
+        <!-- Position badge -->
+        <TextView
+            android:id="@+id/tv_manage_index"
+            android:layout_width="26dp"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:text="1."
+            android:textColor="#FF94A3B8"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/btn_remove_city"
-        android:layout_width="36dp"
-        android:layout_height="34dp"
-        android:backgroundTint="#FF7F1D1D"
-        android:contentDescription="Remover cidade"
-        android:minWidth="0dp"
-        android:padding="0dp"
-        android:text="✕"
-        android:textColor="#FFFFFFFF"
-        android:textSize="12sp" />
+        <!-- City name -->
+        <TextView
+            android:id="@+id/tv_manage_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Porto Alegre"
+            android:textColor="#FFFFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Discreet remove button -->
+        <TextView
+            android:id="@+id/btn_remove_city"
+            android:layout_width="34dp"
+            android:layout_height="32dp"
+            android:contentDescription="Remover cidade"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#FFF87171"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Visual fold indicator showing what fits on the home screen without scrolling -->
+    <TextView
+        android:id="@+id/tv_fold_divider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="6dp"
+        android:background="#1A2563EB"
+        android:gravity="center"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:text="↑ Visíveis sem rolar no widget  •  ↓ Aparecem ao rolar"
+        android:textColor="#FF93C5FD"
+        android:textSize="10.5sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 </LinearLayout>

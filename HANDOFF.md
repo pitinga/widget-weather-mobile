@@ -3,26 +3,23 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-30
 - **Branch:** `main`
-- **Commit de referência:** `c386503` (`v0.5.2`)
-- **Objetivo autorizado:** Fechar o espaço vazio restante na parte inferior do widget de Fim de Semana e reformular a usabilidade das telas de gerenciamento (`MainActivity` e `CitiesActivity`) para que qualquer pessoa entenda e use sem contexto técnico (`v0.6.0`).
+- **Commit de referência:** `07e1d3f` (`v0.6.0`)
+- **Objetivo autorizado:** Corrigir o corte na borda inferior da 8ª linha do widget de Fim de Semana e evoluir a tela `Editar Cidades` com **reordenação arrastando (`RecyclerView` + `ItemTouchHelper`)**, visual limpo, **divisor de dobra do widget** e **barra de `Desfazer` (Undo)** (`v0.6.1`).
 
-## Mudanças realizadas (`v0.6.0`)
-- `res/layout/widget_list_row.xml`: ajuste fino (`row` `2dp`, `card` `7dp`, gap `6dp`) para fechar o espaço vazio abaixo da 8ª linha (16 cidades).
-- `res/drawable/bg_panel.xml`: superfície de card sutil para os painéis de gerenciamento.
-- `res/layout/activity_main.xml` e `ui/MainActivity.kt`:
-  - Cabeçalho limpo (`Atualizado DD/MM às HH:mm • datas`) + botão **`?`** com diálogo de ajuda explicando widgets, listas independentes, cores e fontes (`CPTEC/INPE 60% + Open-Meteo 40%`).
-  - Painel de ações claro abaixo das abas com contagem e capacidade (`16 cabem sem rolar` / `7 cabem sem rolar`) e botões **`Editar cidades`**, **`Atualizar`** e **`+ Na tela inicial`**.
-- `res/layout/activity_cities.xml`, `res/layout/item_city_search_result.xml`, `res/layout/item_city_manage.xml` e `ui/CitiesActivity.kt`:
-  - Removidos jargões/IDs (`Cidades (CPTEC)` → `Editar Cidades`, sem `CPTEC ID` nos cards).
-  - Abas idênticas à tela principal (`Fim de Semana` / `Próximos 6 Dias`).
-  - Fluxo claro: **`Adicionar`** / **`Na lista`**, **`Fechar busca`**, **`Concluir`** (com aviso de salvamento automático) e **`Restaurar padrão`** com confirmação.
-- `app/build.gradle.kts`: `versionCode = 11`, `versionName = "0.6.0"`.
+## Mudanças realizadas (`v0.6.1`)
+- `app/build.gradle.kts`: adicionada dependência `androidx.recyclerview:recyclerview:1.3.2`; `versionCode = 12`, `versionName = "0.6.1"`.
+- `res/layout/widget_list_row.xml` e `widget_weather_grid.xml`: `row` `1.5dp`, `card` `6.5dp`, `marginTop` `5.5dp`, vão acima da legenda reduzido (`4dp → 2dp`) e `paddingBottom` do root `3dp`.
+- `ui/CitiesAdapter.kt`, `ui/CitiesActivity.kt`, `res/layout/activity_cities.xml`, `res/layout/item_city_manage.xml`:
+  - Drag-and-drop fluido pelo ícone `☰` (renumera e salva automaticamente ao soltar).
+  - Visual limpo sem repetição de botões `↑`/`↓`.
+  - Divisor visual **`↑ Visíveis sem rolar no widget • ↓ Aparecem ao rolar`** após #16 (Fim de Semana) e #7 (Próximos 6 Dias).
+  - Barra inline **`Desfazer`** (6s) ao remover uma cidade.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 04s, **0 warnings**.
+- `gradle testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 59s, **0 warnings**.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.0`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.6.1`): **NOT RUN**.
 
 ## Próximo passo
-Instalar a `v0.6.0` por cima da `v0.5.2`, validar as novas telas de gerenciamento (`MainActivity` e `CitiesActivity`) e o encaixe final da 8ª linha no widget de Fim de Semana.
+Instalar a `v0.6.1` por cima da `v0.6.0` e validar o drag-and-drop, o `Desfazer`, o divisor de dobra e a borda inferior da 8ª linha no widget Fim de Semana.

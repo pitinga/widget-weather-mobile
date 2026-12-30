@@ -32,7 +32,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
-                android:text="Listas independentes • salva automaticamente"
+                android:text="Arraste ☰ para ordenar • salva automaticamente"
                 android:textColor="#FF94A3B8"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -97,15 +97,6 @@
         android:orientation="vertical"
         android:padding="10dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="6dp"
-            android:text="Adicionar cidade"
-            android:textColor="#FFE2E8F0"
-            android:textSize="12.5sp"
-            android:textStyle="bold" />
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -118,7 +109,7 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:background="#FF0B1018"
-                android:hint="Digite o nome (ex.: Canela, Torres...)"
+                android:hint="Adicionar cidade (ex.: Canela, Torres...)"
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:paddingLeft="10dp"
@@ -156,7 +147,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Qualquer município brasileiro disponível."
+                android:text="Busque qualquer município brasileiro."
                 android:textColor="#FF94A3B8"
                 android:textSize="11sp" />
 
@@ -194,54 +185,80 @@
         android:orientation="horizontal"
         android:paddingBottom="6dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tv_active_list_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tv_active_list_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Suas cidades (14)"
-                android:textColor="#FFE2E8F0"
-                android:textSize="13.5sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_active_list_hint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="16 cabem sem rolar no widget • ↑ ↓ para ordenar"
-                android:textColor="#FF94A3B8"
-                android:textSize="10.5sp" />
-        </LinearLayout>
+            android:text="Suas cidades (14)"
+            android:textColor="#FFE2E8F0"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
 
         <Button
             android:id="@+id/btn_reset_cities"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="30dp"
             android:backgroundTint="#FF1E293B"
             android:minWidth="0dp"
             android:paddingLeft="10dp"
             android:paddingRight="10dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
             android:text="Restaurar padrão"
             android:textAllCaps="false"
             android:textColor="#FFCBD5E1"
             android:textSize="10.5sp" />
     </LinearLayout>
 
-    <ScrollView
+    <!-- Smooth drag-and-drop RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_active_cities"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp" />
 
-        <LinearLayout
-            android:id="@+id/active_cities_container"
-            android:layout_width="match_parent"
+    <!-- Inline Undo bar after deleting a city -->
+    <LinearLayout
+        android:id="@+id/undo_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_panel"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingRight="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_undo_message"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-    </ScrollView>
+            android:layout_weight="1"
+            android:text="Cidade removida"
+            android:textColor="#FFF8FAFC"
+            android:textSize="12.5sp" />
+
+        <Button
+            android:id="@+id/btn_undo_remove"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:backgroundTint="#FF2563EB"
+            android:minWidth="0dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:text="Desfazer"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="11.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </LinearLayout>
