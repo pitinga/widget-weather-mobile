@@ -80,7 +80,7 @@ private class SixDayWidgetFactory(
                     row.setTextViewText(labelId, "--")
                     row.setTextViewText(iconId, "🌤️")
                     row.setTextViewText(tempId, "--°")
-                    row.setTextViewText(rainId, "💧M:--%|T:--%")
+                    row.setTextViewText(rainId, "M:--% | T:--%")
                 }
             }
         } else {
@@ -92,7 +92,7 @@ private class SixDayWidgetFactory(
                 row.setTextViewText(labelId, "--")
                 row.setTextViewText(iconId, "🌤️")
                 row.setTextViewText(tempId, "--°")
-                row.setTextViewText(rainId, "💧M:--%|T:--%")
+                row.setTextViewText(rainId, "M:--% | T:--%")
             }
         }
 

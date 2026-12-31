@@ -129,10 +129,10 @@ private class WeatherWidgetFactory(
             row.setTextViewText(sunLabelId, "Domingo:")
             row.setTextViewText(satIconId, "🌤️")
             row.setTextViewText(satTempId, "--°C")
-            row.setTextViewText(satRainId, "💧 M: --% | T: --%")
+            row.setTextViewText(satRainId, "M: --% | T: --%")
             row.setTextViewText(sunIconId, "☀️")
             row.setTextViewText(sunTempId, "--°C")
-            row.setTextViewText(sunRainId, "💧 M: --% | T: --%")
+            row.setTextViewText(sunRainId, "M: --% | T: --%")
         }
     }
 

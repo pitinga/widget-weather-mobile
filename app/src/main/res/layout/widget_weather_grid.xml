@@ -98,7 +98,7 @@
                 android:layout_marginTop="1dp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Sáb --/-- • Dom --/-- • 💧 M: Manhã | T: Tarde • CPTEC+Multi"
+                android:text="Sáb --/-- • Dom --/-- • Chuva M: Manhã | T: Tarde • CPTEC+Multi"
                 android:textColor="#FF94A3B8"
                 android:textSize="7.0sp" />
         </LinearLayout>

@@ -103,7 +103,7 @@ class CitiesActivity : AppCompatActivity() {
         undoBar = findViewById(R.id.undo_bar)
         tvUndoMessage = findViewById(R.id.tv_undo_message)
 
-        findViewById<Button>(R.id.btn_back_cities).setOnClickListener {
+        findViewById<View>(R.id.btn_back_cities).setOnClickListener {
             finish()
         }
 

@@ -107,9 +107,10 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="💧 M: --% | T: --%"
-                    android:textColor="#FFD1D5DB"
-                    android:textSize="7.8sp" />
+                    android:includeFontPadding="false"
+                    android:text="M: --% | T: --%"
+                    android:textColor="@color/rain_text"
+                    android:textSize="8.8sp" />
             </LinearLayout>
 
             <ImageView
@@ -171,9 +172,10 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="💧 M: --% | T: --%"
-                    android:textColor="#FFD1D5DB"
-                    android:textSize="7.8sp" />
+                    android:includeFontPadding="false"
+                    android:text="M: --% | T: --%"
+                    android:textColor="@color/rain_text"
+                    android:textSize="8.8sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -278,9 +280,10 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="💧 M: --% | T: --%"
-                    android:textColor="#FFD1D5DB"
-                    android:textSize="7.8sp" />
+                    android:includeFontPadding="false"
+                    android:text="M: --% | T: --%"
+                    android:textColor="@color/rain_text"
+                    android:textSize="8.8sp" />
             </LinearLayout>
 
             <ImageView
@@ -342,9 +345,10 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:text="💧 M: --% | T: --%"
-                    android:textColor="#FFD1D5DB"
-                    android:textSize="7.8sp" />
+                    android:includeFontPadding="false"
+                    android:text="M: --% | T: --%"
+                    android:textColor="@color/rain_text"
+                    android:textSize="8.8sp" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

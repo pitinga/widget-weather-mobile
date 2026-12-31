@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.3] - 2026-12-31
+### Changed
+- **Remoção do emoji `💧` para ampliar os textos M/T nos dois widgets e prévias no app:**
+  - Adicionado token semântico `@color/rain_text` (`#FFBAE6FD`, azul-gelo de alto contraste sobre `#111824`) em `res/values/colors.xml` para identificar visualmente a chuva sem depender do emoji.
+  - **Próximos 6 Dias (`widget_six_day_card.xml`, `DayForecast.rainPeriodCompact`, `SixDayWidgetService`):** formato `M:XX% | T:YY%` com `sans-serif-condensed`, `includeFontPadding="false"`, padding lateral do card reduzido (`5dp → 3dp`, mantendo o header em `8dp`) e fonte ampliada de `6.4sp` para **`8.5sp`**.
+  - **Fim de Semana (`widget_list_row.xml`, `widget_city_card.xml`, `DayForecast.rainPeriodSingleLine`, `WeatherWidgetService`):** formato `M: XX% | T: YY%` com `includeFontPadding="false"` e fonte ampliada de `7.8sp` para **`8.8sp`**.
+  - **Legenda no rodapé e ajuda:** substituído `💧 M: Manhã | T: Tarde` por **`Chuva M: Manhã | T: Tarde`** em `WeatherWidgetProvider`, `SixDayWidgetProvider` e `widget_weather_grid.xml`, e atualizado o diálogo de ajuda em `MainActivity`.
+  - Atualizados placeholders antigos `"v0.8.0"` para `"v0.9.3"` e adicionado `clipToPadding="false"` / `paddingBottom="4dp"` no `ScrollView` de prévia em `activity_main.xml`.
+- **Cabeçalho da tela de cidades (`CitiesActivity`):**
+  - Botão voltar (`btn_back_cities`, `48×48dp`) alterado para `<ImageButton>` com ícone vetorial M3 `ic_arrow_back.xml` (`autoMirrored="true"`) e fundo `bg_refresh_btn` para melhor visibilidade e contraste.
+  - Subtítulo encurtado para `"Lista deste widget • arraste ☰"` (`12sp`, `maxLines="2"`) e título com `16.5sp` / `maxLines="1"` / `ellipsize="end"` para evitar quebra órfã em duas linhas.
+
 ## [0.9.2] - 2026-12-31
 ### Fixed
 - **Reconciliação bidirecional entre ícone e chuva diurna (`WeatherParser.reconcileEmojiWithRain` + `CptecParser`):**

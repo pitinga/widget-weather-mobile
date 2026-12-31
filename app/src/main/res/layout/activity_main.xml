@@ -48,7 +48,7 @@
                     android:paddingRight="7dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:text="v0.8.0"
+                    android:text="v0.9.3"
                     android:textColor="@color/on_surface_secondary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -267,7 +267,9 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="4dp">
 
         <LinearLayout
             android:id="@+id/preview_grid_container"
@@ -295,7 +297,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Rota Clima RS • v0.8.0"
+            android:text="Rota Clima RS • v0.9.3"
             android:textColor="@color/on_surface_variant"
             android:textSize="12sp" />
 

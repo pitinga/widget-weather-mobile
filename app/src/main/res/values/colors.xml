@@ -22,6 +22,7 @@
     <color name="error">#FFF87171</color>
     <color name="warning">#FFFACC15</color>
     <color name="success">#FF4ADE80</color>
+    <color name="rain_text">#FFBAE6FD</color>
     <color name="info_container">#1A2563EB</color>
     <color name="info_text">#FF93C5FD</color>
     <color name="error_container">#33DC2626</color>

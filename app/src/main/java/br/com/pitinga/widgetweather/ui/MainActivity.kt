@@ -217,7 +217,7 @@ class MainActivity : AppCompatActivity() {
                     "  – Amarelo: Atenção (25°C a 30°C)\n" +
                     "  – Vermelho: Quente (> 30°C)\n\n" +
                     "• Probabilidade de chuva por período:\n" +
-                    "  💧 M: Manhã (06h–12h) | T: Tarde (12h–18h). O ícone do dia acompanha o maior risco diurno (06h–18h).\n\n" +
+                    "  M: Manhã (06h–12h) | T: Tarde (12h–18h). O ícone do dia acompanha o maior risco diurno (06h–18h).\n\n" +
                     "• Fontes dos dados:\n" +
                     "  Previsão principal do CPTEC/INPE (60%), com ajuste fino e chance de chuva da Open-Meteo (ECMWF, GFS e ICON — 40%).\n\n" +
                     "• Atualização:\n" +

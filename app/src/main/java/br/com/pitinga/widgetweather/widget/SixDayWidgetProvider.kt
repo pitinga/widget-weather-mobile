@@ -118,7 +118,7 @@ class SixDayWidgetProvider : AppWidgetProvider() {
                 val sourcePart = compactSources(sourcesLabel)
                 root.setTextViewText(
                     R.id.tv_legend_dates,
-                    "$datePart • 💧 M: Manhã | T: Tarde$timePart • $sourcePart"
+                    "$datePart • Chuva M: Manhã | T: Tarde$timePart • $sourcePart"
                 )
                 root.setTextViewText(R.id.btn_widget_refresh, "↻")
             }
