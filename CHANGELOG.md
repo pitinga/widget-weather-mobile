@@ -1,8 +1,18 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0] - 2026-12-31
+### Added
+- **Nome de arquivo do APK com versão no CI:** o artefato gerado pelo GitHub Actions agora sai como **`rota-clima-rs-v0.8.0.apk`** (lendo `versionName` automaticamente de `app/build.gradle.kts`).
+- **Versão visível no app:** exibida no topo (`Rota Clima RS` + badge **`v0.8.0`**) e no rodapé do gerenciador (`MainActivity`).
+- **Intervalo de atualização automática configurável (`WeatherWorker` + `MainActivity`):** botão **`Auto: 1 hora ▾`** no rodapé permite ver e alterar o intervalo entre **`15 minutos`**, **`30 minutos`**, **`1 hora (padrão)`**, **`2 horas`**, **`6 horas`** ou **`Somente manual`**.
+
 ### Changed
-- **Toolchain & CI atualizados para a linha 9:** migrado para **Gradle `9.9.4`** com Gradle Wrapper (`./gradlew` + `gradle/wrapper/`), **Android Gradle Plugin `9.5.3`** (com Kotlin integrado, removendo o plugin separado `org.jetbrains.kotlin.android` e `kotlinOptions`) e `.github/workflows/android-apk.yml` executando `./gradlew` via `gradle/actions/setup-gradle@v6` — eliminando o aviso `Out-of-date Gradle version`.
+- **Menu de widgets ainda mais compacto (`4 × 2`):**
+  - Títulos limpos sem repetição (**`Fim de Semana`** e **`Próximos 6 Dias`**) para o subtítulo do grupo aparecer completo (`Fim de Semana, Próximos 6 Dias`) sem reticências.
+  - Descrições em 1 linha (`2 cidades/linha • até 16 sem rolar` e `1 cidade/linha • 6 dias • até 7 sem rolar`).
+  - Prévias ajustadas para **2 linhas** (4 cards em Fim de Semana, 2 cidades em 6 Dias) em formato **`4 × 2`** (redimensionável livremente até tela cheia na tela inicial).
+  - `updatePeriodMillis="0"` nos providers para que o intervalo escolhido pelo usuário no `WeatherWorker` seja a única fonte de agendamento.
+- **Toolchain & CI na linha 9:** Gradle **`9.9.4`** com Wrapper (`./gradlew`) + **AGP `9.5.3`** (Kotlin integrado), **0 avisos** no GitHub Actions.
 
 ## [0.7.4] - 2026-12-30
 ### Changed

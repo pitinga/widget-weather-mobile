@@ -43,10 +43,17 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleDebug --no-daemon
 
+      - name: Package versioned APK filename
+        run: |
+          APP_VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          APK_NAME="rota-clima-rs-v${APP_VERSION}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          echo "APK_NAME=${APK_NAME}" >> "$GITHUB_ENV"
+
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: widget-weather-mobile-debug.apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_NAME }}
           archive: false
           retention-days: 30

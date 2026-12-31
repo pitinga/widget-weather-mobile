@@ -3,19 +3,21 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-31
 - **Branch:** `main`
-- **Commit de referência:** `729856b` (após `v0.7.4` `e7fe281`)
-- **Objetivo autorizado:** Eliminar o aviso `Out-of-date Gradle version` no GitHub Actions migrando para **Gradle `9.9.4` (Wrapper)** + **AGP `9.5.3`** (Kotlin integrado).
+- **Commit de referência:** `1bbed0e` (Gradle `9.9.4` + AGP `9.5.3`, 0 avisos no CI)
+- **Objetivo autorizado:** Gerar APK nomeado com app + versão (`rota-clima-rs-v0.8.0.apk`), exibir versão instalada no gerenciador, tornar configurável e visível o intervalo de atualização automática e compactar o menu de widgets para `4 × 2` com títulos limpos (`v0.8.0`).
 
-## Mudanças realizadas
-- `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, `gradle/wrapper/gradle-wrapper.jar`: Gradle Wrapper `9.9.4`.
-- `build.gradle.kts` e `app/build.gradle.kts`: AGP `8.6.1 → 9.5.3` com Kotlin integrado (removidos `org.jetbrains.kotlin.android` e `kotlinOptions`).
-- `.github/workflows/android-apk.yml`: `gradle/actions/setup-gradle@v6` usando `./gradlew` automaticamente.
+## Mudanças realizadas (`v0.8.0`)
+- `app/build.gradle.kts`: `versionCode = 19`, `versionName = "0.8.0"`.
+- `.github/workflows/android-apk.yml`: empacota e envia o artefato diretamente como `rota-clima-rs-v<versionName>.apk`.
+- `data/WeatherWorker.kt`: persistência de intervalo (`15 min`, `30 min`, `1 hora`, `2 horas`, `6 horas`, `Somente manual`) e política `UPDATE` / `cancelUniqueWork`.
+- `ui/MainActivity.kt` e `res/layout/activity_main.xml`: badge `v0.8.0` no topo + rodapé com versão e seletor **`Auto: 1 hora ▾`**.
+- `res/values/strings.xml`, `res/xml/*_widget_info.xml`, `res/layout/preview_widget_*.xml`: títulos curtos (`Fim de Semana` / `Próximos 6 Dias`), descrições em 1 linha, `4 × 2` compacto (2 linhas de cards fiéis ao widget real) e `updatePeriodMillis="0"`.
 - `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- `./gradlew testDebugUnitTest assembleDebug --no-daemon` (Gradle `9.9.4` + AGP `9.5.3` + Build-Tools `36.0.0`): **BUILD SUCCESSFUL** em 2m 27s.
+- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 15s.
 - JUnit: **18 testes (`CptecParserTest`: 5, `WeatherParserTest`: 13), 0 falhas, 0 erros, 0 ignorados**.
-- Prévias `4 × 3` e ícone adaptativo (`v0.7.4`): **validadas visualmente** nos prints enviados pelo usuário no Motorola Edge 30.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.8.0`): **NOT RUN**.
 
 ## Próximo passo
-Confirmar **0 annotations/avisos** no workflow do GitHub Actions com Gradle `9.9.4`.
+Instalar `rota-clima-rs-v0.8.0.apk` por cima da `v0.7.4` e validar versão visível, seletor de intervalo de atualização e menu de widgets `4 × 2`.

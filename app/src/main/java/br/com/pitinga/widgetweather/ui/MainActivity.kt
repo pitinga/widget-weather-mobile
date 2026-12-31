@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabWeekend: Button
     private lateinit var tabSixDay: Button
     private lateinit var btnRefresh: Button
+    private lateinit var btnRefreshInterval: Button
     private lateinit var pbLoading: ProgressBar
     private lateinit var retryBar: LinearLayout
     private lateinit var tvRetryMessage: TextView
@@ -89,11 +90,21 @@ class MainActivity : AppCompatActivity() {
         tabWeekend = findViewById(R.id.tab_weekend)
         tabSixDay = findViewById(R.id.tab_six_day)
         btnRefresh = findViewById(R.id.btn_refresh)
+        btnRefreshInterval = findViewById(R.id.btn_refresh_interval)
         pbLoading = findViewById(R.id.pb_loading)
         retryBar = findViewById(R.id.retry_bar)
         tvRetryMessage = findViewById(R.id.tv_retry_message)
 
+        val installedVersion = resolveVersionLabel()
+        findViewById<TextView>(R.id.tv_app_version).text = installedVersion
+        findViewById<TextView>(R.id.tv_footer_version).text = "${getString(R.string.app_name)} • $installedVersion"
+
         WeatherWorker.schedulePeriodic(this)
+        updateRefreshIntervalLabel()
+
+        btnRefreshInterval.setOnClickListener {
+            showRefreshIntervalDialog()
+        }
 
         tabWeekend.setOnClickListener { switchTab(WidgetListType.WEEKEND) }
         tabSixDay.setOnClickListener { switchTab(WidgetListType.SIX_DAY) }
@@ -139,6 +150,7 @@ class MainActivity : AppCompatActivity() {
         lastSignatureSixDay = sig6
 
         updateWidgetSummary()
+        updateRefreshIntervalLabel()
 
         if (weekendChanged || sixDayChanged) {
             WeatherWorker.enqueueRefreshNow(this)
@@ -150,9 +162,50 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun showHelpDialog() {
+    private fun resolveVersionLabel(): String {
+        return runCatching {
+            val name = packageManager.getPackageInfo(packageName, 0).versionName
+            if (name.isNullOrBlank()) "v?" else "v$name"
+        }.getOrDefault("v?")
+    }
+
+    private fun updateRefreshIntervalLabel() {
+        val minutes = WeatherWorker.getRefreshIntervalMinutes(this)
+        val shortLabel = WeatherWorker.formatShortInterval(minutes)
+        btnRefreshInterval.text = "Auto: $shortLabel ▾"
+    }
+
+    private fun showRefreshIntervalDialog() {
+        val options = WeatherWorker.INTERVAL_OPTIONS
+        val labels = options.map { it.second }.toTypedArray()
+        val currentMinutes = WeatherWorker.getRefreshIntervalMinutes(this)
+        val checkedIndex = options.indexOfFirst { it.first == currentMinutes }.coerceAtLeast(0)
+
         AlertDialog.Builder(this)
-            .setTitle("Como funciona o Rota Clima RS")
+            .setTitle("Atualização automática")
+            .setSingleChoiceItems(labels, checkedIndex) { dialog, which ->
+                val (selectedMinutes, selectedLabel) = options[which]
+                WeatherWorker.setRefreshIntervalMinutes(this, selectedMinutes)
+                updateRefreshIntervalLabel()
+                Toast.makeText(
+                    this,
+                    if (selectedMinutes == 0L) {
+                        "Atualização automática desligada (somente manual)"
+                    } else {
+                        "Atualização automática: $selectedLabel"
+                    },
+                    Toast.LENGTH_SHORT
+                ).show()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Fechar", null)
+            .show()
+    }
+
+    private fun showHelpDialog() {
+        val currentInterval = WeatherWorker.formatShortInterval(WeatherWorker.getRefreshIntervalMinutes(this))
+        AlertDialog.Builder(this)
+            .setTitle("Como funciona o Rota Clima RS (${resolveVersionLabel()})")
             .setMessage(
                 "• Dois widgets independentes:\n" +
                     "  – Fim de Semana: 2 cidades por linha (mostra Sáb e Dom; aos domingos mostra só hoje).\n" +
@@ -166,7 +219,7 @@ class MainActivity : AppCompatActivity() {
                     "• Fontes dos dados:\n" +
                     "  Previsão principal do CPTEC/INPE (60%), com ajuste fino e chance de chuva da Open-Meteo (ECMWF, GFS e ICON — 40%).\n\n" +
                     "• Atualização:\n" +
-                    "  Automática a cada hora ou manual tocando no botão ↻ no canto inferior direito do widget."
+                    "  Configurada para \"$currentInterval\" (altere no rodapé) ou manual tocando em ↻ no canto inferior direito do widget."
             )
             .setPositiveButton("Entendi", null)
             .show()
