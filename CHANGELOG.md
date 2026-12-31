@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+### Changed
+- **CI (`.github/workflows/android-apk.yml`):** atualizado Gradle de `8.8` para **`8.14.9`** (último patch de segurança da linha 8.x) para eliminar o aviso `Out-of-date Gradle version` no GitHub Actions.
+
 ## [0.7.4] - 2026-12-30
 ### Changed
 - **Prévias do seletor de widgets redesenhadas em formato compacto `4 × 3` (redimensionável até tela cheia):**
