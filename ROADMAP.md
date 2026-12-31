@@ -1,23 +1,18 @@
 # Roadmap
 
 ## Objetivo
-Oferecer um widget Android nativo, leve e gratuito para acompanhar rapidamente a previsão de fim de semana de rotas/cidades do Rio Grande do Sul em tela cheia.
+Oferecer um aplicativo Android nativo, leve e gratuito com widgets de previsão do tempo otimizados para telas AMOLED 20:9 (**Motorola Edge 30**) e rotas/cidades do Rio Grande do Sul.
 
-## v0.1.0 — Base (implementado)
-- Widget nativo `AppWidgetProvider` em grade **2 × 7** (otimizado para Motorola Edge 30, `1080 × 2400`).
-- 14 cidades padrão do RS com dados em lote da Open-Meteo (sem chave de API).
-- Bordas coloridas dinâmicas (`< 25°C` verde, `25–30°C` amarelo, `> 30°C` vermelho).
-- Cache offline, `WorkManager` periódico (60 min) e toque para atualizar.
-- `MainActivity` com prévia ao vivo e botão **Fixar Widget**.
-- Workflow GitHub Actions para testes e geração automática do `.apk`.
+## Concluído (`v0.1.0` → `v0.8.2`)
+- **Dois widgets nativos roláveis (`ListView`):** **Fim de Semana** (2 cidades/linha, até 16 visíveis sem rolar + modo *Domingo (Hoje)*) e **Próximos 6 Dias** (1 cidade/linha, até 7 visíveis sem rolar).
+- **Motor multi-fonte:** **CPTEC/INPE (60%)** + **Open-Meteo (40% — ECMWF, GFS, ICON)** com cache offline e validação de assinatura de cidades.
+- **Listas de cidades independentes:** busca de municípios brasileiros no CPTEC, reordenação arrastando (`☰`), **Desfazer** inline e divisor de dobra do widget.
+- **Atualização flexível:** botão `↻` no widget com feedback instantâneo e horário (`HH:mm`), mais **intervalo automático configurável** (`15 min`, `30 min`, `1h`, `2h`, `6h`, `Manual`) e versão visível no gerenciador.
+- **UX & Identidade:** Edge-to-Edge (`WindowInsets` + `ime`), tokens Material 3, acessibilidade WCAG 2.2 AA (`≥ 48 dp`), ícone adaptativo e prévias compactas `4 × 2` no seletor de widgets.
+- **CI/CD & Assinatura:** Gradle `9.9.4` (Wrapper) + AGP `9.5.3` (Kotlin integrado), JDK 21 LTS, assinatura persistente via Secrets, artefato `rota-clima-rs-vX.Y.Z.apk` e GitHub Release `v0.8.2`.
 
-## v0.2.0 — Personalização (planejado)
-- Tela de configurações para adicionar, remover e reordenar cidades.
-- Ajuste dos limites de temperatura das cores.
-- Intervalo de atualização configurável (30 min / 1 h / 3 h) e opção de tema translúcido.
-- Tamanhos compactos (`4×2` / `4×4`) além da tela cheia.
-
-## v0.3.0 — Rotas e alertas (proposta)
-- Múltiplos perfis de rota (ex.: *Serra Gaúcha*, *Litoral*, *Semana*).
-- Notificação resumida na sexta-feira antes da viagem.
-- Destaque visual para chuva forte (`> 60%`).
+## Próximas evoluções (proposta)
+- Publicação automática do `.apk` nos *Assets* da GitHub Release ao criar tags `v*`.
+- Ajuste personalizado dos limites de temperatura das cores (hoje fixos em `< 25°C` / `25–30°C` / `> 30°C`).
+- Opção de tema translúcido/opacidade configurável nos widgets.
+- Notificação resumida opcional na sexta-feira com destaque para chuva forte (`> 60%`).
