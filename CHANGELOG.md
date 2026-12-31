@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.4] - 2026-12-30
+### Changed
+- **Prévias do seletor de widgets redesenhadas em formato compacto `4 × 3` (redimensionável até tela cheia):**
+  - `weather_widget_info.xml` e `six_day_widget_info.xml`: `targetCellHeight="3"`, `minHeight="240dp"`, `minResizeHeight="180dp"` (mantendo `resizeMode="horizontal|vertical"` para esticar à vontade na tela inicial).
+  - `preview_widget_weekend.xml` (3 linhas / 6 cidades) e `preview_widget_six_day.xml` (3 cidades): layout fiel ao widget real — ícones grandes, colunas `Sábado:`/`Domingo:` e 6 dias com divisores verticais, `% chuva` e bolinhas coloridas na legenda — eliminando totalmente o espaço preto vazio dentro dos cards.
+
 ## [0.7.3] - 2026-12-30
 ### Fixed
 - **Prévias do seletor de widgets mais proporcionais:** `preview_widget_weekend.xml` (6 linhas / 12 cidades) e `preview_widget_six_day.xml` (6 cidades) agora preenchem os cards de forma compacta, eliminando o excesso de espaço preto interno visto na `v0.7.2`.
