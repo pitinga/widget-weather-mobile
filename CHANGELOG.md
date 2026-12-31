@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.2] - 2026-12-31
+### Fixed
+- **Prévias do menu de widgets preenchidas até a legenda:** adicionada a **4ª linha** em `preview_widget_weekend.xml` (8 cidades: até `7. Caxias do Sul` / `8. Nova Petrópolis`) e a **4ª cidade** em `preview_widget_six_day.xml` (`4. Canela`), com espaçamento ajustado para fechar completamente o espaço restante acima da legenda.
+
 ## [0.8.1] - 2026-12-31
 ### Fixed
 - **Prévias do menu de widgets sem cards esticados:** substituído `layout_height="0dp" layout_weight="1"` por **`layout_height="wrap_content"`** em cada card de `preview_widget_weekend.xml` (3 linhas / 6 cidades) e `preview_widget_six_day.xml` (3 cidades), mantendo a altura justa ao conteúdo exatamente como a barra da legenda e eliminando o espaço vazio interno dentro dos cards.

@@ -6,10 +6,10 @@
     android:orientation="vertical"
     android:paddingLeft="5dp"
     android:paddingRight="5dp"
-    android:paddingTop="5dp"
+    android:paddingTop="4dp"
     android:paddingBottom="4dp">
 
-    <!-- Cards container (cards use wrap_content so they stay slim and never stretch vertically) -->
+    <!-- 4 compact wrap_content cities filling the 4x2 preview cleanly -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -20,60 +20,60 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="3dp"
+            android:layout_marginBottom="2dp"
             android:background="@drawable/bg_card_yellow"
             android:orientation="vertical"
-            android:paddingLeft="7dp"
-            android:paddingRight="7dp"
-            android:paddingTop="3.5dp"
-            android:paddingBottom="3.5dp">
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="1. Porto Alegre" android:textColor="#FFFFFFFF" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-29°C" android:textColor="#FFFACC15" android:textSize="8.3sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="1. Porto Alegre" android:textColor="#FFFFFFFF" android:textSize="8.8sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-29°C" android:textColor="#FFFACC15" android:textSize="7.4sp" android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-26°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="35%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-26°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="35%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-28°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-28°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="19°-25°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="70%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="19°-25°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="70%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-27°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="35%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-27°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="35%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-29°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="20°-29°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-28°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="40%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-28°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="40%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -82,60 +82,60 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="3dp"
+            android:layout_marginBottom="2dp"
             android:background="@drawable/bg_card_green"
             android:orientation="vertical"
-            android:paddingLeft="7dp"
-            android:paddingRight="7dp"
-            android:paddingTop="3.5dp"
-            android:paddingBottom="3.5dp">
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="2. Gramado" android:textColor="#FFFFFFFF" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8.3sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="2. Gramado" android:textColor="#FFFFFFFF" android:textSize="8.8sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="7.4sp" android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-21°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="80%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-21°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="80%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15°-22°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="55%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15°-22°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="55%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14°-20°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="78%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="14°-20°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="78%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-22°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="60%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-22°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="60%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-24°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-24°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17°-23°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="45%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17°-23°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="45%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -144,60 +144,122 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="3dp"
+            android:layout_marginBottom="2dp"
             android:background="@drawable/bg_card_red"
             android:orientation="vertical"
-            android:paddingLeft="7dp"
-            android:paddingRight="7dp"
-            android:paddingTop="3.5dp"
-            android:paddingBottom="3.5dp">
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="3. Montenegro" android:textColor="#FFFFFFFF" android:textSize="10sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="31°-33°C" android:textColor="#FFF87171" android:textSize="8.3sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="3. Montenegro" android:textColor="#FFFFFFFF" android:textSize="8.8sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="31°-33°C" android:textColor="#FFF87171" android:textSize="7.4sp" android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center_vertical" android:orientation="horizontal">
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-31°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-31°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="23°-32°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="23°-32°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-29°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="21°-29°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="30%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-31°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-31°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="23°-33°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="23°-33°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="10%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
-                <ImageView android:layout_width="1dp" android:layout_height="30dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="7.4sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="12sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-30°" android:textColor="#FFFFFFFF" android:textSize="7.8sp" android:textStyle="bold" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25%" android:textColor="#FFD1D5DB" android:textSize="6.8sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22°-30°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- City 4: Canela (Green) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="2dp"
+            android:background="@drawable/bg_card_green"
+            android:orientation="vertical"
+            android:paddingLeft="6dp"
+            android:paddingRight="6dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="2dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="4. Canela" android:textColor="#FFFFFFFF" android:textSize="8.8sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="7.4sp" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-21°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="78%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15°-23°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="50%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌧️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15°-21°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="74%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-22°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="58%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="☀️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="16°-24°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="28%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
+                </LinearLayout>
+                <ImageView android:layout_width="1dp" android:layout_height="24dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="6.5sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="17°-23°" android:textColor="#FFFFFFFF" android:textSize="7sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="42%" android:textColor="#FFD1D5DB" android:textSize="6sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -212,8 +274,8 @@
         android:orientation="horizontal"
         android:paddingLeft="8dp"
         android:paddingRight="5dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -228,11 +290,11 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
                 <ImageView android:layout_width="6dp" android:layout_height="6dp" android:background="@drawable/dot_green" android:contentDescription="@null" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginEnd="6dp" android:text="Ideal (&lt; 25°C)" android:textColor="#FF4ADE80" android:textSize="7.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginEnd="6dp" android:text="Ideal (&lt; 25°C)" android:textColor="#FF4ADE80" android:textSize="7.3sp" android:textStyle="bold" />
                 <ImageView android:layout_width="6dp" android:layout_height="6dp" android:background="@drawable/dot_yellow" android:contentDescription="@null" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginEnd="6dp" android:text="Atenção (25–30°C)" android:textColor="#FFFACC15" android:textSize="7.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginEnd="6dp" android:text="Atenção (25–30°C)" android:textColor="#FFFACC15" android:textSize="7.3sp" android:textStyle="bold" />
                 <ImageView android:layout_width="6dp" android:layout_height="6dp" android:background="@drawable/dot_red" android:contentDescription="@null" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:text="Quente (&gt; 30°C)" android:textColor="#FFF87171" android:textSize="7.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:text="Quente (&gt; 30°C)" android:textColor="#FFF87171" android:textSize="7.3sp" android:textStyle="bold" />
             </LinearLayout>
 
             <TextView
@@ -241,18 +303,18 @@
                 android:layout_marginTop="1dp"
                 android:text="6 dias a partir de hoje • CPTEC 60% + Multi 40%"
                 android:textColor="#FF94A3B8"
-                android:textSize="7sp" />
+                android:textSize="6.8sp" />
         </LinearLayout>
 
         <TextView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_marginStart="4dp"
             android:background="@drawable/bg_refresh_btn"
             android:gravity="center"
             android:text="↻"
             android:textColor="#FFF8FAFC"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
