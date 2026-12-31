@@ -3,27 +3,23 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-31
 - **Branch:** `main`
-- **Commit de referência anterior:** `6b2f8ea` (`v0.11.0`)
-- **Objetivo autorizado:** Aproveitar o espaço vertical livre visto nas capturas reais da `v0.11.0` (~83dp em 6 Dias, ~73dp em Fim de Semana) para exibir `Manhã:` e `Tarde:` um embaixo do outro nos dois widgets e na prévia do app (`v0.11.1`).
+- **Commit de referência anterior:** `7634ab7` (`v0.11.1`)
+- **Objetivo autorizado:** Aumentar o espaçamento interno entre o nome da cidade e `Sábado`/`Domingo` e entre `Tarde:` e a borda inferior nos dois widgets e na prévia do app, mantendo todas as cidades sem rolagem nem corte (`v0.11.2`).
 
-## Mudanças realizadas (`v0.11.1`)
-- `app/build.gradle.kts`: `versionCode = 30`, `versionName = "0.11.1"`.
-- `model/City.kt`: adicionado `rainPeriodLabeledStacked` em `DayForecast` (`Manhã: XX%\nTarde: YY%` / `--%`).
-- `widget/WeatherWidgetService.kt`, `widget/SixDayWidgetService.kt`, `ui/MainActivity.kt`: usam `rainPeriodLabeledStacked` e fallback `"Manhã: --%\nTarde: --%"`.
-- `widget/WeatherWidgetProvider.kt`, `widget/SixDayWidgetProvider.kt`, `res/layout/widget_weather_grid.xml`: removida a legenda redundante `Chuva M: Manhã | T: Tarde`.
-- `res/layout/widget_list_row.xml`, `widget_city_card.xml`: chuva empilhada em 2 linhas (`8.8sp`, `lineSpacingMultiplier="1.05"`), divisória `50dp` e padding vertical ajustado (`0.5dp` linha / `8.5dp` topo / `4dp` base).
-- `res/layout/widget_six_day_card.xml`: chuva empilhada em 2 linhas (`8.2sp` `sans-serif-condensed`, `lineSpacingMultiplier="1.02"`), divisórias `58dp` e padding vertical ajustado (`8.5dp` topo / `4.5dp` base).
-- `res/layout/activity_main.xml`, `forecast/sources/SourceHttpClient.kt`, `docs/guides/ai-screenshot-review-guide.md`, `CHANGELOG.md`, `HANDOFF.md`: atualizados para `v0.11.1`.
-- `test/.../WeatherParserTest.kt`, `test/.../ForecastMergerTest.kt`: asserções para `rainPeriodLabeledStacked`.
+## Mudanças realizadas (`v0.11.2`)
+- `app/build.gradle.kts`: `versionCode = 31`, `versionName = "0.11.2"`.
+- `res/layout/widget_list_row.xml`, `widget_city_card.xml`: `paddingTop` `8.5dp` → `11.5dp`, `paddingBottom` `4dp` → `6.5dp`, removidas margens `1.5dp` redundantes acima do bloco ícone+temp e chuva, e divisórias `50dp` → `48dp`.
+- `res/layout/widget_six_day_card.xml`: `paddingTop` `8.5dp` → `11.0dp`, `paddingBottom` `4.5dp` → `6.5dp`, removida margem `1dp` acima de `d0_icon`..`d5_icon`, margem de `d0_rain`..`d5_rain` `2dp` → `1dp`, e divisórias `58dp` → `56dp`.
+- `res/layout/activity_main.xml`, `forecast/sources/SourceHttpClient.kt`, `docs/guides/ai-screenshot-review-guide.md`, `CHANGELOG.md`, `HANDOFF.md`: atualizados para `v0.11.2`.
 
 ## Testes e evidências
 - Verificação de fronteira (`! rg "CptecParser|WeatherParser|widgetweather\.forecast\.|CPTEC" .../widget` e `! rg "CptecParser|WeatherParser|widgetweather\.forecast\." .../ui`): **CLEAN**.
-- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL in 1m 15s** (41 actionable tasks: 20 executed, 21 up-to-date).
+- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL in 42s** (41 actionable tasks: 19 executed, 22 up-to-date).
 - JUnit: **30 testes (`CptecParserTest`: 5, `ForecastMergerTest`: 9, `WeatherParserTest`: 16), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.11.1`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.11.2`): **NOT RUN**.
 
 ## Próximo passo
-Instalar o APK da `v0.11.1` no Motorola Edge 30 e validar:
-1. `Manhã: XX%` e `Tarde: YY%` empilhados e legíveis nos dois widgets sem quebra nem corte.
-2. Todas as 16 cidades (Fim de Semana) e 7 cidades (Próximos 6 Dias) visíveis inteiras sem rolagem e com folga acima do rodapé.
-3. Rodapé simplificado sem `Chuva M: Manhã | T: Tarde`.
+Instalar o APK da `v0.11.2` no Motorola Edge 30 e validar:
+1. Espaço mais confortável entre o nome da cidade e `Sábado`/`Domingo` (e cabeçalho dos dias nos 6 Dias).
+2. Espaço mais confortável entre `Tarde:` e a linha inferior nos dois widgets.
+3. Todas as 16 cidades (Fim de Semana) e 7 cidades (Próximos 6 Dias) visíveis inteiras sem rolagem e com folga acima do rodapé (~12dp+ estimados).

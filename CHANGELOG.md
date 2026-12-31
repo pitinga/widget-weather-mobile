@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.2] - 2026-12-31
+### Changed
+- **Espaçamento interno vertical refinado nos dois widgets e na prévia do app (`widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**
+  - Reaproveitadas as margens redundantes ao redor da linha do emoji (`-3dp` no Fim de Semana, `-2dp` nos Próximos 6 Dias) somadas a `+2.5dp`/linha da folga inferior medida na captura real da `v0.11.1` (`~32.1dp` livres).
+  - **Fim de Semana (`widget_list_row.xml`, `widget_city_card.xml`):** `paddingTop` aumentado de `8.5dp` para `11.5dp` (mais ar entre o nome da cidade e `Sábado`/`Domingo`), `paddingBottom` de `4dp` para `6.5dp` (mais ar entre `Tarde:` e a borda inferior), removidas as margens `layout_marginTop="1.5dp"` redundantes nos blocos ícone+temp e chuva, e divisória central ajustada de `50dp` para `48dp`.
+  - **Próximos 6 Dias (`widget_six_day_card.xml`):** `paddingTop` de `8.5dp` para `11.0dp`, `paddingBottom` de `4.5dp` para `6.5dp`, removida a margem `1dp` acima dos ícones, margem de chuva reduzida de `2dp` para `1dp`, e divisórias verticais ajustadas de `58dp` para `56dp`.
+  - Placeholders em `activity_main.xml`, `User-Agent` em `SourceHttpClient.kt` e `docs/guides/ai-screenshot-review-guide.md` atualizados para `v0.11.2` (alinhando também referências antigas a `M:`/`T:` e `Sábado:`/`Domingo:` ao formato empilhado `Manhã:` / `Tarde:`).
+
 ## [0.11.1] - 2026-12-31
 ### Changed
 - **Chuva por período empilhada (`Manhã:` / `Tarde:`) nos dois widgets e na prévia do app (`City.kt`, `widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`, `WeatherWidgetService.kt`, `SixDayWidgetService.kt`, `MainActivity.kt`):**

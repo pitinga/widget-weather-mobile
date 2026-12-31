@@ -1,7 +1,7 @@
 # Guia de Revisão de Capturas de Tela para IA — Rota Clima RS
 
 > **Uso:** Envie este documento junto com as capturas de tela (widgets **Fim de Semana**, **Próximos 6 Dias** e/ou telas do app **Rota Clima RS**) para outra IA executar uma auditoria exaustiva, célula por célula, encontrando erros de dados, lógica, layout e consistência.
-> **Referência de regras:** `v0.11.1` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
+> **Referência de regras:** `v0.11.2` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
 
 ---
 
@@ -48,8 +48,8 @@ Quando houver capturas simultâneas do **Fim de Semana** e dos **Próximos 6 Dia
 ### 2.4 Rodapé, datas, fuso e legenda
 - **Linha 1 (cores):** `● Ideal (< 25°C)  ● Atenção (25–30°C)  ● Quente (> 30°C)` — conferir símbolos, intervalos e cores.
 - **Linha 2 (metadados):**
-  - *Fim de Semana:* `Sáb DD/MM • Dom DD/MM • Chuva M: Manhã | T: Tarde • HH:mm • <Fontes>` (ou `Dom DD/MM (Hoje) ...`).
-  - *Próximos 6 Dias:* `Dia DD/MM – Dia DD/MM • Chuva M: Manhã | T: Tarde • HH:mm • <Fontes>`.
+  - *Fim de Semana:* `Sáb DD/MM • Dom DD/MM • HH:mm • <Fontes>` (ou `Dom DD/MM (Hoje) ...`).
+  - *Próximos 6 Dias:* `Dia DD/MM – Dia DD/MM • HH:mm • <Fontes>`.
 - **Conferências obrigatórias:**
   - As datas do rodapé batem com a 1ª e a última coluna exibidas (incluindo virada de mês/ano, ex.: `Qui 31/12 – Ter 05/01` e `Sáb 02/01 • Dom 03/01`)?
   - A sequência dos dias da semana está correta no calendário (sem pular dia nem duplicar)?
@@ -58,8 +58,8 @@ Quando houver capturas simultâneas do **Fim de Semana** e dos **Próximos 6 Dia
 
 ### 2.5 Layout, tipografia, truncamento e ergonomia visual
 - **Truncamento de nomes:** inspecione especialmente nomes extensos no *Fim de Semana* (`São Francisco de Paula`, `São José dos Ausentes`, `Presidente Lucena`, `Nova Petrópolis`, `Bento Gonçalves`, `Cambará do Sul`) procurando `...` ou colisão com o badge de temperatura.
-- **Respiro lateral nos 6 Dias:** verifique células com dois dígitos em ambos os campos (ex.: `M: 65% | T: 95%`) ou `100%` — o texto não pode encostar nas divisórias verticais (`|`) nem na borda arredondada do card, nem quebrar linha, nem cortar com `...`.
-- **Alinhamento:** `Sábado:` / `Domingo:`, ícone+temp e `M/T` centralizados dentro de cada metade; colunas dos 6 Dias com larguras simétricas.
+- **Respiro lateral nos 6 Dias:** verifique células com dois dígitos ou `100%` (ex.: `Manhã: 65%` / `Tarde: 95%`) — o texto não pode encostar nas divisórias verticais nem na borda arredondada do card, nem quebrar além de 2 linhas, nem cortar com `...`.
+- **Alinhamento:** `Sábado` / `Domingo` (sem `:`), ícone+temp e `Manhã:` / `Tarde:` centralizados dentro de cada metade; colunas dos 6 Dias com larguras simétricas.
 - **Paginação vertical:** todas as 16 cidades (Fim de Semana) e 7 cidades (6 Dias) inteiras dentro da moldura do widget, com a borda inferior do último card e a barra de legenda intactas.
 - **Contraste (WCAG AA em AMOLED dark):** legibilidade do texto azul-gelo (`#BAE6FD`), dos rótulos de dia (`#E2E8F0`) e da legenda cinza (`#94A3B8`) sobre `#111824`.
 
@@ -160,7 +160,7 @@ for prefix, path in [("wk", IMG_WEEKEND), ("6d", IMG_6D)]:
   - `app/src/main/java/br/com/pitinga/widgetweather/forecast/sources/OpenMeteoSource.kt` — consenso multi-modelo diurno (`06h–17h`) ECMWF/GFS/ICON.
   - `app/src/main/java/br/com/pitinga/widgetweather/forecast/sources/CptecSource.kt` — siglas CPTEC/INPE (`cl`/`ps` → `CLEAR`, etc.).
 - **Modelos e formatação compartilhada:**
-  - `app/src/main/java/br/com/pitinga/widgetweather/model/City.kt` — `DayForecast.rainPeriodSingleLine`, snapshots e `AlertLevel`.
+  - `app/src/main/java/br/com/pitinga/widgetweather/model/City.kt` — `DayForecast.rainPeriodLabeledStacked`, snapshots e `AlertLevel`.
 - **Camada de apresentação (isolada — NÃO deve referenciar parsers, fontes ou merge):**
   - `app/src/main/java/br/com/pitinga/widgetweather/widget/WeatherWidgetProvider.kt` e `WeatherWidgetService.kt`
   - `app/src/main/java/br/com/pitinga/widgetweather/widget/SixDayWidgetProvider.kt` e `SixDayWidgetService.kt`

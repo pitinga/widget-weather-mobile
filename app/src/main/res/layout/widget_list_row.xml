@@ -25,8 +25,8 @@
             android:orientation="horizontal"
             android:paddingLeft="4dp"
             android:paddingRight="4dp"
-            android:paddingTop="8.5dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="11.5dp"
+            android:paddingBottom="6.5dp">
 
             <LinearLayout
                 android:id="@+id/left_sat_block"
@@ -48,7 +48,6 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -75,7 +74,6 @@
                     android:id="@+id/left_tv_sat_rain"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -89,7 +87,7 @@
             <ImageView
                 android:id="@+id/left_divider"
                 android:layout_width="1dp"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:layout_marginLeft="2dp"
                 android:layout_marginRight="2dp"
                 android:background="#33FFFFFF"
@@ -115,7 +113,6 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -142,7 +139,6 @@
                     android:id="@+id/left_tv_sun_rain"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -226,8 +222,8 @@
             android:orientation="horizontal"
             android:paddingLeft="4dp"
             android:paddingRight="4dp"
-            android:paddingTop="8.5dp"
-            android:paddingBottom="4dp">
+            android:paddingTop="11.5dp"
+            android:paddingBottom="6.5dp">
 
             <LinearLayout
                 android:id="@+id/right_sat_block"
@@ -249,7 +245,6 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -276,7 +271,6 @@
                     android:id="@+id/right_tv_sat_rain"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -290,7 +284,7 @@
             <ImageView
                 android:id="@+id/right_divider"
                 android:layout_width="1dp"
-                android:layout_height="50dp"
+                android:layout_height="48dp"
                 android:layout_marginLeft="2dp"
                 android:layout_marginRight="2dp"
                 android:background="#33FFFFFF"
@@ -316,7 +310,6 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -343,7 +336,6 @@
                     android:id="@+id/right_tv_sun_rain"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1.5dp"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false"
