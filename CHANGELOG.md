@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 ### Changed
-- **CI (`.github/workflows/android-apk.yml`):** atualizado Gradle de `8.8` para **`8.14.9`** (último patch de segurança da linha 8.x) para eliminar o aviso `Out-of-date Gradle version` no GitHub Actions.
+- **Toolchain & CI atualizados para a linha 9:** migrado para **Gradle `9.9.4`** com Gradle Wrapper (`./gradlew` + `gradle/wrapper/`), **Android Gradle Plugin `9.5.3`** (com Kotlin integrado, removendo o plugin separado `org.jetbrains.kotlin.android` e `kotlinOptions`) e `.github/workflows/android-apk.yml` executando `./gradlew` via `gradle/actions/setup-gradle@v6` — eliminando o aviso `Out-of-date Gradle version`.
 
 ## [0.7.4] - 2026-12-30
 ### Changed
