@@ -6,218 +6,114 @@
     android:orientation="vertical"
     android:paddingLeft="6dp"
     android:paddingRight="6dp"
-    android:paddingTop="6dp"
+    android:paddingTop="5dp"
     android:paddingBottom="5dp">
 
     <!-- Row 1 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginBottom="4dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="2.5dp"
-            android:background="@drawable/bg_card_yellow"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="1. Porto Alegre" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-29°C" android:textColor="#FFFACC15" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="1. Porto Alegre" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-29°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌤️ 21°-26°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 20°-29°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 21°-26°  •  Dom ☀️ 20°-29°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="2.5dp"
-            android:background="@drawable/bg_card_yellow"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="2. Gravataí" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-28°C" android:textColor="#FFFACC15" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="2. Gravataí" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-28°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌤️ 21°-26°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 20°-28°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 21°-26°  •  Dom ☀️ 20°-28°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
     </LinearLayout>
 
     <!-- Row 2 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginBottom="4dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="2.5dp"
-            android:background="@drawable/bg_card_green"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="3. Gramado" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="3. Montenegro" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-29°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌧️ 17°-22°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom 🌤️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 20°-26°  •  Dom ☀️ 18°-29°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="2.5dp"
-            android:background="@drawable/bg_card_green"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_green" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="4. Canela" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="4. Morro Reuter" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌤️ 17°-23°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌧️ 19°-24°  •  Dom 🌤️ 18°-24°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
     </LinearLayout>
 
     <!-- Row 3 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginBottom="4dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="2.5dp"
-            android:background="@drawable/bg_card_green"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="5. São Francisco" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="5. Taquara" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25°-28°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌤️ 16°-21°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 15°-23°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 20°-25°  •  Dom 🌤️ 19°-28°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="2.5dp"
-            android:background="@drawable/bg_card_red"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_red" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="6. Montenegro" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="31°-33°C" android:textColor="#FFF87171" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="6. Pres. Lucena" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="31°-32°" android:textColor="#FFF87171" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb ☀️ 22°-31°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 23°-33°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb ☀️ 22°-31°  •  Dom ☀️ 22°-32°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
     </LinearLayout>
 
     <!-- Row 4 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginBottom="4dp"
-        android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="2.5dp"
-            android:background="@drawable/bg_card_yellow"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_green" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="7. Bento Gonçalves" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25°-27°C" android:textColor="#FFFACC15" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="7. São Francisco" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌤️ 18°-25°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom ☀️ 18°-27°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 17°-22°  •  Dom ☀️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginStart="2.5dp"
-            android:background="@drawable/bg_card_green"
-            android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_green" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="8. Caxias do Sul" android:textColor="#FFFFFFFF" android:textSize="11sp" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="9sp" android:textStyle="bold" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="8. Gramado" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sáb 🌧️ 17°-23°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dom 🌤️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="9.5sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌧️ 17°-23°  •  Dom 🌤️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Row 5 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="9. Bento Gonçalves" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="25°-27°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
             </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 18°-25°  •  Dom ☀️ 18°-27°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_green" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="10. Caxias do Sul" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8sp" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌧️ 18°-23°  •  Dom 🌤️ 17°-24°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Row 6 -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginBottom="3dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="2.5dp" android:background="@drawable/bg_card_green" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="11. Canela" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="&lt;25°C" android:textColor="#FF4ADE80" android:textSize="8sp" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌧️ 17°-22°  •  Dom 🌤️ 16°-24°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="2.5dp" android:background="@drawable/bg_card_yellow" android:gravity="center_vertical" android:orientation="vertical" android:paddingLeft="7dp" android:paddingRight="7dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="12. Butiá" android:textColor="#FFFFFFFF" android:textSize="9.5sp" android:textStyle="bold" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="26°-28°" android:textColor="#FFFACC15" android:textSize="8sp" android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:text="Sáb 🌤️ 20°-26°  •  Dom ☀️ 19°-28°" android:textColor="#FFE2E8F0" android:textSize="8sp" />
         </LinearLayout>
     </LinearLayout>
 

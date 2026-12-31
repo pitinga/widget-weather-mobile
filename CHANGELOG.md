@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.7.3] - 2026-12-30
+### Fixed
+- **Prévias do seletor de widgets mais proporcionais:** `preview_widget_weekend.xml` (6 linhas / 12 cidades) e `preview_widget_six_day.xml` (6 cidades) agora preenchem os cards de forma compacta, eliminando o excesso de espaço preto interno visto na `v0.7.2`.
+- **Descrições sem corte (`...`):** encurtadas em `strings.xml` (`2 cidades/linha (até 16 sem rolar) • CPTEC + Open-Meteo.` / `1 cidade/linha, 6 dias (até 7 sem rolar) • CPTEC + Open-Meteo.`).
+
 ## [0.7.2] - 2026-12-30
 ### Added
 - **Prévias reais no seletor de widgets do Android (`android:previewLayout`):**
