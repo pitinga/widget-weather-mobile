@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.11.3] - 2026-12-31
+### Changed
+- **Menos espaço entre linhas, mais respiro interno nos cards e fim do truncamento em `São Francisco de Paula` (`widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**
+  - **Fim de Semana (`widget_list_row.xml`, `widget_city_card.xml`):**
+    - Removido o padding/margem vertical externo entre linhas (`0.5dp` topo + `0.5dp` base → `0dp`) para reinvestir dentro dos cards.
+    - `paddingTop` de `11.5dp` → `12.2dp`, `paddingBottom` de `6.5dp` → `7.2dp`, chuva `Manhã:`/`Tarde:` ampliada de `8.8sp` → `9.1sp` e divisória central de `48dp` → `49dp`.
+    - Cabeçalho sobreposto mais compacto lateralmente (padding da barra `7dp` → `6dp`, padding de título/badge `3dp` → `2dp`, `marginStart` do badge `3dp` → `2dp` e `letterSpacing="-0.02"` no título) mantendo `11.0sp` para caber `São Francisco de Paula` sem reticências.
+  - **Próximos 6 Dias (`widget_six_day_card.xml`):**
+    - Padding externo de `card_root` reduzido (`1.5dp`/`1.5dp` → `0.5dp`/`0dp`).
+    - `paddingTop` de `11.0dp` → `12.5dp`, `paddingBottom` de `6.5dp` → `7.5dp`, margem superior da chuva `1dp` → `1.5dp`, `lineSpacingMultiplier` de `1.02` → `1.08` (mantendo `8.2sp`) e divisórias de `56dp` → `58dp`.
+  - Placeholders em `activity_main.xml`, `User-Agent` em `SourceHttpClient.kt` e `docs/guides/ai-screenshot-review-guide.md` atualizados para `v0.11.3`.
+
 ## [0.11.2] - 2026-12-31
 ### Changed
 - **Espaçamento interno vertical refinado nos dois widgets e na prévia do app (`widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**
