@@ -3,13 +3,14 @@
 ## Objetivo
 Oferecer um aplicativo Android nativo, leve e gratuito com widgets de previsão do tempo otimizados para telas AMOLED 20:9 (**Motorola Edge 30**) e rotas/cidades do Rio Grande do Sul.
 
-## Concluído (`v0.1.0` → `v0.8.2`)
-- **Dois widgets nativos roláveis (`ListView`):** **Fim de Semana** (2 cidades/linha, até 16 visíveis sem rolar + modo *Domingo (Hoje)*) e **Próximos 6 Dias** (1 cidade/linha, até 7 visíveis sem rolar).
-- **Motor multi-fonte:** **CPTEC/INPE (60%)** + **Open-Meteo (40% — ECMWF, GFS, ICON)** com cache offline e validação de assinatura de cidades.
+## Concluído (`v0.1.0` → `v1.0.0`)
+- **Dois widgets nativos roláveis (`ListView`):** **Fim de Semana** (2 cidades/linha, até 16 visíveis sem rolar + modo *Domingo (Hoje)*) e **Próximos 6 Dias** (1 cidade/linha, até 7 visíveis sem rolar), com toque no card abrindo a aba correspondente.
+- **Visual `v1.0.0`:** cards sem numeração com título e badge sobrepostos à borda superior, `Sábado`/`Domingo` sem `:`, chuva empilhada por extenso (`Manhã:` / `Tarde:`), espaçamento interno refinado e cabeçalho ajustado para nomes longos (`São Francisco de Paula`).
+- **Arquitetura desacoplada (`forecast/`):** camada de apresentação (`ui/`, `widget/`) isolada de fontes, parsers e merge; **CPTEC/INPE (60%)** + **Open-Meteo (40% — consenso diurno ECMWF/GFS/ICON)**, busca unificada deduplicada (`fetchAllSnapshots`), retry automático, hierarquia monotônica de ícones, fallback CPTEC-only seguro (`--%`) e cache resolvido offline.
 - **Listas de cidades independentes:** busca de municípios brasileiros no CPTEC, reordenação arrastando (`☰`), **Desfazer** inline e divisor de dobra do widget.
-- **Atualização flexível:** botão `↻` no widget com feedback instantâneo e horário (`HH:mm`), mais **intervalo automático configurável** (`15 min`, `30 min`, `1h`, `2h`, `6h`, `Manual`) e versão visível no gerenciador.
+- **Atualização flexível:** botão `↻` no widget com feedback instantâneo e rodapé limpo (`datas • HH:mm • <Fontes>`), mais **intervalo automático configurável** (`15 min`, `30 min`, `1h`, `2h`, `6h`, `Manual`) e versão visível no gerenciador.
 - **UX & Identidade:** Edge-to-Edge (`WindowInsets` + `ime`), tokens Material 3, acessibilidade WCAG 2.2 AA (`≥ 48 dp`), ícone adaptativo e prévias compactas `4 × 2` no seletor de widgets.
-- **CI/CD & Assinatura:** Gradle `9.9.4` (Wrapper) + AGP `9.5.3` (Kotlin integrado), JDK 21 LTS, assinatura persistente via Secrets, artefato `rota-clima-rs-vX.Y.Z.apk` e GitHub Release `v0.8.2`.
+- **Qualidade, Docs & Release:** Gradle `9.9.4` (Wrapper) + AGP `9.5.3` (Kotlin integrado), JDK 21 LTS, **30 testes unitários**, assinatura persistente via Secrets, guia de revisão visual por IA, `README.md` com capturas reais e GitHub Release `v1.0.0` com APK assinado anexado.
 
 ## Próximas evoluções (proposta)
 - Publicação automática do `.apk` nos *Assets* da GitHub Release ao criar tags `v*`.

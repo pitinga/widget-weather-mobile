@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0] - 2026-12-31
+### Released
+- **Fechamento da versão `1.0.0` (`versionCode = 33`)** consolidando toda a evolução desde a `v0.8.2`:
+  - Arquitetura desacoplada com camada `forecast/` isolada da apresentação (`ui/`, `widget/`).
+  - Motor multi-fonte (`CPTEC/INPE` 60% + `Open-Meteo` 40% com consenso diurno `06h–17h` entre ECMWF, GFS e ICON), busca unificada deduplicada (`fetchAllSnapshots`), retry automático, hierarquia monotônica de ícones, fallback CPTEC-only seguro (`--%`) e cache resolvido offline.
+  - Visual final com cards sem numeração, borda superior sobreposta (`bg_border_cutout.xml`), `Sábado`/`Domingo` sem `:`, chuva empilhada (`Manhã:` / `Tarde:`), espaçamento interno refinado, rodapé simplificado e cabeçalho ajustado para nomes longos (`São Francisco de Paula`).
+  - Placeholders em `activity_main.xml`, `User-Agent` em `SourceHttpClient.kt`, `ROADMAP.md` e `docs/guides/ai-screenshot-review-guide.md` atualizados para `v1.0.0`.
+- **Documentação com capturas reais (`README.md`, `docs/images/`):**
+  - Adicionadas 3 capturas reais do Motorola Edge 30 (`widget-fim-de-semana.png`, `widget-proximos-6-dias.png`, `gerenciador-cidades.png`).
+  - Atualizadas arquitetura de pacotes, lista de funcionalidades, contagem de testes (`30` testes unitários) e instruções de instalação via GitHub Release.
+- **Tag e Release no GitHub:** tag anotada `v1.0.0` e GitHub Release com o APK assinado (`rota-clima-rs-v1.0.0.apk`) gerado pelo CI.
+
 ## [0.11.3] - 2026-12-31
 ### Changed
 - **Menos espaço entre linhas, mais respiro interno nos cards e fim do truncamento em `São Francisco de Paula` (`widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**

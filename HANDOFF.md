@@ -3,23 +3,22 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-31
 - **Branch:** `main`
-- **Commit de referência anterior:** `db3c1de` (`v0.11.2`)
-- **Objetivo autorizado:** Reduzir o espaço entre linhas de cards, reinvestir o ganho dentro dos cards para melhorar a leitura e eliminar o truncamento de `São Francisco de Paula` (`v0.11.3`).
+- **Commit de referência anterior:** `7e3b50e` (`v0.11.3`)
+- **Objetivo autorizado:** Fechar a versão **`v1.0.0`** (`versionCode = 33`), atualizar o `README.md` com capturas reais do dispositivo, criar a tag anotada `v1.0.0` e publicar a GitHub Release com o APK assinado pelo CI (`rota-clima-rs-v1.0.0.apk`).
 
-## Mudanças realizadas (`v0.11.3`)
-- `app/build.gradle.kts`: `versionCode = 32`, `versionName = "0.11.3"`.
-- `res/layout/widget_list_row.xml`, `widget_city_card.xml`: removido espaçamento externo `0.5dp`/`0.5dp` entre linhas; `paddingTop` `11.5dp` → `12.2dp`, `paddingBottom` `6.5dp` → `7.2dp`, chuva `8.8sp` → `9.1sp`, divisórias `48dp` → `49dp`; cabeçalho ajustado (`paddingLeft`/`Right` `7dp` → `6dp`, título/badge `3dp` → `2dp`, badge `marginStart` `3dp` → `2dp`, título `letterSpacing="-0.02"` mantendo `11.0sp`).
-- `res/layout/widget_six_day_card.xml`: `card_root` `1.5dp`/`1.5dp` → `0.5dp`/`0dp`; `paddingTop` `11.0dp` → `12.5dp`, `paddingBottom` `6.5dp` → `7.5dp`, chuva `marginTop` `1dp` → `1.5dp`, `lineSpacingMultiplier` `1.02` → `1.08` (mantendo `8.2sp`), divisórias `56dp` → `58dp`.
-- `res/layout/activity_main.xml`, `forecast/sources/SourceHttpClient.kt`, `docs/guides/ai-screenshot-review-guide.md`, `CHANGELOG.md`, `HANDOFF.md`: atualizados para `v0.11.3`.
+## Mudanças realizadas (`v1.0.0`)
+- `app/build.gradle.kts`: `versionCode = 33`, `versionName = "1.0.0"`.
+- `res/layout/activity_main.xml`, `forecast/sources/SourceHttpClient.kt`, `docs/guides/ai-screenshot-review-guide.md`: atualizados para `v1.0.0`.
+- `docs/images/widget-fim-de-semana.png`, `docs/images/widget-proximos-6-dias.png`, `docs/images/gerenciador-cidades.png`: capturas reais do Motorola Edge 30 adicionadas ao repositório.
+- `README.md`: galeria com as 3 capturas reais, funcionalidades da `v1.0.0`, arquitetura `forecast/`, contagem atual de 30 testes unitários e instruções de download pela Release.
+- `ROADMAP.md`, `CHANGELOG.md`, `HANDOFF.md`: consolidados para `v1.0.0`.
 
 ## Testes e evidências
 - Verificação de fronteira (`! rg "CptecParser|WeatherParser|widgetweather\.forecast\.|CPTEC" .../widget` e `! rg "CptecParser|WeatherParser|widgetweather\.forecast\." .../ui`): **CLEAN**.
-- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL in 57s** (41 actionable tasks: 19 executed, 22 up-to-date).
+- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL in 58s** (41 actionable tasks: 19 executed, 22 up-to-date).
 - JUnit: **30 testes (`CptecParserTest`: 5, `ForecastMergerTest`: 9, `WeatherParserTest`: 16), 0 falhas, 0 erros, 0 ignorados**.
-- Teste visual em aparelho físico Motorola Edge 30 (`v0.11.3`): **NOT RUN**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v1.0.0`): **NOT RUN**.
 
 ## Próximo passo
-Instalar o APK da `v0.11.3` no Motorola Edge 30 e validar:
-1. `São Francisco de Paula` completo sem `...` no Fim de Semana.
-2. Menos espaço entre linhas e maior respiro/leitura interna (`9.1sp` no Fim de Semana, `lineSpacingMultiplier="1.08"` nos 6 Dias).
-3. Todas as 16 cidades (Fim de Semana) e 7 cidades (Próximos 6 Dias) visíveis inteiras sem rolagem nem corte (~6dp+ livres no Fim de Semana e ~10dp+ nos 6 Dias).
+1. Aguardar conclusão do CI na `main` para `v1.0.0`, baixar o APK assinado `rota-clima-rs-v1.0.0.apk`, criar/enviar a tag `v1.0.0` e publicar a GitHub Release `v1.0.0`.
+2. Instalar o APK da Release `v1.0.0` no Motorola Edge 30 para validação visual final (`São Francisco de Paula` inteiro e ambos os widgets com `Manhã:`/`Tarde:` empilhados).
