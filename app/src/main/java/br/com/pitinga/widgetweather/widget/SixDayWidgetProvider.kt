@@ -120,7 +120,7 @@ class SixDayWidgetProvider : AppWidgetProvider() {
                 } else ""
                 root.setTextViewText(
                     R.id.tv_legend_dates,
-                    "$datePart • Chuva M: Manhã | T: Tarde$timePart$sourcePart"
+                    "$datePart$timePart$sourcePart"
                 )
                 root.setTextViewText(R.id.btn_widget_refresh, "↻")
             }

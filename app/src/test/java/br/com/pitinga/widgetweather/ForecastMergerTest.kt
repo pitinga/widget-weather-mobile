@@ -233,6 +233,7 @@ class ForecastMergerTest {
         assertEquals("🌧️", rainDay.weatherEmoji)
         assertEquals(false, rainDay.hasRainProbability)
         assertEquals("M: --% | T: --%", rainDay.rainPeriodSingleLine)
+        assertEquals("Manhã: --%\nTarde: --%", rainDay.rainPeriodLabeledStacked)
         assertEquals("⛈️", stormDay.weatherEmoji)
         assertEquals(false, stormDay.hasRainProbability)
 
@@ -256,6 +257,7 @@ class ForecastMergerTest {
         assertNotNull(decoded)
         assertEquals(false, decoded!!.forecasts.first().saturday.hasRainProbability)
         assertEquals("M: --% | T: --%", decoded.forecasts.first().saturday.rainPeriodSingleLine)
+        assertEquals("Manhã: --%\nTarde: --%", decoded.forecasts.first().saturday.rainPeriodLabeledStacked)
         assertEquals("🌧️", decoded.forecasts.first().saturday.weatherEmoji)
     }
 

@@ -429,7 +429,7 @@ class MainActivity : AppCompatActivity() {
                         cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
                             "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
                         cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
-                            forecast.saturday.rainPeriodSingleLine
+                            forecast.saturday.rainPeriodLabeledStacked
                     }
 
                     cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
@@ -437,7 +437,7 @@ class MainActivity : AppCompatActivity() {
                     cardView.findViewById<TextView>(R.id.tv_sun_temp).text =
                         "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"
                     cardView.findViewById<TextView>(R.id.tv_sun_rain).text =
-                        forecast.sunday.rainPeriodSingleLine
+                        forecast.sunday.rainPeriodLabeledStacked
                 }
                 row.addView(cardView)
             }
@@ -485,7 +485,7 @@ class MainActivity : AppCompatActivity() {
                     card.findViewById<TextView>(tempRain.first).text =
                         "${day.forecast.minTemp}°-${day.forecast.maxTemp}°C"
                     card.findViewById<TextView>(tempRain.second).text =
-                        day.forecast.rainPeriodSingleLine
+                        day.forecast.rainPeriodLabeledStacked
                 }
             }
             gridContainer.addView(card)

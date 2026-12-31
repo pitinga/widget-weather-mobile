@@ -349,6 +349,7 @@ class WeatherParserTest {
         assertEquals("🌧️", sat.weatherEmoji)
         assertEquals("M: 50% | T: 75%", sat.rainPeriodSingleLine)
         assertEquals("M: 50%\nT: 75%", sat.rainPeriodStacked)
+        assertEquals("Manhã: 50%\nTarde: 75%", sat.rainPeriodLabeledStacked)
 
         // Sunday has 90% at 02:00 (dawn), but only M: 10% | T: 20% during the day -> keeps sunny icon
         val sun = parsed[0].sunday
@@ -358,6 +359,7 @@ class WeatherParserTest {
         assertEquals("🌤️", sun.weatherEmoji)
         assertEquals("M: 10% | T: 20%", sun.rainPeriodSingleLine)
         assertEquals("M:10% | T:20%", sun.rainPeriodCompact)
+        assertEquals("Manhã: 10%\nTarde: 20%", sun.rainPeriodLabeledStacked)
     }
 
     @Test

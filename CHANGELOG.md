@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.11.1] - 2026-12-31
+### Changed
+- **Chuva por período empilhada (`Manhã:` / `Tarde:`) nos dois widgets e na prévia do app (`City.kt`, `widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`, `WeatherWidgetService.kt`, `SixDayWidgetService.kt`, `MainActivity.kt`):**
+  - Aproveitando o espaço vertical livre medido nas capturas reais da `v0.11.0` (~83dp no Próximos 6 Dias e ~73dp no Fim de Semana), o campo de chuva passou de 1 linha abreviada (`M: XX% | T: YY%`) para **2 linhas empilhadas por extenso**: `Manhã: XX%` e `Tarde: YY%` (ou `--%` quando sem probabilidade numérica).
+  - Novo getter `DayForecast.rainPeriodLabeledStacked` (preservando `rainPeriodSingleLine`, `rainPeriodCompact` e `rainPeriodStacked`).
+  - **Próximos 6 Dias:** fonte de chuva aumentada de `7.3sp` para **`8.2sp`** (`sans-serif-condensed`, `lineSpacingMultiplier="1.02"`), divisórias verticais ajustadas de `50dp` para `58dp` e padding vertical do card refinado (`8.5dp` topo / `4.5dp` base).
+  - **Fim de Semana:** chuva em **`8.8sp`** (`lineSpacingMultiplier="1.05"`), divisória central ajustada de `44dp` para `50dp` e padding vertical levemente reduzido (`0.5dp` linha / `8.5dp` topo / `4dp` base) para manter as 16 cidades inteiras com folga.
+  - **Rodapé simplificado (`WeatherWidgetProvider.kt`, `SixDayWidgetProvider.kt`, `widget_weather_grid.xml`):** removida a legenda redundante `Chuva M: Manhã | T: Tarde`, mantendo datas, horário e `<Fontes>`.
+  - Placeholders de versão em `activity_main.xml`, `User-Agent` em `SourceHttpClient.kt` e `docs/guides/ai-screenshot-review-guide.md` atualizados para `v0.11.1`.
+  - **Testes:** adicionadas asserções para `rainPeriodLabeledStacked` em `WeatherParserTest` e `ForecastMergerTest`.
+
 ## [0.11.0] - 2026-12-31
 ### Changed
 - **Visual sem números com borda superior sobreposta e fontes maiores (`bg_border_cutout.xml`, `widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**

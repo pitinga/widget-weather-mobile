@@ -16,7 +16,7 @@ object SourceHttpClient {
                 requestMethod = "GET"
                 connectTimeout = timeoutMs
                 readTimeout = timeoutMs
-                setRequestProperty("User-Agent", "rota-clima-rs/0.11.0")
+                setRequestProperty("User-Agent", "rota-clima-rs/0.11.1")
             }
             try {
                 if (conn.responseCode !in 200..299) return null

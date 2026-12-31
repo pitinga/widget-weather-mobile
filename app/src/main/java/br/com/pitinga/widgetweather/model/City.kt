@@ -55,6 +55,14 @@ data class DayForecast(
         } else {
             "M: --%\nT: --%"
         }
+
+    /** Full labeled stacked 2-line format for both widgets: "Manhã: 50%\nTarde: 75%" */
+    val rainPeriodLabeledStacked: String
+        get() = if (hasRainProbability) {
+            "Manhã: $morningRainProbability%\nTarde: $afternoonRainProbability%"
+        } else {
+            "Manhã: --%\nTarde: --%"
+        }
 }
 
 data class NamedDayForecast(
