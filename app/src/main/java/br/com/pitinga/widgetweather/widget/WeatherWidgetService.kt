@@ -111,7 +111,7 @@ private class WeatherWidgetFactory(
                 }
                 row.setTextViewText(satIconId, satEmoji)
                 row.setTextViewText(satTempId, "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C")
-                row.setTextViewText(satRainId, "${forecast.saturday.rainProbability}% chuva")
+                row.setTextViewText(satRainId, forecast.saturday.rainPeriodSingleLine)
             }
 
             val sunEmoji = forecast.sunday.weatherEmoji.ifBlank {
@@ -119,7 +119,7 @@ private class WeatherWidgetFactory(
             }
             row.setTextViewText(sunIconId, sunEmoji)
             row.setTextViewText(sunTempId, "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C")
-            row.setTextViewText(sunRainId, "${forecast.sunday.rainProbability}% chance")
+            row.setTextViewText(sunRainId, forecast.sunday.rainPeriodSingleLine)
         } else {
             row.setInt(containerId, "setBackgroundResource", R.drawable.bg_card_green)
             row.setTextViewText(badgeId, "--")
@@ -129,10 +129,10 @@ private class WeatherWidgetFactory(
             row.setTextViewText(sunLabelId, "Domingo:")
             row.setTextViewText(satIconId, "🌤️")
             row.setTextViewText(satTempId, "--°C")
-            row.setTextViewText(satRainId, "--% chuva")
+            row.setTextViewText(satRainId, "💧 M: --% | T: --%")
             row.setTextViewText(sunIconId, "☀️")
             row.setTextViewText(sunTempId, "--°C")
-            row.setTextViewText(sunRainId, "--% chance")
+            row.setTextViewText(sunRainId, "💧 M: --% | T: --%")
         }
     }
 

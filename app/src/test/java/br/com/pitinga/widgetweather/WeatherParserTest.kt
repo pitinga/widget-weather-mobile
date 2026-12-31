@@ -298,4 +298,64 @@ class WeatherParserTest {
         val range = WeatherParser.extractMultiDayRangeLabel(json, 6, LocalDate.parse("2026-12-30"))
         assertEquals("Qua 30/12 – Seg 04/01", range)
     }
+
+    @Test
+    fun `parseBatchResponse extracts morning and afternoon rain from hourly arrays and ignores dawn rain`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
+        // 2027-01-02 (Saturday):
+        // - Dawn 02:00 has 95% rain (should be ignored for daytime icon & M/T)
+        // - Morning (06..11): ecmwf max=40, gfs max=60, icon max=50 -> avg 50%
+        // - Afternoon (12..17): ecmwf max=70, gfs max=80, icon max=75 -> avg 75%
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": [$datesJson],
+                  "temperature_2m_min": [20,20,20,18,19,18,18,18,18,18],
+                  "temperature_2m_max": [25,25,25,26,27,26,26,26,26,26],
+                  "precipitation_probability_max": [10,10,10,95,20,0,0,0,0,0],
+                  "weather_code": [0,0,0,2,1,0,0,0,0,0]
+                },
+                "hourly": {
+                  "time": [
+                    "2027-01-02T02:00",
+                    "2027-01-02T08:00",
+                    "2027-01-02T10:00",
+                    "2027-01-02T14:00",
+                    "2027-01-02T16:00",
+                    "2027-01-03T02:00",
+                    "2027-01-03T09:00",
+                    "2027-01-03T15:00"
+                  ],
+                  "precipitation_probability_ecmwf_ifs025": [95, 20, 40, 70, 50, 90, 10, 15],
+                  "precipitation_probability_gfs_seamless": [95, 60, 30, 60, 80, 90, 10, 25],
+                  "precipitation_probability_icon_seamless": [95, 50, 45, 75, 65, 90, 10, 20]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        val parsed = WeatherParser.parseBatchResponse(
+            jsonBody = json,
+            cities = listOf(city),
+            today = LocalDate.parse("2026-12-30")
+        )
+        assertEquals(1, parsed.size)
+        val sat = parsed[0].saturday
+        assertEquals(50, sat.morningRainProbability)
+        assertEquals(75, sat.afternoonRainProbability)
+        assertEquals(75, sat.rainProbability)
+        assertEquals("🌧️", sat.weatherEmoji)
+        assertEquals("💧 M: 50% | T: 75%", sat.rainPeriodSingleLine)
+        assertEquals("💧 M: 50%\nT: 75%", sat.rainPeriodStacked)
+
+        // Sunday has 90% at 02:00 (dawn), but only M: 10% | T: 20% during the day -> keeps sunny icon
+        val sun = parsed[0].sunday
+        assertEquals(10, sun.morningRainProbability)
+        assertEquals(20, sun.afternoonRainProbability)
+        assertEquals(20, sun.rainProbability)
+        assertEquals("🌤️", sun.weatherEmoji)
+        assertEquals("💧 M: 10% | T: 20%", sun.rainPeriodSingleLine)
+    }
 }

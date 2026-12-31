@@ -116,7 +116,10 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                     " • ${fmt.format(Date(updatedAtMillis))}"
                 } else ""
                 val sourcePart = compactSources(sourcesLabel)
-                root.setTextViewText(R.id.tv_legend_dates, "$datePart$timePart • $sourcePart")
+                root.setTextViewText(
+                    R.id.tv_legend_dates,
+                    "$datePart • 💧 M: Manhã | T: Tarde$timePart • $sourcePart"
+                )
                 root.setTextViewText(R.id.btn_widget_refresh, "↻")
             }
 
@@ -136,9 +139,8 @@ class WeatherWidgetProvider : AppWidgetProvider() {
         }
 
         private fun compactSources(label: String): String = when {
-            label.contains("CPTEC 60%") -> "CPTEC 60% + Multi 40%"
-            label.isBlank() -> "CPTEC + Multi"
-            else -> label.replace("ECMWF/GFS/ICON", "Multi")
+            label.contains("CPTEC") || label.isBlank() -> "CPTEC+Multi"
+            else -> "Multi"
         }
     }
 }

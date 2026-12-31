@@ -216,6 +216,8 @@ class MainActivity : AppCompatActivity() {
                     "  – Verde: Ideal (< 25°C)\n" +
                     "  – Amarelo: Atenção (25°C a 30°C)\n" +
                     "  – Vermelho: Quente (> 30°C)\n\n" +
+                    "• Probabilidade de chuva por período:\n" +
+                    "  💧 M: Manhã (06h–12h) | T: Tarde (12h–18h). O ícone do dia acompanha o maior risco diurno (06h–18h).\n\n" +
                     "• Fontes dos dados:\n" +
                     "  Previsão principal do CPTEC/INPE (60%), com ajuste fino e chance de chuva da Open-Meteo (ECMWF, GFS e ICON — 40%).\n\n" +
                     "• Atualização:\n" +
@@ -411,7 +413,7 @@ class MainActivity : AppCompatActivity() {
                         cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
                             "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
                         cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
-                            "${forecast.saturday.rainProbability}% chuva"
+                            forecast.saturday.rainPeriodSingleLine
                     }
 
                     cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
@@ -421,7 +423,7 @@ class MainActivity : AppCompatActivity() {
                     cardView.findViewById<TextView>(R.id.tv_sun_temp).text =
                         "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"
                     cardView.findViewById<TextView>(R.id.tv_sun_rain).text =
-                        "${forecast.sunday.rainProbability}% chance"
+                        forecast.sunday.rainPeriodSingleLine
                 }
                 row.addView(cardView)
             }
@@ -471,7 +473,7 @@ class MainActivity : AppCompatActivity() {
                     card.findViewById<TextView>(tempRain.first).text =
                         "${day.forecast.minTemp}°-${day.forecast.maxTemp}°"
                     card.findViewById<TextView>(tempRain.second).text =
-                        "${day.forecast.rainProbability}%"
+                        day.forecast.rainPeriodStacked
                 }
             }
             gridContainer.addView(card)

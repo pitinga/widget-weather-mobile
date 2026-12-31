@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0] - 2026-12-31
+### Added
+- **Chance de chuva separada por período (Manhã vs. Tarde) nos dois widgets e prévias:**
+  - `WeatherParser.buildOpenMeteoUrl` passa a solicitar `hourly=precipitation_probability` na mesma chamada em lote, calculando o pico médio multi-modelo (ECMWF, GFS e ICON) separado para **Manhã (`06h–12h`)** e **Tarde (`12h–18h`)**.
+  - **Fim de Semana:** exibe **`💧 M: XX% | T: YY%`** em linha dedicada abaixo do ícone e temperatura (eliminando a divergência `"chuva"` vs `"chance"` e mantendo as 16 cidades sem rolagem).
+  - **Próximos 6 Dias:** exibe **`💧 M: XX%`** e **`T: YY%`** empilhados em 2 linhas em cada coluna diária (mantendo as 7 cidades sem rolagem).
+  - **Legenda no rodapé:** incluído **`💧 M: Manhã | T: Tarde`** na barra inferior de ambos os widgets (`WeatherWidgetProvider`, `SixDayWidgetProvider`, `widget_weather_grid.xml`) e no diálogo de ajuda (`MainActivity`).
+- **Ícone sincronizado ao período diurno (`06h–18h`):** a reconciliação `reconcileEmojiWithRain` usa `max(Manhã, Tarde)` quando há dados horários, evitando que chuva de madrugada (`00h–05h`) distorça o ícone de um dia seco.
+- Novo teste unitário em `WeatherParserTest` validando extração horária multi-modelo (Manhã/Tarde), exclusão de chuva de madrugada e formatação `rainPeriodSingleLine` / `rainPeriodStacked`.
+
 ## [0.8.3] - 2026-12-31
 ### Fixed
 - **Coerência entre ícone do tempo e `% de chuva` (`WeatherParser.reconcileEmojiWithRain`):** corrigida a contradição em que dias com alta chance de chuva (ex.: `85%`, `95%`, `98%`) podiam exibir ícone ensolarado (`🌤️` ou `🌦️` com gotinhas quase invisíveis em tamanho pequeno) quando o código do CPTEC divergia da Open-Meteo. Agora:

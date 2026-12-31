@@ -28,7 +28,7 @@ object WeatherParser {
      * Build a single batched Open-Meteo URL covering all cities across 3 global models
      * (ECMWF, GFS, ICON) for auxiliary consensus fine-tuning.
      */
-    fun buildOpenMeteoUrl(cities: List<City>, forecastDays: Int = 10): String {
+    fun buildOpenMeteoUrl(cities: List<City>, forecastDays: Int = 8): String {
         val lats = cities.joinToString(",") { "%.4f".format(java.util.Locale.US, it.latitude) }
         val lons = cities.joinToString(",") { "%.4f".format(java.util.Locale.US, it.longitude) }
         val models = AUX_MODELS.joinToString(",")
@@ -36,6 +36,7 @@ object WeatherParser {
             "?latitude=$lats" +
             "&longitude=$lons" +
             "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&hourly=precipitation_probability" +
             "&models=$models" +
             "&timezone=America%2FSao_Paulo" +
             "&forecast_days=$forecastDays"
@@ -145,7 +146,9 @@ object WeatherParser {
             maxTemp = max(blendedMin, blendedMax),
             rainProbability = aux.rainProbability,
             weatherCode = aux.weatherCode,
-            weatherEmoji = emoji
+            weatherEmoji = emoji,
+            morningRainProbability = aux.morningRainProbability,
+            afternoonRainProbability = aux.afternoonRainProbability
         )
     }
 
@@ -166,7 +169,8 @@ object WeatherParser {
 
         for (i in 0 until count) {
             val city = cities[i]
-            val daily = array.getJSONObject(i).getJSONObject("daily")
+            val cityObj = array.getJSONObject(i)
+            val daily = cityObj.getJSONObject("daily")
             val timeArr = daily.getJSONArray("time")
             val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
             val cityCptec = cptecByCityId[city.cptecId].orEmpty()
@@ -174,7 +178,7 @@ object WeatherParser {
             val todaySundayIdx = resolveTodaySundayIndex(dates, today)
             if (todaySundayIdx != null) {
                 val sunDate = dates[todaySundayIdx]
-                val auxSun = extractAuxDay(daily, todaySundayIdx)
+                val auxSun = extractAuxDay(cityObj, daily, todaySundayIdx, sunDate)
                 val cptecSun = cityCptec[sunDate]
                 val sunday = blendDayForecast(cptecSun, auxSun)
                 results.add(
@@ -196,8 +200,8 @@ object WeatherParser {
             val satDate = dates[satIdx]
             val sunDate = dates[sunIdx]
 
-            val auxSat = extractAuxDay(daily, satIdx)
-            val auxSun = extractAuxDay(daily, sunIdx)
+            val auxSat = extractAuxDay(cityObj, daily, satIdx, satDate)
+            val auxSun = extractAuxDay(cityObj, daily, sunIdx, sunDate)
 
             val cptecSat = cityCptec[satDate]
             val cptecSun = cityCptec[sunDate]
@@ -222,18 +226,97 @@ object WeatherParser {
         return results
     }
 
-    private fun extractAuxDay(daily: JSONObject, idx: Int): DayForecast {
+    private fun extractAuxDay(
+        cityObj: JSONObject,
+        daily: JSONObject,
+        idx: Int,
+        isoDate: String
+    ): DayForecast {
         val minAvg = averageAcrossModels(daily, "temperature_2m_min", idx) ?: 0.0
         val maxAvg = averageAcrossModels(daily, "temperature_2m_max", idx) ?: 0.0
-        val rainAvg = averageAcrossModels(daily, "precipitation_probability_max", idx) ?: 0.0
+        val dailyRain = (averageAcrossModels(daily, "precipitation_probability_max", idx) ?: 0.0)
+            .roundToInt().coerceIn(0, 100)
+        val periodRain = extractMorningAfternoonRain(cityObj, isoDate, dailyRain)
+        val morningRain = periodRain?.first ?: dailyRain
+        val afternoonRain = periodRain?.second ?: dailyRain
+        // When hourly data is available, use daytime peak (06h-18h) so overnight rain doesn't contradict daytime icons.
+        val effectiveRain = if (periodRain != null) max(morningRain, afternoonRain) else dailyRain
         val code = pickPreferredWeatherCode(daily, idx)
         return DayForecast(
             minTemp = minAvg.roundToInt(),
             maxTemp = maxAvg.roundToInt(),
-            rainProbability = rainAvg.roundToInt().coerceIn(0, 100),
+            rainProbability = effectiveRain,
             weatherCode = code,
-            weatherEmoji = weatherCodeToEmoji(code)
+            weatherEmoji = weatherCodeToEmoji(code),
+            morningRainProbability = morningRain,
+            afternoonRainProbability = afternoonRain
         )
+    }
+
+    /**
+     * Extract Morning (06:00-11:59) and Afternoon (12:00-17:59) peak rain probability
+     * averaged across Open-Meteo auxiliary models (or single-model fallback).
+     * Returns null when hourly data is not present in the payload.
+     */
+    private fun extractMorningAfternoonRain(
+        cityObj: JSONObject,
+        isoDate: String,
+        fallbackDailyRain: Int
+    ): Pair<Int, Int>? {
+        val hourly = cityObj.optJSONObject("hourly") ?: return null
+        val timeArr = hourly.optJSONArray("time") ?: return null
+        val morningIndices = mutableListOf<Int>()
+        val afternoonIndices = mutableListOf<Int>()
+        for (i in 0 until timeArr.length()) {
+            val ts = timeArr.optString(i, "")
+            if (ts.length >= 13 && ts.startsWith(isoDate)) {
+                val hour = ts.substring(11, 13).toIntOrNull() ?: continue
+                when (hour) {
+                    in 6..11 -> morningIndices.add(i)
+                    in 12..17 -> afternoonIndices.add(i)
+                }
+            }
+        }
+        if (morningIndices.isEmpty() && afternoonIndices.isEmpty()) return null
+
+        val morningAvg = averagePeriodMaxAcrossModels(hourly, "precipitation_probability", morningIndices)
+        val afternoonAvg = averagePeriodMaxAcrossModels(hourly, "precipitation_probability", afternoonIndices)
+        if (morningAvg == null && afternoonAvg == null) return null
+
+        val morning = (morningAvg?.roundToInt() ?: fallbackDailyRain).coerceIn(0, 100)
+        val afternoon = (afternoonAvg?.roundToInt() ?: fallbackDailyRain).coerceIn(0, 100)
+        return morning to afternoon
+    }
+
+    private fun averagePeriodMaxAcrossModels(
+        hourly: JSONObject,
+        baseKey: String,
+        indices: List<Int>
+    ): Double? {
+        if (indices.isEmpty()) return null
+        val perModelMaxes = mutableListOf<Double>()
+        for (model in AUX_MODELS) {
+            val arr = hourly.optJSONArray("${baseKey}_$model") ?: continue
+            var periodMax = Double.NEGATIVE_INFINITY
+            for (idx in indices) {
+                if (idx < arr.length() && !arr.isNull(idx)) {
+                    val v = arr.optDouble(idx, Double.NaN)
+                    if (!v.isNaN() && v > periodMax) periodMax = v
+                }
+            }
+            if (periodMax != Double.NEGATIVE_INFINITY) perModelMaxes.add(periodMax)
+        }
+        if (perModelMaxes.isNotEmpty()) return perModelMaxes.average()
+
+        val plain = hourly.optJSONArray(baseKey) ?: return null
+        var periodMax = Double.NEGATIVE_INFINITY
+        for (idx in indices) {
+            if (idx < plain.length() && !plain.isNull(idx)) {
+                val v = plain.optDouble(idx, Double.NaN)
+                if (!v.isNaN() && v > periodMax) periodMax = v
+            }
+        }
+        return if (periodMax != Double.NEGATIVE_INFINITY) periodMax else null
     }
 
     private fun averageAcrossModels(daily: JSONObject, baseKey: String, idx: Int): Double? {
@@ -317,7 +400,8 @@ object WeatherParser {
 
         for (i in 0 until count) {
             val city = cities[i]
-            val daily = array.getJSONObject(i).getJSONObject("daily")
+            val cityObj = array.getJSONObject(i)
+            val daily = cityObj.getJSONObject("daily")
             val timeArr = daily.getJSONArray("time")
             val dates = (0 until timeArr.length()).map { timeArr.getString(it) }
             val parsedDates = dates.mapNotNull { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -332,7 +416,7 @@ object WeatherParser {
 
             for (idx in startIdx until endIdx) {
                 val iso = dates[idx]
-                val aux = extractAuxDay(daily, idx)
+                val aux = extractAuxDay(cityObj, daily, idx, iso)
                 val cptec = cityCptec[iso]
                 if (cptec != null) anyCptec = true
                 val blended = blendDayForecast(cptec, aux)

@@ -27,8 +27,18 @@ data class DayForecast(
     val maxTemp: Int,
     val rainProbability: Int,
     val weatherCode: Int,
-    val weatherEmoji: String = ""
-)
+    val weatherEmoji: String = "",
+    val morningRainProbability: Int = rainProbability,
+    val afternoonRainProbability: Int = rainProbability
+) {
+    /** Single-line format: "💧 M: 50% | T: 75%" */
+    val rainPeriodSingleLine: String
+        get() = "💧 M: $morningRainProbability% | T: $afternoonRainProbability%"
+
+    /** Stacked 2-line format for narrow 6-day columns */
+    val rainPeriodStacked: String
+        get() = "💧 M: $morningRainProbability%\nT: $afternoonRainProbability%"
+}
 
 data class NamedDayForecast(
     val isoDate: String,

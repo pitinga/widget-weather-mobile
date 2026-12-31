@@ -50,7 +50,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -67,13 +67,13 @@
                 android:layout_height="wrap_content"
                 android:text="Sábado:"
                 android:textColor="#FFE2E8F0"
-                android:textSize="9.2sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -82,44 +82,40 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🌤️"
-                    android:textSize="20sp" />
+                    android:textSize="17sp" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tv_sat_temp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="2.5dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_sat_temp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:maxLines="1"
-                        android:text="--°C"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_sat_rain"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:maxLines="1"
-                        android:text="--% chuva"
-                        android:textColor="#FFD1D5DB"
-                        android:textSize="8.8sp" />
-                </LinearLayout>
+                    android:maxLines="1"
+                    android:text="--°C"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="11.2sp"
+                    android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_sat_rain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="💧 M: --% | T: --%"
+                android:textColor="#FFD1D5DB"
+                android:textSize="7.2sp" />
         </LinearLayout>
 
         <!-- Vertical divider -->
         <ImageView
             android:id="@+id/day_divider"
             android:layout_width="1dp"
-            android:layout_height="44dp"
-            android:layout_marginLeft="3.5dp"
-            android:layout_marginRight="3.5dp"
+            android:layout_height="42dp"
+            android:layout_marginLeft="2.5dp"
+            android:layout_marginRight="2.5dp"
             android:background="#33FFFFFF"
             android:contentDescription="@null" />
 
@@ -136,13 +132,13 @@
                 android:layout_height="wrap_content"
                 android:text="Domingo:"
                 android:textColor="#FFE2E8F0"
-                android:textSize="9.2sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -151,35 +147,31 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="☀️"
-                    android:textSize="20sp" />
+                    android:textSize="17sp" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tv_sun_temp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="2.5dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tv_sun_temp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:maxLines="1"
-                        android:text="--°C"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="11.5sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_sun_rain"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:maxLines="1"
-                        android:text="--% chance"
-                        android:textColor="#FFD1D5DB"
-                        android:textSize="8.8sp" />
-                </LinearLayout>
+                    android:maxLines="1"
+                    android:text="--°C"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="11.2sp"
+                    android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_sun_rain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="💧 M: --% | T: --%"
+                android:textColor="#FFD1D5DB"
+                android:textSize="7.2sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
