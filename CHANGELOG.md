@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.1] - 2026-12-31
+### Fixed
+- **Prévias do menu de widgets sem cards esticados:** substituído `layout_height="0dp" layout_weight="1"` por **`layout_height="wrap_content"`** em cada card de `preview_widget_weekend.xml` (3 linhas / 6 cidades) e `preview_widget_six_day.xml` (3 cidades), mantendo a altura justa ao conteúdo exatamente como a barra da legenda e eliminando o espaço vazio interno dentro dos cards.
+
 ## [0.8.0] - 2026-12-31
 ### Added
 - **Nome de arquivo do APK com versão no CI:** o artefato gerado pelo GitHub Actions agora sai como **`rota-clima-rs-v0.8.0.apk`** (lendo `versionName` automaticamente de `app/build.gradle.kts`).
