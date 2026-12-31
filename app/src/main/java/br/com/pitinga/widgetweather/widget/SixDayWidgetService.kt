@@ -7,7 +7,6 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import br.com.pitinga.widgetweather.R
 import br.com.pitinga.widgetweather.data.CityStore
-import br.com.pitinga.widgetweather.data.WeatherParser
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.model.AlertLevel
 import br.com.pitinga.widgetweather.model.City
@@ -69,9 +68,7 @@ private class SixDayWidgetFactory(
                 val day = forecast.days.getOrNull(i)
                 val (labelId, iconId, tempId, rainId) = DAY_IDS[i]
                 if (day != null) {
-                    val emoji = day.forecast.weatherEmoji.ifBlank {
-                        WeatherParser.weatherCodeToEmoji(day.forecast.weatherCode)
-                    }
+                    val emoji = day.forecast.weatherEmoji.ifBlank { "🌤️" }
                     row.setTextViewText(labelId, day.shortLabel)
                     row.setTextViewText(iconId, emoji)
                     row.setTextViewText(tempId, "${day.forecast.minTemp}°-${day.forecast.maxTemp}°")

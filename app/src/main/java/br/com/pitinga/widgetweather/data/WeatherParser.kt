@@ -112,24 +112,13 @@ object WeatherParser {
      * - < 30%: demotes any rain icon (🌧️/⛈️/🌦️) to 🌤️ so overnight rain never contradicts a dry day
      */
     fun reconcileEmojiWithRain(rawEmoji: String, rainProbability: Int, auxWeatherCode: Int): String {
-        val isRainIcon = rawEmoji == "🌧️" || rawEmoji == "⛈️" || rawEmoji == "🌦️"
-        val isHeavyRainIcon = rawEmoji == "🌧️" || rawEmoji == "⛈️"
-        val isDryIcon = rawEmoji == "☀️" || rawEmoji == "🌤️" || rawEmoji == "☁️"
-        return when {
-            rainProbability >= 75 ->
-                if (rawEmoji == "⛈️" || auxWeatherCode >= 95) "⛈️" else "🌧️"
-            rainProbability >= 60 ->
-                when {
-                    rawEmoji == "⛈️" -> "⛈️"
-                    rawEmoji == "🌧️" -> "🌦️"
-                    isDryIcon -> if (auxWeatherCode >= 95) "⛈️" else "🌦️"
-                    else -> rawEmoji
-                }
-            rainProbability >= 30 ->
-                if (isHeavyRainIcon) "🌦️" else rawEmoji
-            else ->
-                if (isRainIcon) "🌤️" else rawEmoji
-        }
+        val preferred = br.com.pitinga.widgetweather.forecast.WeatherCondition.entries
+            .firstOrNull { it.emoji == rawEmoji }
+            ?: br.com.pitinga.widgetweather.forecast.WeatherCondition.PARTLY_CLOUDY
+        val hasStorm = auxWeatherCode >= 95
+        return br.com.pitinga.widgetweather.forecast.ForecastMerger
+            .resolveCondition(preferred, rainProbability, hasStorm)
+            .emoji
     }
 
     /**

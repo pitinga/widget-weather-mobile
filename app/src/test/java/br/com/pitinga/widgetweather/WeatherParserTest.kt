@@ -151,7 +151,7 @@ class WeatherParserTest {
         assertEquals(21, blended.minTemp)
         assertEquals(28, blended.maxTemp)
         assertEquals(45, blended.rainProbability)
-        assertEquals("🌤️", blended.weatherEmoji)
+        assertEquals("🌦️", blended.weatherEmoji)
     }
 
     @Test
@@ -223,7 +223,7 @@ class WeatherParserTest {
         assertEquals(21, poa.saturday.minTemp)
         assertEquals(27, poa.saturday.maxTemp)
         assertEquals(50, poa.saturday.rainProbability)
-        assertEquals("🌤️", poa.saturday.weatherEmoji)
+        assertEquals("🌦️", poa.saturday.weatherEmoji)
     }
 
     @Test
@@ -361,17 +361,19 @@ class WeatherParserTest {
     }
 
     @Test
-    fun `reconcileEmojiWithRain demotes rain icons when daytime rain probability is low`() {
-        // Low daytime rain (<30%): e.g., POA 4%/25% or Butia 2%/19% -> never show rain cloud
+    fun `reconcileEmojiWithRain resolves icons deterministically by daytime rain probability`() {
+        // Below 45%: never show rain cloud regardless of raw source icon
         assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌧️", 25, 61))
         assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("⛈️", 19, 95))
         assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌦️", 27, 80))
+        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌦️", 39, 61))
         assertEquals("☀️", WeatherParser.reconcileEmojiWithRain("☀️", 10, 0))
 
-        // Moderate daytime rain (30-59%): soften heavy rain to showers, keep dry icons as-is
+        // 45-59%: always showers even if primary source said dry (fixes NP Dom 53% vs SFP Dom 53%)
         assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌧️", 51, 61))
         assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("⛈️", 48, 95))
-        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌤️", 52, 2))
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌤️", 52, 2))
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌤️", 53, 2))
 
         // High-moderate daytime rain (60-74%): showers
         assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌧️", 63, 61))

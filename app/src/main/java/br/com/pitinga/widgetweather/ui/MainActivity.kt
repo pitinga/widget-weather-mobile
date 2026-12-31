@@ -22,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import android.widget.ProgressBar
 import br.com.pitinga.widgetweather.R
 import br.com.pitinga.widgetweather.data.CityStore
-import br.com.pitinga.widgetweather.data.WeatherParser
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.data.WeatherWorker
 import br.com.pitinga.widgetweather.model.AlertLevel
@@ -407,9 +406,7 @@ class MainActivity : AppCompatActivity() {
                         divider.visibility = View.VISIBLE
                         sunLabel.text = "Domingo:"
                         cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
-                            forecast.saturday.weatherEmoji.ifBlank {
-                                WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
-                            }
+                            forecast.saturday.weatherEmoji.ifBlank { "🌤️" }
                         cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
                             "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C"
                         cardView.findViewById<TextView>(R.id.tv_sat_rain).text =
@@ -417,9 +414,7 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     cardView.findViewById<TextView>(R.id.tv_sun_icon).text =
-                        forecast.sunday.weatherEmoji.ifBlank {
-                            WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
-                        }
+                        forecast.sunday.weatherEmoji.ifBlank { "🌤️" }
                     cardView.findViewById<TextView>(R.id.tv_sun_temp).text =
                         "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C"
                     cardView.findViewById<TextView>(R.id.tv_sun_rain).text =
@@ -465,9 +460,7 @@ class MainActivity : AppCompatActivity() {
                 for (i in 0 until 6) {
                     val day = forecast.days.getOrNull(i) ?: continue
                     val (lblId, iconId, tempRain) = dayIds[i]
-                    val emoji = day.forecast.weatherEmoji.ifBlank {
-                        WeatherParser.weatherCodeToEmoji(day.forecast.weatherCode)
-                    }
+                    val emoji = day.forecast.weatherEmoji.ifBlank { "🌤️" }
                     card.findViewById<TextView>(lblId).text = day.shortLabel
                     card.findViewById<TextView>(iconId).text = emoji
                     card.findViewById<TextView>(tempRain.first).text =

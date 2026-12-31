@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.10.0] - 2026-12-31
+### Changed
+- **Separação completa entre camada de previsão/merge e camada de apresentação (`forecast/`):**
+  - Novos contratos agnósticos de provedor em `forecast/ForecastSource.kt` (`WeatherCondition`, `SourceDayForecast`, `ForecastSource`, `WeightedSourceDay`), permitindo adicionar, remover ou reponderar fontes sem tocar na interface.
+  - **`forecast/ForecastMerger.kt`:** fonte única de verdade para merge ponderado, resolução determinística de conflitos de ícone, classificação de `AlertLevel` e formatação de badges. `WeatherParser.reconcileEmojiWithRain` passa a delegar para ele.
+  - **`forecast/sources/OpenMeteoSource.kt`** e **`CptecSource.kt`** (com **`SourceHttpClient.kt`**): implementações plugáveis de Open-Meteo (ECMWF/GFS/ICON) e CPTEC/INPE isoladas da UI e do repositório.
+  - **`forecast/ForecastAggregator.kt`:** orquestra 1..N fontes, tolera falha parcial de fontes individuais e entrega snapshots já prontos para exibição (`sourcesLabel` dinâmico).
+  - **`forecast/SnapshotCacheCodec.kt` + `WeatherRepository.kt`:** o cache agora salva o snapshot *já resolvido* (independente de JSON da Open-Meteo ou XML do CPTEC), com fallback de leitura única para caches anteriores à `v0.10.0`.
+  - **`MainActivity`, `WeatherWidgetService` e `SixDayWidgetService`:** removidos todos os imports/chamadas a `WeatherParser`; a apresentação apenas lê e exibe os dados prontos.
+- **Legibilidade dos 6 Dias (`widget_six_day_card.xml`):** fonte de `M:XX% | T:YY%` ajustada de `8.5sp` para **`8.0sp`** (`sans-serif-condensed`) para dar respiro lateral em relação aos divisores verticais.
+- Placeholders de versão em `activity_main.xml` atualizados para `v0.10.0`.
+
+### Fixed
+- **Contradição de ícones na faixa `30%–59%` de chuva (`ForecastMerger.resolveCondition`):** regra agora 100% determinística pelo pico diurno (`max(M, T)`): `< 45%` nunca exibe ícone de chuva (`🌤️`/`☀️`/`☁️`/`🌫️`); `45%–74%` exibe `🌦️` (ou `⛈️` se houver sinal de trovoada com chuva `≥ 60%`); `≥ 75%` exibe `🌧️` (ou `⛈️`). Elimina casos como `Nova Petrópolis Dom 03` (`53%` com `🌤️`) vs. `São Francisco de Paula Dom 03` (`53%` com `🌦️`).
+- Novos testes em `ForecastMergerTest` cobrindo resolução determinística, merge com 3 fontes plugáveis tolerando falha parcial e round-trip de `SnapshotCacheCodec`.
+
 ## [0.9.3] - 2026-12-31
 ### Changed
 - **Remoção do emoji `💧` para ampliar os textos M/T nos dois widgets e prévias no app:**

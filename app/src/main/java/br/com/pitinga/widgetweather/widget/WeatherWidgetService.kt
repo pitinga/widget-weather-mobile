@@ -8,7 +8,6 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import br.com.pitinga.widgetweather.R
 import br.com.pitinga.widgetweather.data.CityStore
-import br.com.pitinga.widgetweather.data.WeatherParser
 import br.com.pitinga.widgetweather.data.WeatherRepository
 import br.com.pitinga.widgetweather.model.AlertLevel
 import br.com.pitinga.widgetweather.model.City
@@ -106,17 +105,13 @@ private class WeatherWidgetFactory(
                 row.setViewVisibility(dividerId, View.VISIBLE)
                 row.setTextViewText(sunLabelId, "Domingo:")
 
-                val satEmoji = forecast.saturday.weatherEmoji.ifBlank {
-                    WeatherParser.weatherCodeToEmoji(forecast.saturday.weatherCode)
-                }
+                val satEmoji = forecast.saturday.weatherEmoji.ifBlank { "🌤️" }
                 row.setTextViewText(satIconId, satEmoji)
                 row.setTextViewText(satTempId, "${forecast.saturday.minTemp}°-${forecast.saturday.maxTemp}°C")
                 row.setTextViewText(satRainId, forecast.saturday.rainPeriodSingleLine)
             }
 
-            val sunEmoji = forecast.sunday.weatherEmoji.ifBlank {
-                WeatherParser.weatherCodeToEmoji(forecast.sunday.weatherCode)
-            }
+            val sunEmoji = forecast.sunday.weatherEmoji.ifBlank { "🌤️" }
             row.setTextViewText(sunIconId, sunEmoji)
             row.setTextViewText(sunTempId, "${forecast.sunday.minTemp}°-${forecast.sunday.maxTemp}°C")
             row.setTextViewText(sunRainId, forecast.sunday.rainPeriodSingleLine)
