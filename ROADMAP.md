@@ -10,7 +10,7 @@ Oferecer um aplicativo Android nativo, leve e gratuito com widgets de previsão 
 - **Listas de cidades independentes:** busca de municípios brasileiros no CPTEC, reordenação arrastando (`☰`), **Desfazer** inline e divisor de dobra do widget.
 - **Atualização flexível:** botão `↻` no widget com feedback instantâneo e rodapé limpo (`datas • HH:mm • <Fontes>`), mais **intervalo automático configurável** (`15 min`, `30 min`, `1h`, `2h`, `6h`, `Manual`) e versão visível no gerenciador.
 - **UX & Identidade:** Edge-to-Edge (`WindowInsets` + `ime`), tokens Material 3, acessibilidade WCAG 2.2 AA (`≥ 48 dp`), ícone adaptativo e prévias compactas `4 × 2` no seletor de widgets.
-- **Qualidade, Docs & Release:** Gradle `9.9.4` (Wrapper) + AGP `9.5.3` (Kotlin integrado), JDK 21 LTS, **30 testes unitários**, assinatura persistente via Secrets, guia de revisão visual por IA, `README.md` com capturas reais e GitHub Release `v1.0.0` com APK assinado anexado.
+- **Qualidade, Docs & Release:** Gradle `9.9.4` (Wrapper) + AGP `9.5.3` (Kotlin integrado), JDK 21 LTS, **30 testes unitários**, assinatura persistente via Secrets, guia de revisão visual por IA, `README.md` com capturas reais e GitHub Release `v1.0.0` (com link direto para o APK assinado no CI).
 
 ## Próximas evoluções (proposta)
 - Publicação automática do `.apk` nos *Assets* da GitHub Release ao criar tags `v*`.

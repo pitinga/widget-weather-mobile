@@ -10,7 +10,7 @@
 - **Documentação com capturas reais (`README.md`, `docs/images/`):**
   - Adicionadas 3 capturas reais do Motorola Edge 30 (`widget-fim-de-semana.png`, `widget-proximos-6-dias.png`, `gerenciador-cidades.png`).
   - Atualizadas arquitetura de pacotes, lista de funcionalidades, contagem de testes (`30` testes unitários) e instruções de instalação via GitHub Release.
-- **Tag e Release no GitHub:** tag anotada `v1.0.0` e GitHub Release com o APK assinado (`rota-clima-rs-v1.0.0.apk`) gerado pelo CI.
+- **Tag e Release no GitHub:** tag anotada `v1.0.0` e GitHub Release `v1.0.0` com link para o APK assinado (`rota-clima-rs-v1.0.0.apk`, Run #53055463991) gerado pelo CI.
 
 ## [0.11.3] - 2026-12-31
 ### Changed

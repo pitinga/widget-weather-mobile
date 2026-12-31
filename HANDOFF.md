@@ -17,8 +17,12 @@
 - Verificação de fronteira (`! rg "CptecParser|WeatherParser|widgetweather\.forecast\.|CPTEC" .../widget` e `! rg "CptecParser|WeatherParser|widgetweather\.forecast\." .../ui`): **CLEAN**.
 - `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL in 58s** (41 actionable tasks: 19 executed, 22 up-to-date).
 - JUnit: **30 testes (`CptecParserTest`: 5, `ForecastMergerTest`: 9, `WeatherParserTest`: 16), 0 falhas, 0 erros, 0 ignorados**.
+- CI GitHub Actions: Run **#53055463991** (`83e8a8c`) — **success**.
+- APK assinado (`rota-clima-rs-v1.0.0.apk`, `4,023,899` bytes): validado via `apksigner` (`CN=RotaClimaRS, OU=Mobile, O=pitinga, L=PortoAlegre, ST=RS, C=BR`) e `aapt2` (`versionCode='33'`, `versionName='1.0.0'`).
+- Tag anotada `v1.0.0` enviada (`83e8a8c`) e GitHub Release publicada: `https://github.com/pitinga/widget-weather-mobile/releases/tag/v1.0.0`.
+- Limitação conhecida: upload direto de asset binário para `uploads.github.com` a partir desta VM retornou `HTTP 401: Bad credentials` no proxy do plugin; seguindo o mesmo padrão da `v0.8.2`, a Release linka diretamente para o APK assinado no Run #53055463991.
 - Teste visual em aparelho físico Motorola Edge 30 (`v1.0.0`): **NOT RUN**.
 
 ## Próximo passo
-1. Aguardar conclusão do CI na `main` para `v1.0.0`, baixar o APK assinado `rota-clima-rs-v1.0.0.apk`, criar/enviar a tag `v1.0.0` e publicar a GitHub Release `v1.0.0`.
-2. Instalar o APK da Release `v1.0.0` no Motorola Edge 30 para validação visual final (`São Francisco de Paula` inteiro e ambos os widgets com `Manhã:`/`Tarde:` empilhados).
+1. Instalar o APK da Release `v1.0.0` (`Run #53055463991`) no Motorola Edge 30 para validação visual final (`São Francisco de Paula` inteiro e ambos os widgets com `Manhã:`/`Tarde:` empilhados).
+2. *(Opcional)* Adicionar job de upload automático do `.apk` nos Assets da Release ao disparar tags `v*` em `.github/workflows/android-apk.yml`.

@@ -64,7 +64,7 @@ Otimizado para telas AMOLED 20:9 (**Motorola Edge 30**, `1080 × 2400`) e totalm
 
 ## Como baixar e instalar o APK
 
-1. Acesse a [última Release (`v1.0.0`)](https://github.com/pitinga/widget-weather-mobile/releases/latest) e baixe o asset **`rota-clima-rs-v1.0.0.apk`** diretamente (ou pela aba [Actions](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml)).
+1. Acesse a [última Release (`v1.0.0`)](https://github.com/pitinga/widget-weather-mobile/releases/latest) ou a aba [Actions](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml) e baixe o arquivo assinado **`rota-clima-rs-v1.0.0.apk`** diretamente (sem `.zip`).
 2. Instale no Android. Desde a `v0.3.0`, os builds do CI usam **assinatura persistente** via GitHub Secrets — novas versões atualizam por cima **sem precisar desinstalar** e preservando suas listas de cidades.
 
 ---
