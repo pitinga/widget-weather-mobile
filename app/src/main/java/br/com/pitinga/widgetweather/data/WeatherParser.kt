@@ -104,6 +104,21 @@ object WeatherParser {
     }
 
     /**
+     * Ensure the displayed weather icon never contradicts high rain probability.
+     * On small Android widget text sizes, 🌦️ looks very close to 🌤️, so >=75% rain
+     * is always promoted to a clear rain (🌧️) or thunderstorm (⛈️) icon.
+     */
+    fun reconcileEmojiWithRain(rawEmoji: String, rainProbability: Int, auxWeatherCode: Int): String {
+        if (rainProbability >= 75) {
+            return if (rawEmoji == "⛈️" || auxWeatherCode >= 95) "⛈️" else "🌧️"
+        }
+        if (rainProbability >= 60 && (rawEmoji == "☀️" || rawEmoji == "🌤️" || rawEmoji == "☁️")) {
+            return if (auxWeatherCode >= 95) "⛈️" else "🌦️"
+        }
+        return rawEmoji
+    }
+
+    /**
      * Weighted blend where CPTEC/INPE is primary (60%) and Open-Meteo multi-model consensus is auxiliary (40%).
      * Precipitation probability always comes from Open-Meteo since CPTEC XML does not expose numeric %.
      */
@@ -112,15 +127,19 @@ object WeatherParser {
         aux: DayForecast,
         cptecWeight: Double = CPTEC_PRIMARY_WEIGHT
     ): DayForecast {
-        if (cptec == null) return aux
+        if (cptec == null) {
+            val baseEmoji = aux.weatherEmoji.ifBlank { weatherCodeToEmoji(aux.weatherCode) }
+            return aux.copy(weatherEmoji = reconcileEmojiWithRain(baseEmoji, aux.rainProbability, aux.weatherCode))
+        }
         val auxWeight = 1.0 - cptecWeight
         val blendedMin = (cptec.minTemp * cptecWeight + aux.minTemp * auxWeight).roundToInt()
         val blendedMax = (cptec.maxTemp * cptecWeight + aux.maxTemp * auxWeight).roundToInt()
-        val emoji = if (cptec.conditionCode.isNotBlank()) {
+        val rawEmoji = if (cptec.conditionCode.isNotBlank()) {
             CptecParser.conditionToEmoji(cptec.conditionCode)
         } else {
             aux.weatherEmoji.ifBlank { weatherCodeToEmoji(aux.weatherCode) }
         }
+        val emoji = reconcileEmojiWithRain(rawEmoji, aux.rainProbability, aux.weatherCode)
         return DayForecast(
             minTemp = min(blendedMin, blendedMax),
             maxTemp = max(blendedMin, blendedMax),

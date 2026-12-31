@@ -3,17 +3,19 @@
 ## Checkpoint atual
 - **Data UTC:** 2026-12-31
 - **Branch:** `main`
-- **Tag / Release publicada:** `v0.8.2` (`14c2cc8`, `versionCode 21`)
-- **Objetivo autorizado:** Publicar a GitHub Release `v0.8.2` e atualizar `README.md` e `ROADMAP.md` para refletir fielmente o estado atual do projeto.
+- **Commit de referência:** `8e74561` (após release `v0.8.2` `14c2cc8`)
+- **Objetivo autorizado:** Corrigir inconsistência entre ícone do tempo e percentual alto de chuva (ex.: `98%` com ícone de sol em Gramado dia 04) (`v0.8.3`).
 
-## Mudanças realizadas
-- Tag anotada `v0.8.2` e GitHub Release `Rota Clima RS v0.8.2` publicadas (CI `52884330513` concluído com sucesso).
-- `README.md` reescrito por completo (`v0.1.0 → v0.8.2`) com badges, tabela dos dois widgets, motor multi-fonte, guia de instalação/atualização, stack Gradle `9.9.4` + AGP `9.5.3` e arquitetura.
-- `ROADMAP.md` e `HANDOFF.md` sincronizados com a `v0.8.2`.
+## Mudanças realizadas (`v0.8.3`)
+- `app/build.gradle.kts`: `versionCode = 22`, `versionName = "0.8.3"`.
+- `data/WeatherParser.kt`: adicionado `reconcileEmojiWithRain(...)` em `blendDayForecast` (`≥ 75%` → `🌧️`/`⛈️`; `60%–74%` com ícone seco → `🌦️`).
+- `test/.../WeatherParserTest.kt`: novo teste unitário validando promoção para `🌧️` e `⛈️` com `98%`.
+- `CHANGELOG.md` e `HANDOFF.md` atualizados.
 
 ## Testes e evidências
-- Apenas documentação alterada neste commit (`README.md`, `ROADMAP.md`, `HANDOFF.md`).
-- Último build verificado na `v0.8.2`: `./gradlew testDebugUnitTest assembleDebug --no-daemon` (**BUILD SUCCESSFUL**, 18/18 testes JUnit, 0 avisos no GitHub Actions).
+- `./gradlew testDebugUnitTest assembleDebug --no-daemon`: **BUILD SUCCESSFUL** em 1m 4s.
+- JUnit: **19 testes (`CptecParserTest`: 5, `WeatherParserTest`: 14), 0 falhas, 0 erros, 0 ignorados**.
+- Teste visual em aparelho físico Motorola Edge 30 (`v0.8.3`): **NOT RUN**.
 
 ## Próximo passo
-Definir próximos itens do roadmap (ex.: upload automático do APK nos Assets das GitHub Releases em tags `v*`, limites de temperatura configuráveis ou tema translúcido).
+Instalar `rota-clima-rs-v0.8.3.apk` e confirmar que dias com `≥ 75%` de chuva (como Seg 04 e Ter 05) exibem ícone de chuva `🌧️`.

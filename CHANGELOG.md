@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.3] - 2026-12-31
+### Fixed
+- **Coerência entre ícone do tempo e `% de chuva` (`WeatherParser.reconcileEmojiWithRain`):** corrigida a contradição em que dias com alta chance de chuva (ex.: `85%`, `95%`, `98%`) podiam exibir ícone ensolarado (`🌤️` ou `🌦️` com gotinhas quase invisíveis em tamanho pequeno) quando o código do CPTEC divergia da Open-Meteo. Agora:
+  - **`≥ 75%` de chuva** sempre promove o ícone para **`🌧️`** (ou **`⛈️`** em caso de trovoada).
+  - **`60%–74%`** com ícone seco (`☀️`/`🌤️`/`☁️`) promove para **`🌦️`**.
+- Adicionado teste unitário cobrindo a reconciliação em `WeatherParserTest`.
+
 ## [0.8.2] - 2026-12-31
 ### Fixed
 - **Prévias do menu de widgets preenchidas até a legenda:** adicionada a **4ª linha** em `preview_widget_weekend.xml` (8 cidades: até `7. Caxias do Sul` / `8. Nova Petrópolis`) e a **4ª cidade** em `preview_widget_six_day.xml` (`4. Canela`), com espaçamento ajustado para fechar completamente o espaço restante acima da legenda.

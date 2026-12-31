@@ -155,6 +155,29 @@ class WeatherParserTest {
     }
 
     @Test
+    fun `blendDayForecast promotes sunny or shower icon to rain when probability is 75 percent or higher`() {
+        val cptec = br.com.pitinga.widgetweather.model.CptecDayForecast(
+            date = "2027-01-04",
+            minTemp = 17,
+            maxTemp = 27,
+            conditionCode = "pn"
+        )
+        val auxRain = br.com.pitinga.widgetweather.model.DayForecast(
+            minTemp = 17,
+            maxTemp = 27,
+            rainProbability = 98,
+            weatherCode = 61,
+            weatherEmoji = "🌧️"
+        )
+        val blendedRain = WeatherParser.blendDayForecast(cptec, auxRain)
+        assertEquals("🌧️", blendedRain.weatherEmoji)
+
+        val auxStorm = auxRain.copy(weatherCode = 95, weatherEmoji = "⛈️")
+        val blendedStorm = WeatherParser.blendDayForecast(cptec, auxStorm)
+        assertEquals("⛈️", blendedStorm.weatherEmoji)
+    }
+
+    @Test
     fun `parseBatchResponse averages multi-model Open-Meteo keys and blends CPTEC`() {
         val city = DefaultCities.RS_WEEKEND_ROUTE.first()
         val datesJson = sampleDates.joinToString(",") { "\"$it\"" }
