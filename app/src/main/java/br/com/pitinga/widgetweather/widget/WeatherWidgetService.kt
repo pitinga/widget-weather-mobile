@@ -65,6 +65,7 @@ private class WeatherWidgetFactory(
     }
 
     private fun bindCard(row: RemoteViews, isLeft: Boolean, city: City?, forecast: CityForecast?) {
+        val slotId = if (isLeft) R.id.left_card_slot else R.id.right_card_slot
         val containerId = if (isLeft) R.id.left_card_container else R.id.right_card_container
         val nameId = if (isLeft) R.id.left_tv_city_name else R.id.right_tv_city_name
         val badgeId = if (isLeft) R.id.left_tv_badge else R.id.right_tv_badge
@@ -79,12 +80,12 @@ private class WeatherWidgetFactory(
         val sunRainId = if (isLeft) R.id.left_tv_sun_rain else R.id.right_tv_sun_rain
 
         if (city == null) {
-            row.setViewVisibility(containerId, View.INVISIBLE)
+            row.setViewVisibility(slotId, View.INVISIBLE)
             return
         }
 
-        row.setViewVisibility(containerId, View.VISIBLE)
-        row.setTextViewText(nameId, city.displayTitle)
+        row.setViewVisibility(slotId, View.VISIBLE)
+        row.setTextViewText(nameId, city.name)
 
         if (forecast != null) {
             val (bgRes, badgeColor) = when (forecast.alertLevel) {
@@ -99,11 +100,11 @@ private class WeatherWidgetFactory(
             if (forecast.isSundayOnly) {
                 row.setViewVisibility(satBlockId, View.GONE)
                 row.setViewVisibility(dividerId, View.GONE)
-                row.setTextViewText(sunLabelId, "Domingo (Hoje):")
+                row.setTextViewText(sunLabelId, "Domingo (Hoje)")
             } else {
                 row.setViewVisibility(satBlockId, View.VISIBLE)
                 row.setViewVisibility(dividerId, View.VISIBLE)
-                row.setTextViewText(sunLabelId, "Domingo:")
+                row.setTextViewText(sunLabelId, "Domingo")
 
                 val satEmoji = forecast.saturday.weatherEmoji.ifBlank { "🌤️" }
                 row.setTextViewText(satIconId, satEmoji)
@@ -121,7 +122,7 @@ private class WeatherWidgetFactory(
             row.setTextColor(badgeId, COLOR_GREEN)
             row.setViewVisibility(satBlockId, View.VISIBLE)
             row.setViewVisibility(dividerId, View.VISIBLE)
-            row.setTextViewText(sunLabelId, "Domingo:")
+            row.setTextViewText(sunLabelId, "Domingo")
             row.setTextViewText(satIconId, "🌤️")
             row.setTextViewText(satTempId, "--°C")
             row.setTextViewText(satRainId, "M: --% | T: --%")

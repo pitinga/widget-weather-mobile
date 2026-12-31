@@ -405,7 +405,7 @@ class MainActivity : AppCompatActivity() {
                 cardView.layoutParams = lp
 
                 val forecast = byNumber[city.number]
-                cardView.findViewById<TextView>(R.id.tv_city_name).text = city.displayTitle
+                cardView.findViewById<TextView>(R.id.tv_city_name).text = city.name
                 if (forecast != null) {
                     val (bgRes, colorHex) = alertStyle(forecast.alertLevel)
                     cardView.findViewById<LinearLayout>(R.id.card_container).setBackgroundResource(bgRes)
@@ -419,11 +419,11 @@ class MainActivity : AppCompatActivity() {
                     if (forecast.isSundayOnly) {
                         satBlock.visibility = View.GONE
                         divider.visibility = View.GONE
-                        sunLabel.text = "Domingo (Hoje):"
+                        sunLabel.text = "Domingo (Hoje)"
                     } else {
                         satBlock.visibility = View.VISIBLE
                         divider.visibility = View.VISIBLE
-                        sunLabel.text = "Domingo:"
+                        sunLabel.text = "Domingo"
                         cardView.findViewById<TextView>(R.id.tv_sat_icon).text =
                             forecast.saturday.weatherEmoji.ifBlank { "🌤️" }
                         cardView.findViewById<TextView>(R.id.tv_sat_temp).text =
@@ -467,7 +467,7 @@ class MainActivity : AppCompatActivity() {
 
         for (city in cities) {
             val card = inflater.inflate(R.layout.widget_six_day_card, gridContainer, false)
-            card.findViewById<TextView>(R.id.tv_city_name).text = city.displayTitle
+            card.findViewById<TextView>(R.id.tv_city_name).text = city.name
             val forecast = byNumber[city.number]
             if (forecast != null) {
                 val (bgRes, colorHex) = alertStyle(forecast.alertLevel)

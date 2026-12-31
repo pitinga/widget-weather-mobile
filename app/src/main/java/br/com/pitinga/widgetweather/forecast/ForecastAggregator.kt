@@ -32,7 +32,58 @@ class ForecastAggregator(
         if (perSourceData.isEmpty()) {
             error("Nenhuma fonte de previsão respondeu")
         }
+        buildWeekendSnapshot(cities, today, nowMillis, perSourceData, respondedSources)
+    }
 
+    fun fetchMultiDaySnapshot(
+        cities: List<City>,
+        dayCount: Int = 6,
+        today: LocalDate,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Result<MultiDayWeatherSnapshot> = runCatching {
+        val (perSourceData, respondedSources) = fetchAllSources(cities, forecastDays = max(8, dayCount + 1))
+        if (perSourceData.isEmpty()) {
+            error("Nenhuma fonte de previsão respondeu")
+        }
+        buildMultiDaySnapshot(cities, dayCount, today, nowMillis, perSourceData, respondedSources)
+    }
+
+    /**
+     * Fetches both Weekend and Multi-Day snapshots in a single deduplicated pass per source,
+     * avoiding duplicate requests/rate-limits and guaranteeing identical data for shared cities.
+     */
+    fun fetchAllSnapshots(
+        weekendCities: List<City>,
+        sixDayCities: List<City>,
+        dayCount: Int = 6,
+        today: LocalDate,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Pair<Result<WeatherSnapshot>, Result<MultiDayWeatherSnapshot>> {
+        val uniqueCities = (weekendCities + sixDayCities).distinctBy { it.cptecId }
+        val (perSourceData, respondedSources) = fetchAllSources(
+            uniqueCities,
+            forecastDays = max(8, dayCount + 1)
+        )
+        if (perSourceData.isEmpty()) {
+            val err = IllegalStateException("Nenhuma fonte de previsão respondeu")
+            return Result.failure<WeatherSnapshot>(err) to Result.failure<MultiDayWeatherSnapshot>(err)
+        }
+        val weekendResult = runCatching {
+            buildWeekendSnapshot(weekendCities, today, nowMillis, perSourceData, respondedSources)
+        }
+        val sixDayResult = runCatching {
+            buildMultiDaySnapshot(sixDayCities, dayCount, today, nowMillis, perSourceData, respondedSources)
+        }
+        return weekendResult to sixDayResult
+    }
+
+    private fun buildWeekendSnapshot(
+        cities: List<City>,
+        today: LocalDate,
+        nowMillis: Long,
+        perSourceData: List<Pair<ForecastSource, Map<Int, Map<String, SourceDayForecast>>>>,
+        respondedSources: List<ForecastSource>
+    ): WeatherSnapshot {
         val allDates = collectSortedDates(perSourceData, today)
         val todaySunday = allDates.firstOrNull()?.takeIf { it.dayOfWeek == DayOfWeek.SUNDAY }
         val fmt = DateTimeFormatter.ofPattern("dd/MM")
@@ -60,7 +111,7 @@ class ForecastAggregator(
                 )
             }
             if (forecasts.isEmpty()) error("Resposta vazia ao compilar previsão de domingo")
-            return@runCatching WeatherSnapshot(
+            return WeatherSnapshot(
                 updatedAtMillis = nowMillis,
                 forecasts = forecasts,
                 weekendDatesLabel = "Dom ${todaySunday.format(fmt)} (Hoje)",
@@ -100,7 +151,7 @@ class ForecastAggregator(
         }
         if (forecasts.isEmpty()) error("Resposta vazia ao compilar previsão")
 
-        WeatherSnapshot(
+        return WeatherSnapshot(
             updatedAtMillis = nowMillis,
             forecasts = forecasts,
             weekendDatesLabel = "Sáb ${satDate.format(fmt)} • Dom ${sunDate.format(fmt)}",
@@ -108,17 +159,14 @@ class ForecastAggregator(
         )
     }
 
-    fun fetchMultiDaySnapshot(
+    private fun buildMultiDaySnapshot(
         cities: List<City>,
-        dayCount: Int = 6,
+        dayCount: Int,
         today: LocalDate,
-        nowMillis: Long = System.currentTimeMillis()
-    ): Result<MultiDayWeatherSnapshot> = runCatching {
-        val (perSourceData, respondedSources) = fetchAllSources(cities, forecastDays = max(8, dayCount + 1))
-        if (perSourceData.isEmpty()) {
-            error("Nenhuma fonte de previsão respondeu")
-        }
-
+        nowMillis: Long,
+        perSourceData: List<Pair<ForecastSource, Map<Int, Map<String, SourceDayForecast>>>>,
+        respondedSources: List<ForecastSource>
+    ): MultiDayWeatherSnapshot {
         val targetDates = collectSortedDates(perSourceData, today).take(dayCount)
         if (targetDates.isEmpty()) error("Datas indisponíveis")
 
@@ -166,7 +214,7 @@ class ForecastAggregator(
             "${shortDayLabelPtBr(first).substringBefore(" ")} ${first.format(fmt)} – " +
                 "${shortDayLabelPtBr(last).substringBefore(" ")} ${last.format(fmt)}"
 
-        MultiDayWeatherSnapshot(
+        return MultiDayWeatherSnapshot(
             updatedAtMillis = nowMillis,
             forecasts = forecasts,
             dateRangeLabel = dateRangeLabel,

@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.11.0] - 2026-12-31
+### Changed
+- **Visual sem números com borda superior sobreposta e fontes maiores (`bg_border_cutout.xml`, `widget_list_row.xml`, `widget_city_card.xml`, `widget_six_day_card.xml`):**
+  - Removidos os prefixos numéricos (`1.`, `2.`...) dos cards nos widgets e na prévia do app (`city.name`), mantendo `city.number` internamente e na tela `CitiesActivity`.
+  - Título da cidade e badge de temperatura agora ficam **sobrepostos à borda superior** via `FrameLayout` + recorte em 2 tons (`#0B1018` / `#111824`), deixando a linha colorida visível entre os dois textos e liberando espaço vertical útil sem truncar `São Francisco de Paula` ou `São José dos Ausentes`.
+  - Fontes e ícones ampliados: Fim de Semana (`11.0sp` título, `9.6sp` badge, `9.6sp` dia, `17.5sp` emoji, `11.5sp` temp, `9.0sp` chuva) e Próximos 6 Dias — **Opção A em 1 linha** (`11.8sp` título, `10.4sp` badge, `9.8sp` dia, `18sp` emoji, `9.6sp` temp, `7.3sp` `M: XX% | T: YY%`).
+  - Removido `:` após `Sábado`, `Domingo` e `Domingo (Hoje)` nos widgets e na prévia.
+  - Placeholders de versão em `activity_main.xml` e `User-Agent` em `SourceHttpClient.kt` atualizados para `v0.11.0`, e guia `docs/guides/ai-screenshot-review-guide.md` revisado.
+
+### Fixed
+- **Fallback CPTEC-only e busca em lote deduplicada (`City.kt`, `ForecastMerger.kt`, `SnapshotCacheCodec.kt`, `OpenMeteoSource.kt`, `ForecastAggregator.kt`, `WeatherRepository.kt`, `WeatherWorker.kt`):**
+  - Adicionado `hasRainProbability` em `DayForecast` (persistido em `SnapshotCacheCodec`): quando nenhuma fonte retorna probabilidade numérica de chuva (ex.: apenas `CPTEC`), o app preserva o ícone original da fonte (`🌧️`/`🌦️`/`⛈️`) e exibe `M: --% | T: --%` em vez de fabricar `M: 0% | T: 0%` e rebaixar para `🌤️`.
+  - `WeatherWorker` agora usa `WeatherRepository.fetchAndCacheAll` → `ForecastAggregator.fetchAllSnapshots`, consultando cada fonte **uma única vez** com as cidades dos dois widgets deduplicadas por `cptecId` (evita rate-limit e garante sincronia exata entre widgets).
+  - `OpenMeteoSource` ganhou retry automático (`maxAttempts = 2`, `retryDelayMs = 450L`) e suporte a resposta `JSONObject` para lista com 1 única cidade.
+- **Testes:** +4 novos testes em `ForecastMergerTest` cobrindo fallback sem chuva numérica, round-trip de `hasRainProbability`, deduplicação de `fetchAllSnapshots`, payload de 1 cidade e retry na `OpenMeteoSource`.
+
 ## [0.10.1] - 2026-12-31
 ### Fixed
 - **Hierarquia monotônica de severidade e consenso diurno multi-modelo (`ForecastMerger` + `OpenMeteoSource`):**

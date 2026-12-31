@@ -142,6 +142,7 @@ object SnapshotCacheCodec {
         .put("weatherEmoji", day.weatherEmoji)
         .put("morningRainProbability", day.morningRainProbability)
         .put("afternoonRainProbability", day.afternoonRainProbability)
+        .put("hasRainProbability", day.hasRainProbability)
 
     private fun decodeDay(obj: JSONObject): DayForecast {
         val rain = obj.getInt("rainProbability")
@@ -152,7 +153,8 @@ object SnapshotCacheCodec {
             weatherCode = obj.optInt("weatherCode", 0),
             weatherEmoji = obj.optString("weatherEmoji", WeatherCondition.PARTLY_CLOUDY.emoji),
             morningRainProbability = obj.optInt("morningRainProbability", rain),
-            afternoonRainProbability = obj.optInt("afternoonRainProbability", rain)
+            afternoonRainProbability = obj.optInt("afternoonRainProbability", rain),
+            hasRainProbability = obj.optBoolean("hasRainProbability", true)
         )
     }
 }

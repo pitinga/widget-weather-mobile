@@ -1,113 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/card_container"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="2dp"
-    android:layout_marginBottom="2dp"
-    android:background="@drawable/bg_card_green"
-    android:orientation="vertical"
-    android:paddingLeft="2dp"
-    android:paddingRight="2dp"
-    android:paddingTop="5.5dp"
-    android:paddingBottom="5.5dp">
+    android:paddingTop="1.5dp"
+    android:paddingBottom="1.5dp">
 
-    <!-- Header -->
+    <!-- 6 days box with border -->
+    <LinearLayout
+        android:id="@+id/card_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5.5dp"
+        android:background="@drawable/bg_card_green"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="2dp"
+        android:paddingRight="2dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp">
+
+        <!-- Day 0 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d0_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d0_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d0_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d0_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+
+        <ImageView android:layout_width="1dp" android:layout_height="50dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+
+        <!-- Day 1 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d1_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d1_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d1_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d1_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+
+        <ImageView android:layout_width="1dp" android:layout_height="50dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+
+        <!-- Day 2 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d2_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d2_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d2_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d2_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+
+        <ImageView android:layout_width="1dp" android:layout_height="50dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+
+        <!-- Day 3 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d3_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d3_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d3_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d3_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+
+        <ImageView android:layout_width="1dp" android:layout_height="50dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+
+        <!-- Day 4 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d4_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d4_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d4_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d4_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+
+        <ImageView android:layout_width="1dp" android:layout_height="50dp" android:background="#22FFFFFF" android:contentDescription="@null" />
+
+        <!-- Day 5 -->
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
+            <TextView android:id="@+id/d5_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="9.8sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d5_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="🌤️" android:textSize="18sp" />
+            <TextView android:id="@+id/d5_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:includeFontPadding="false" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.6sp" android:textStyle="bold" />
+            <TextView android:id="@+id/d5_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Header overlaid on top border -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="top"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingLeft="6dp"
-        android:paddingRight="6dp">
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp">
 
-        <TextView
-            android:id="@+id/tv_city_name"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="1. Porto Alegre"
-            android:textColor="#FFFFFFFF"
-            android:textSize="11.6sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_city_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_border_cutout"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:minHeight="15dp"
+                android:paddingLeft="3.5dp"
+                android:paddingRight="3.5dp"
+                android:text="Porto Alegre"
+                android:textColor="#FFFFFFFF"
+                android:textSize="11.8sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tv_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
+            android:background="@drawable/bg_border_cutout"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:minHeight="15dp"
+            android:paddingLeft="3.5dp"
+            android:paddingRight="3.5dp"
             android:text="&lt;25°C"
             android:textColor="#FF4ADE80"
-            android:textSize="9.8sp"
+            android:textSize="10.4sp"
             android:textStyle="bold" />
     </LinearLayout>
-
-    <!-- 6 days row (inline min°-max°C + unified single-line M: XX% | T: YY% rain) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4.5dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <!-- Day 0 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d0_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua 30" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d0_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d0_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d0_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-
-        <ImageView android:layout_width="1dp" android:layout_height="44dp" android:background="#22FFFFFF" android:contentDescription="@null" />
-
-        <!-- Day 1 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d1_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui 31" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d1_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d1_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d1_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-
-        <ImageView android:layout_width="1dp" android:layout_height="44dp" android:background="#22FFFFFF" android:contentDescription="@null" />
-
-        <!-- Day 2 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d2_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sex 01" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d2_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d2_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d2_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-
-        <ImageView android:layout_width="1dp" android:layout_height="44dp" android:background="#22FFFFFF" android:contentDescription="@null" />
-
-        <!-- Day 3 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d3_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sáb 02" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d3_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d3_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d3_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-
-        <ImageView android:layout_width="1dp" android:layout_height="44dp" android:background="#22FFFFFF" android:contentDescription="@null" />
-
-        <!-- Day 4 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d4_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom 03" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d4_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d4_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d4_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-
-        <ImageView android:layout_width="1dp" android:layout_height="44dp" android:background="#22FFFFFF" android:contentDescription="@null" />
-
-        <!-- Day 5 -->
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_horizontal" android:orientation="vertical">
-            <TextView android:id="@+id/d5_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seg 04" android:textColor="#FFE2E8F0" android:textSize="9sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d5_icon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌤️" android:textSize="16sp" />
-            <TextView android:id="@+id/d5_temp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-condensed" android:maxLines="1" android:text="--°C" android:textColor="#FFFFFFFF" android:textSize="9.3sp" android:textStyle="bold" />
-            <TextView android:id="@+id/d5_rain" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:ellipsize="end" android:fontFamily="sans-serif-condensed" android:gravity="center" android:includeFontPadding="false" android:letterSpacing="-0.02" android:maxLines="1" android:paddingLeft="1.5dp" android:paddingRight="1.5dp" android:text="M: --% | T: --%" android:textColor="@color/rain_text" android:textSize="7.3sp" />
-        </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>

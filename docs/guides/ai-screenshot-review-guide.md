@@ -1,7 +1,7 @@
 # Guia de Revisão de Capturas de Tela para IA — Rota Clima RS
 
 > **Uso:** Envie este documento junto com as capturas de tela (widgets **Fim de Semana**, **Próximos 6 Dias** e/ou telas do app **Rota Clima RS**) para outra IA executar uma auditoria exaustiva, célula por célula, encontrando erros de dados, lógica, layout e consistência.
-> **Referência de regras:** `v0.10.1` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
+> **Referência de regras:** `v0.11.0` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
 
 ---
 
@@ -22,9 +22,11 @@
 ### 2.1 Dois widgets independentes
 - **Widget 1 — Fim de Semana:**
   - Grade de **2 cidades por linha**, até **16 cidades (8 linhas)** visíveis sem rolagem nem corte inferior.
-  - Cada card exibe `Sábado:` e `Domingo:` lado a lado com divisória vertical (exceto aos domingos, quando exibe somente `Domingo (Hoje):`).
+  - **Sem números** antes do nome da cidade; título e faixa de temperatura **sobrepostos à borda superior** do card.
+  - Cada card exibe **`Sábado`** e **`Domingo`** (sem `:`) lado a lado com divisória vertical (exceto aos domingos, quando exibe somente **`Domingo (Hoje)`**).
 - **Widget 2 — Próximos 6 Dias:**
   - Lista de **1 cidade por linha**, até **7 cidades** visíveis sem rolagem nem corte inferior.
+  - **Sem números** antes do nome da cidade; título e faixa de temperatura **sobrepostos à borda superior** do card.
   - Cada card exibe **6 colunas consecutivas** (`Qui 31`, `Sex 01`, `Sáb 02`, ...), separadas por divisórias verticais sutis.
 
 ### 2.2 Regras matemáticas e semânticas (conferir em TODA célula)
@@ -34,8 +36,8 @@
 | **Temperatura diária** | `min°-max°C` nos **dois** widgets, sempre com `min <= max` e unidade `°C`. | Falta de `C` nos 6 Dias (`20°-28°` em vez de `20°-28°C`); `min > max`; valores absurdos ou placeholders `--°C`. |
 | **Badge superior direito do card** | Calculado sobre as **máximas diárias** do card: se `maior_máxima < 25`, deve ser **`<25°C`**; senão, **`<menor_máxima>°-<maior_máxima>°C`** (em domingo único: `<máx>°C`). | Usar a temperatura *mínima* no lugar da menor *máxima*; faixa não bater com os dias exibidos no próprio card. |
 | **Cor da borda e do badge (`AlertLevel`)** | Definida pelo **pico das máximas** do card (`peakMax`):<br>• **Verde (`#4ADE80`) — Ideal:** `peakMax < 25` (`<= 24°C`)<br>• **Amarelo (`#FACC15`) — Atenção:** `25 <= peakMax <= 30`<br>• **Vermelho (`#F87171`) — Quente:** `peakMax > 30` (`>= 31°C`) | Card com máx `24°C` em borda amarela; card com máx `25°C` ou `30°C` fora do amarelo; card com máx `31°C` sem borda vermelha; cor do texto do badge diferente da borda. |
-| **Chuva por período (`M` / `T`)** | Formato idêntico nos dois widgets: **`M: XX% \| T: YY%`** (com espaço após `:`, sem emoji `💧`, cor azul-gelo `#BAE6FD`, sempre em **1 linha**). Valores `0%..100%`. | Divergência `M:25%` vs `M: 25%`; presença de `💧`; quebra em 2 linhas; corte (`...`); `--%` em widget já carregado. |
-| **Ícone (Emoji) vs. Chuva Diurna** | Regra determinística baseada em **`peakRain = max(M, T)`** (período diurno `06h–18h`):<br>• **`peakRain >= 75%`:** obrigatoriamente **`🌧️`** ou **`⛈️`** (se houver consenso diurno de trovoada).<br>• **`45% <= peakRain <= 74%`:** obrigatoriamente **`🌦️`** (nunca `☀️`/`🌤️`/`☁️`, nunca `🌧️` e **nunca `⛈️`**).<br>• **`peakRain <= 44%`:** obrigatoriamente seco (**`☀️`**, **`🌤️`**, **`☁️`** ou **`🌫️`**) — **nunca** `🌦️`/`🌧️`/`⛈️`.<br>• **`peakRain <= 10%`:** dias muito secos com céu aberto devem conseguir exibir **`☀️`** (atenção se *nenhum* dia `<= 10%` da tela inteira mostrar `☀️`). | **Inversão de severidade** (ex.: dia `74%` com `⛈️` ao lado de dia `76%`–`91%` com `🌧️`); contradição entre cidades com o mesmo `peakRain` (ex.: duas cidades com `53%`, uma `🌤️` e outra `🌦️`); ícone de chuva em dia `< 45%` por vazamento de chuva noturna; ausência total de `☀️` em dias `<= 10%`. |
+| **Chuva por período (`M` / `T`)** | Formato idêntico nos dois widgets: **`M: XX% \| T: YY%`** (com espaço após `:`, sem emoji `💧`, cor azul-gelo `#BAE6FD`, sempre em **1 linha**). Valores `0%..100%`. Em fallback sem fonte numérica de chuva (ex.: apenas `CPTEC`), deve mostrar **`M: --% \| T: --%`** — **nunca** `M: 0% \| T: 0%`. | Divergência `M:25%` vs `M: 25%`; presença de `💧`; quebra em 2 linhas; corte (`...`); **`M: 0% \| T: 0%` em todas as células quando o rodapé mostra só `CPTEC`**. |
+| **Ícone (Emoji) vs. Chuva Diurna** | Com chuva numérica presente (`hasRainProbability = true`), regra determinística por **`peakRain = max(M, T)`** (`06h–18h`):<br>• **`peakRain >= 75%`:** **`🌧️`** ou **`⛈️`** (consenso diurno de trovoada).<br>• **`45% <= peakRain <= 74%`:** **`🌦️`** (nunca `☀️`/`🌤️`/`☁️`, nunca `🌧️` e **nunca `⛈️`**).<br>• **`peakRain <= 44%`:** seco (**`☀️`**, **`🌤️`**, **`☁️`** ou **`🌫️`**) — **nunca** `🌦️`/`🌧️`/`⛈️`.<br>• **`peakRain <= 10%`:** permite **`☀️`** quando há sinal real de céu limpo.<br>Em fallback sem chuva numérica (`M: --% \| T: --%`), o ícone da fonte deve ser preservado (ex.: `🌧️`/`🌦️`/`⛈️`). | **Inversão de severidade** (ex.: dia `74%` com `⛈️` ao lado de dia `76%`–`91%` com `🌧️`); contradição entre cidades com o mesmo `peakRain`; ícone de chuva em dia `< 45%` por vazamento de chuva noturna; rebaixamento falso para `🌤️` em fallback só com `CPTEC`. |
 
 ### 2.3 Sincronia cruzada entre os dois widgets
 Quando houver capturas simultâneas do **Fim de Semana** e dos **Próximos 6 Dias**:

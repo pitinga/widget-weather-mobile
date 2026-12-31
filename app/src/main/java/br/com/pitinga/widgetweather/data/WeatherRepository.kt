@@ -83,6 +83,34 @@ class WeatherRepository(
         }
     }
 
+    fun fetchAndCacheAll(
+        weekendCities: List<City> = CityStore(context).loadCities(WidgetListType.WEEKEND),
+        sixDayCities: List<City> = CityStore(context).loadCities(WidgetListType.SIX_DAY)
+    ): Pair<Result<WeatherSnapshot>, Result<MultiDayWeatherSnapshot>> {
+        val today = brazilToday()
+        val (weekendResult, sixDayResult) = aggregator.fetchAllSnapshots(
+            weekendCities = weekendCities,
+            sixDayCities = sixDayCities,
+            dayCount = SIX_DAY_COUNT,
+            today = today
+        )
+        weekendResult.onSuccess { snapshot ->
+            prefs.edit()
+                .putString(KEY_RESOLVED_WEEKEND, SnapshotCacheCodec.encodeWeekend(snapshot))
+                .putString(KEY_SIG, citiesSignature(weekendCities))
+                .putLong(KEY_UPDATED_AT, snapshot.updatedAtMillis)
+                .apply()
+        }
+        sixDayResult.onSuccess { snapshot ->
+            prefs.edit()
+                .putString(KEY_RESOLVED_6D, SnapshotCacheCodec.encodeMultiDay(snapshot))
+                .putString(KEY_SIG_6D, citiesSignature(sixDayCities))
+                .putLong(KEY_UPDATED_AT_6D, snapshot.updatedAtMillis)
+                .apply()
+        }
+        return weekendResult to sixDayResult
+    }
+
     private fun loadLegacyWeekend(cities: List<City>): WeatherSnapshot? {
         val raw = prefs.getString(KEY_RAW_JSON, null) ?: return null
         val updatedAt = prefs.getLong(KEY_UPDATED_AT, 0L)

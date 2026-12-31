@@ -17,7 +17,9 @@ import kotlin.math.roundToInt
  */
 class OpenMeteoSource(
     override val weight: Double = 0.40,
-    private val fetcher: (String) -> String? = { url -> SourceHttpClient.get(url, Charsets.UTF_8, 10_000) }
+    private val fetcher: (String) -> String? = { url -> SourceHttpClient.get(url, Charsets.UTF_8, 10_000) },
+    private val maxAttempts: Int = 2,
+    private val retryDelayMs: Long = 450L
 ) : ForecastSource {
 
     override val id: String = "open_meteo"
@@ -30,8 +32,17 @@ class OpenMeteoSource(
     ): Result<Map<Int, Map<String, SourceDayForecast>>> = runCatching {
         if (cities.isEmpty()) return@runCatching emptyMap()
         val url = buildUrl(cities, forecastDays)
-        val body = fetcher(url) ?: error("Falha ao consultar Open-Meteo")
-        parseBatchJson(body, cities)
+        val attempts = maxAttempts.coerceAtLeast(1)
+        var body: String? = null
+        for (attempt in 1..attempts) {
+            body = fetcher(url)
+            if (!body.isNullOrBlank()) break
+            if (attempt < attempts && retryDelayMs > 0L) {
+                runCatching { Thread.sleep(retryDelayMs) }
+            }
+        }
+        val payload = body?.takeIf { it.isNotBlank() } ?: error("Falha ao consultar Open-Meteo")
+        parseBatchJson(payload, cities)
     }
 
     companion object {
@@ -66,7 +77,12 @@ class OpenMeteoSource(
             jsonBody: String,
             cities: List<City>
         ): Map<Int, Map<String, SourceDayForecast>> {
-            val array = JSONArray(jsonBody)
+            val trimmed = jsonBody.trim()
+            val array = if (trimmed.startsWith("{")) {
+                JSONArray().put(JSONObject(trimmed))
+            } else {
+                JSONArray(trimmed)
+            }
             val count = min(array.length(), cities.size)
             val result = linkedMapOf<Int, Map<String, SourceDayForecast>>()
 

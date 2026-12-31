@@ -70,6 +70,7 @@ object ForecastMerger {
         val hasHourly = contributions.any {
             it.forecast.morningRainProbability != null || it.forecast.afternoonRainProbability != null
         }
+        val hasNumericRain = hasHourly || contributions.any { it.forecast.dailyRainProbability != null }
         val effectiveRain = if (hasHourly) max(morningRain, afternoonRain) else dailyRain
 
         // Pick condition from the highest-weight source that provided one.
@@ -79,9 +80,13 @@ object ForecastMerger {
             ?.forecast?.condition
             ?: WeatherCondition.PARTLY_CLOUDY
 
-        val hasStormSignal = contributions.any { it.forecast.condition == WeatherCondition.STORM }
-        val hasClearSignal = contributions.any { it.forecast.condition == WeatherCondition.CLEAR }
-        val resolvedCondition = resolveCondition(preferredCondition, effectiveRain, hasStormSignal, hasClearSignal)
+        val resolvedCondition = if (hasNumericRain) {
+            val hasStormSignal = contributions.any { it.forecast.condition == WeatherCondition.STORM }
+            val hasClearSignal = contributions.any { it.forecast.condition == WeatherCondition.CLEAR }
+            resolveCondition(preferredCondition, effectiveRain, hasStormSignal, hasClearSignal)
+        } else {
+            preferredCondition
+        }
 
         val roundedMin = minTemp.roundToInt()
         val roundedMax = maxTemp.roundToInt()
@@ -89,11 +94,12 @@ object ForecastMerger {
         return DayForecast(
             minTemp = min(roundedMin, roundedMax),
             maxTemp = max(roundedMin, roundedMax),
-            rainProbability = effectiveRain,
+            rainProbability = if (hasNumericRain) effectiveRain else 0,
             weatherCode = 0,
             weatherEmoji = resolvedCondition.emoji,
-            morningRainProbability = morningRain,
-            afternoonRainProbability = afternoonRain
+            morningRainProbability = if (hasNumericRain) morningRain else 0,
+            afternoonRainProbability = if (hasNumericRain) afternoonRain else 0,
+            hasRainProbability = hasNumericRain
         )
     }
 

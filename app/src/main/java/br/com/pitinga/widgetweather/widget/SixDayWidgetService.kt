@@ -53,7 +53,7 @@ private class SixDayWidgetFactory(
         val city = cities[position]
         val forecast = forecastByNumber[city.number]
 
-        row.setTextViewText(R.id.tv_city_name, city.displayTitle)
+        row.setTextViewText(R.id.tv_city_name, city.name)
         if (forecast != null) {
             val (bgRes, badgeColor) = when (forecast.alertLevel) {
                 AlertLevel.IDEAL -> R.drawable.bg_card_green to COLOR_GREEN
@@ -93,7 +93,7 @@ private class SixDayWidgetFactory(
             }
         }
 
-        row.setOnClickFillInIntent(R.id.card_container, Intent())
+        row.setOnClickFillInIntent(R.id.card_root, Intent())
         return row
     }
 

@@ -21,8 +21,7 @@ class WeatherWorker(
 
     override suspend fun doWork(): Result {
         val repo = WeatherRepository(applicationContext)
-        val weekendResult = repo.fetchAndCache()
-        val sixDayResult = repo.fetchAndCacheSixDay()
+        val (weekendResult, sixDayResult) = repo.fetchAndCacheAll()
         WeatherWidgetProvider.updateAllWidgets(applicationContext)
         SixDayWidgetProvider.updateAllWidgets(applicationContext)
         return if (weekendResult.isSuccess || sixDayResult.isSuccess) Result.success() else Result.retry()

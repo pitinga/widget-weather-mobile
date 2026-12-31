@@ -211,4 +211,142 @@ class ForecastMergerTest {
         // ecmwf=STORM(95), gfs=RAIN(61), icon=SHOWERS(80) -> median is RAIN, ignoring night storms and single outlier!
         assertEquals(WeatherCondition.RAIN, day.condition)
     }
+
+    @Test
+    fun `mergeDay preserves source icon and reports missing rain when no source has numeric rain probability`() {
+        val rainDay = ForecastMerger.mergeDay(
+            listOf(
+                WeightedSourceDay(
+                    "cptec", 0.60,
+                    SourceDayForecast("2027-01-04", 20.0, 27.0, condition = WeatherCondition.RAIN)
+                )
+            )
+        )
+        val stormDay = ForecastMerger.mergeDay(
+            listOf(
+                WeightedSourceDay(
+                    "cptec", 0.60,
+                    SourceDayForecast("2027-01-05", 19.0, 26.0, condition = WeatherCondition.STORM)
+                )
+            )
+        )
+        assertEquals("🌧️", rainDay.weatherEmoji)
+        assertEquals(false, rainDay.hasRainProbability)
+        assertEquals("M: --% | T: --%", rainDay.rainPeriodSingleLine)
+        assertEquals("⛈️", stormDay.weatherEmoji)
+        assertEquals(false, stormDay.hasRainProbability)
+
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val snapshot = br.com.pitinga.widgetweather.model.WeatherSnapshot(
+            updatedAtMillis = 999L,
+            forecasts = listOf(
+                br.com.pitinga.widgetweather.model.CityForecast(
+                    city = city,
+                    saturday = rainDay,
+                    sunday = stormDay,
+                    alertLevel = AlertLevel.ATTENTION,
+                    headerBadge = "26°-27°C",
+                    usedCptec = true
+                )
+            ),
+            weekendDatesLabel = "Sáb 02/01 • Dom 03/01",
+            sourcesLabel = "CPTEC"
+        )
+        val decoded = SnapshotCacheCodec.decodeWeekend(SnapshotCacheCodec.encodeWeekend(snapshot))
+        assertNotNull(decoded)
+        assertEquals(false, decoded!!.forecasts.first().saturday.hasRainProbability)
+        assertEquals("M: --% | T: --%", decoded.forecasts.first().saturday.rainPeriodSingleLine)
+        assertEquals("🌧️", decoded.forecasts.first().saturday.weatherEmoji)
+    }
+
+    @Test
+    fun `aggregator fetchAllSnapshots fetches each source once with deduplicated cities and identical shared data`() {
+        val poa = DefaultCities.RS_WEEKEND_ROUTE[0]
+        val gramado = DefaultCities.RS_WEEKEND_ROUTE[9]
+        val butia = City(2, "Butiá", -30.1197, -51.9622, cptecId = 1046)
+        var callCount = 0
+        var lastCities: List<City> = emptyList()
+
+        val countingSource = object : ForecastSource {
+            override val id = "mock"
+            override val displayName = "Mock"
+            override val shortLabel = "Mock"
+            override val weight = 1.0
+            override fun fetch(
+                cities: List<City>,
+                forecastDays: Int
+            ): Result<Map<Int, Map<String, SourceDayForecast>>> {
+                callCount++
+                lastCities = cities
+                val map = cities.associate { c ->
+                    c.cptecId to mapOf(
+                        "2026-12-31" to SourceDayForecast("2026-12-31", 19.0, 25.0, 10, 20, condition = WeatherCondition.PARTLY_CLOUDY),
+                        "2027-01-01" to SourceDayForecast("2027-01-01", 18.0, 26.0, 5, 10, condition = WeatherCondition.CLEAR),
+                        "2027-01-02" to SourceDayForecast("2027-01-02", 20.0, 28.0, 24, 34, condition = WeatherCondition.PARTLY_CLOUDY),
+                        "2027-01-03" to SourceDayForecast("2027-01-03", 21.0, 29.0, 3, 23, condition = WeatherCondition.PARTLY_CLOUDY)
+                    )
+                }
+                return Result.success(map)
+            }
+        }
+
+        val aggregator = ForecastAggregator(listOf(countingSource))
+        val (weekendRes, sixDayRes) = aggregator.fetchAllSnapshots(
+            weekendCities = listOf(poa, gramado),
+            sixDayCities = listOf(poa, butia),
+            dayCount = 6,
+            today = LocalDate.parse("2026-12-31"),
+            nowMillis = 5555L
+        )
+        assertEquals(1, callCount)
+        assertEquals(setOf(poa.cptecId, gramado.cptecId, butia.cptecId), lastCities.map { it.cptecId }.toSet())
+        val wk = weekendRes.getOrThrow()
+        val d6 = sixDayRes.getOrThrow()
+        assertEquals(5555L, wk.updatedAtMillis)
+        assertEquals(5555L, d6.updatedAtMillis)
+        val wkPoaSat = wk.forecasts.first { it.city.cptecId == poa.cptecId }.saturday
+        val d6PoaSat = d6.forecasts.first { it.city.cptecId == poa.cptecId }.days.first { it.isoDate == "2027-01-02" }.forecast
+        assertEquals(wkPoaSat, d6PoaSat)
+    }
+
+    @Test
+    fun `OpenMeteoSource parseBatchJson supports single-city JSONObject payload`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val singleObjJson = """
+            {
+              "daily": {
+                "time": ["2027-01-02"],
+                "temperature_2m_min": [20.0],
+                "temperature_2m_max": [28.0],
+                "precipitation_probability_max": [30],
+                "weather_code": [2]
+              }
+            }
+        """.trimIndent()
+        val parsed = br.com.pitinga.widgetweather.forecast.sources.OpenMeteoSource.parseBatchJson(singleObjJson, listOf(city))
+        val day = parsed[city.cptecId]?.get("2027-01-02")
+        assertNotNull(day)
+        assertEquals(20.0, day!!.minTemp!!, 0.01)
+        assertEquals(28.0, day.maxTemp!!, 0.01)
+        assertEquals(30, day.dailyRainProbability)
+    }
+
+    @Test
+    fun `OpenMeteoSource retries once when first fetch returns null`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        var attempts = 0
+        val source = br.com.pitinga.widgetweather.forecast.sources.OpenMeteoSource(
+            fetcher = {
+                attempts++
+                if (attempts == 1) null
+                else """[{"daily":{"time":["2027-01-02"],"temperature_2m_min":[20],"temperature_2m_max":[28],"precipitation_probability_max":[25],"weather_code":[2]}}]"""
+            },
+            maxAttempts = 2,
+            retryDelayMs = 0L
+        )
+        val result = source.fetch(listOf(city), forecastDays = 8)
+        assertTrue(result.isSuccess)
+        assertEquals(2, attempts)
+        assertEquals(28.0, result.getOrThrow()[city.cptecId]!!["2027-01-02"]!!.maxTemp!!, 0.01)
+    }
 }

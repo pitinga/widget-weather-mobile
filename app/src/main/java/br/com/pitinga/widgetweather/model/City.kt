@@ -29,19 +29,32 @@ data class DayForecast(
     val weatherCode: Int,
     val weatherEmoji: String = "",
     val morningRainProbability: Int = rainProbability,
-    val afternoonRainProbability: Int = rainProbability
+    val afternoonRainProbability: Int = rainProbability,
+    val hasRainProbability: Boolean = true
 ) {
     /** Single-line format for Weekend widget: "M: 50% | T: 75%" */
     val rainPeriodSingleLine: String
-        get() = "M: $morningRainProbability% | T: $afternoonRainProbability%"
+        get() = if (hasRainProbability) {
+            "M: $morningRainProbability% | T: $afternoonRainProbability%"
+        } else {
+            "M: --% | T: --%"
+        }
 
     /** Compact single-line format for 6-day columns so font can be larger without wrapping: "M:50% | T:75%" */
     val rainPeriodCompact: String
-        get() = "M:$morningRainProbability% | T:$afternoonRainProbability%"
+        get() = if (hasRainProbability) {
+            "M:$morningRainProbability% | T:$afternoonRainProbability%"
+        } else {
+            "M:--% | T:--%"
+        }
 
     /** Stacked 2-line format (retained for reference/compatibility): "M: 50%\nT: 75%" */
     val rainPeriodStacked: String
-        get() = "M: $morningRainProbability%\nT: $afternoonRainProbability%"
+        get() = if (hasRainProbability) {
+            "M: $morningRainProbability%\nT: $afternoonRainProbability%"
+        } else {
+            "M: --%\nT: --%"
+        }
 }
 
 data class NamedDayForecast(
