@@ -75,12 +75,12 @@ private class SixDayWidgetFactory(
                     row.setTextViewText(labelId, day.shortLabel)
                     row.setTextViewText(iconId, emoji)
                     row.setTextViewText(tempId, "${day.forecast.minTemp}°-${day.forecast.maxTemp}°")
-                    row.setTextViewText(rainId, day.forecast.rainPeriodStacked)
+                    row.setTextViewText(rainId, day.forecast.rainPeriodSingleLine)
                 } else {
                     row.setTextViewText(labelId, "--")
                     row.setTextViewText(iconId, "🌤️")
                     row.setTextViewText(tempId, "--°")
-                    row.setTextViewText(rainId, "💧 M: --%\nT: --%")
+                    row.setTextViewText(rainId, "💧 M: --% | T: --%")
                 }
             }
         } else {
@@ -92,7 +92,7 @@ private class SixDayWidgetFactory(
                 row.setTextViewText(labelId, "--")
                 row.setTextViewText(iconId, "🌤️")
                 row.setTextViewText(tempId, "--°")
-                row.setTextViewText(rainId, "💧 M: --%\nT: --%")
+                row.setTextViewText(rainId, "💧 M: --% | T: --%")
             }
         }
 

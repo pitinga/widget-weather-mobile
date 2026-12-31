@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.9.1] - 2026-12-31
+### Changed
+- **Fim de Semana (`widget_list_row.xml` / `widget_city_card.xml`):** conteúdo de cada célula (`Sábado:` / `Domingo:`, ícone + temperatura e `💧 M: XX% | T: YY%`) centralizado horizontalmente dentro da célula.
+- **Próximos 6 Dias (`widget_six_day_card.xml` / `SixDayWidgetService` / `MainActivity`):** unificado para o mesmo formato em **linha única** **`💧 M: XX% | T: YY%`** com fonte reduzida (`5.6sp`) e padding lateral compacto (`5dp`), eliminando a quebra de linha e mantendo as 7 cidades sem rolagem.
+
 ## [0.9.0] - 2026-12-31
 ### Added
 - **Chance de chuva separada por período (Manhã vs. Tarde) nos dois widgets e prévias:**

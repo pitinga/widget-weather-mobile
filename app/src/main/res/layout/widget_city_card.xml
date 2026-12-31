@@ -60,6 +60,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
             <TextView
@@ -71,7 +72,7 @@
                 android:textStyle="bold" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
@@ -86,9 +87,8 @@
 
                 <TextView
                     android:id="@+id/tv_sat_temp"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginStart="2.5dp"
                     android:maxLines="1"
                     android:text="--°C"
@@ -103,6 +103,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:gravity="center"
                 android:maxLines="1"
                 android:text="💧 M: --% | T: --%"
                 android:textColor="#FFD1D5DB"
@@ -124,6 +125,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
             <TextView
@@ -136,7 +138,7 @@
                 android:textStyle="bold" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:gravity="center_vertical"
@@ -151,9 +153,8 @@
 
                 <TextView
                     android:id="@+id/tv_sun_temp"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginStart="2.5dp"
                     android:maxLines="1"
                     android:text="--°C"
@@ -168,6 +169,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
                 android:ellipsize="end"
+                android:gravity="center"
                 android:maxLines="1"
                 android:text="💧 M: --% | T: --%"
                 android:textColor="#FFD1D5DB"

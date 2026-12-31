@@ -473,7 +473,7 @@ class MainActivity : AppCompatActivity() {
                     card.findViewById<TextView>(tempRain.first).text =
                         "${day.forecast.minTemp}°-${day.forecast.maxTemp}°"
                     card.findViewById<TextView>(tempRain.second).text =
-                        day.forecast.rainPeriodStacked
+                        day.forecast.rainPeriodSingleLine
                 }
             }
             gridContainer.addView(card)
