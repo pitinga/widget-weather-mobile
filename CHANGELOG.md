@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.2] - 2026-12-31
+### Fixed
+- **Reconciliação bidirecional entre ícone e chuva diurna (`WeatherParser.reconcileEmojiWithRain` + `CptecParser`):**
+  - Corrigida a contradição inversa em que dias com baixa chuva diurna (ex.: Porto Alegre `M: 4% | T: 25%`, Gravataí `5%/27%`, Butiá `2%/19%`) exibiam nuvem de chuva forte **`🌧️`** devido à chuva noturna (`18h–23h`/`00h–05h`) no código diário 24h ou em siglas noturnas do CPTEC (`cn`, `pcn`, `pnn`).
+  - Regras agora 100% bidirecionais pelo pico diurno (`max(M, T)`): `< 30%` nunca exibe ícone de chuva (`🌤️`); `30%–59%` suaviza chuva forte (`🌧️`/`⛈️`) para pancadas (`🌦️`); `60%–74%` usa `🌦️`; `≥ 75%` usa `🌧️` (ou `⛈️`).
+  - Novo teste unitário cobrindo todas as faixas de reconciliação bidirecional em `WeatherParserTest`.
+
+### Changed
+- **Legibilidade dos percentuais M/T e ergonomia do rodapé (`android-ux-material3`):**
+  - **Próximos 6 Dias:** formato compacto **`💧M:XX%|T:YY%`** (`DayForecast.rainPeriodCompact`) permitindo subir a fonte de `5.6sp` para **`6.4sp`** (+14% mais legível) sem quebra de linha.
+  - **Fim de Semana:** fonte do `💧 M: XX% | T: YY%` ampliada de `7.2sp` para **`7.8sp`** dentro das células centralizadas.
+  - Botão de atualização **`↻`** no rodapé ampliado de `28dp` para **`32dp`** sem aumentar a altura da barra.
+
 ## [0.9.1] - 2026-12-31
 ### Changed
 - **Fim de Semana (`widget_list_row.xml` / `widget_city_card.xml`):** conteúdo de cada célula (`Sábado:` / `Domingo:`, ícone + temperatura e `💧 M: XX% | T: YY%`) centralizado horizontalmente dentro da célula.

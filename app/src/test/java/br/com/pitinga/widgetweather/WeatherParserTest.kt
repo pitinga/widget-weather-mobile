@@ -357,5 +357,28 @@ class WeatherParserTest {
         assertEquals(20, sun.rainProbability)
         assertEquals("🌤️", sun.weatherEmoji)
         assertEquals("💧 M: 10% | T: 20%", sun.rainPeriodSingleLine)
+        assertEquals("💧M:10%|T:20%", sun.rainPeriodCompact)
+    }
+
+    @Test
+    fun `reconcileEmojiWithRain demotes rain icons when daytime rain probability is low`() {
+        // Low daytime rain (<30%): e.g., POA 4%/25% or Butia 2%/19% -> never show rain cloud
+        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌧️", 25, 61))
+        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("⛈️", 19, 95))
+        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌦️", 27, 80))
+        assertEquals("☀️", WeatherParser.reconcileEmojiWithRain("☀️", 10, 0))
+
+        // Moderate daytime rain (30-59%): soften heavy rain to showers, keep dry icons as-is
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌧️", 51, 61))
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("⛈️", 48, 95))
+        assertEquals("🌤️", WeatherParser.reconcileEmojiWithRain("🌤️", 52, 2))
+
+        // High-moderate daytime rain (60-74%): showers
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌧️", 63, 61))
+        assertEquals("🌦️", WeatherParser.reconcileEmojiWithRain("🌤️", 68, 2))
+
+        // Very high daytime rain (>=75%): clear rain or thunderstorm
+        assertEquals("🌧️", WeatherParser.reconcileEmojiWithRain("🌦️", 78, 61))
+        assertEquals("⛈️", WeatherParser.reconcileEmojiWithRain("🌤️", 96, 95))
     }
 }

@@ -105,18 +105,31 @@ object WeatherParser {
     }
 
     /**
-     * Ensure the displayed weather icon never contradicts high rain probability.
-     * On small Android widget text sizes, 🌦️ looks very close to 🌤️, so >=75% rain
-     * is always promoted to a clear rain (🌧️) or thunderstorm (⛈️) icon.
+     * Bidirectional reconciliation so the displayed icon always matches daytime (06h-18h) rain risk:
+     * - >= 75%: always 🌧️ (or ⛈️ on thunderstorm)
+     * - 60..74%: softens 🌧️ to 🌦️; promotes dry icons to 🌦️ (or ⛈️ on thunderstorm)
+     * - 30..59%: softens heavy rain (🌧️/⛈️) to 🌦️
+     * - < 30%: demotes any rain icon (🌧️/⛈️/🌦️) to 🌤️ so overnight rain never contradicts a dry day
      */
     fun reconcileEmojiWithRain(rawEmoji: String, rainProbability: Int, auxWeatherCode: Int): String {
-        if (rainProbability >= 75) {
-            return if (rawEmoji == "⛈️" || auxWeatherCode >= 95) "⛈️" else "🌧️"
+        val isRainIcon = rawEmoji == "🌧️" || rawEmoji == "⛈️" || rawEmoji == "🌦️"
+        val isHeavyRainIcon = rawEmoji == "🌧️" || rawEmoji == "⛈️"
+        val isDryIcon = rawEmoji == "☀️" || rawEmoji == "🌤️" || rawEmoji == "☁️"
+        return when {
+            rainProbability >= 75 ->
+                if (rawEmoji == "⛈️" || auxWeatherCode >= 95) "⛈️" else "🌧️"
+            rainProbability >= 60 ->
+                when {
+                    rawEmoji == "⛈️" -> "⛈️"
+                    rawEmoji == "🌧️" -> "🌦️"
+                    isDryIcon -> if (auxWeatherCode >= 95) "⛈️" else "🌦️"
+                    else -> rawEmoji
+                }
+            rainProbability >= 30 ->
+                if (isHeavyRainIcon) "🌦️" else rawEmoji
+            else ->
+                if (isRainIcon) "🌤️" else rawEmoji
         }
-        if (rainProbability >= 60 && (rawEmoji == "☀️" || rawEmoji == "🌤️" || rawEmoji == "☁️")) {
-            return if (auxWeatherCode >= 95) "⛈️" else "🌦️"
-        }
-        return rawEmoji
     }
 
     /**

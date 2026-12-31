@@ -85,10 +85,10 @@ object CptecParser {
      * Reference: https://servicos.cptec.inpe.br/XML/
      */
     fun conditionToEmoji(code: String): String = when (code.trim().lowercase()) {
-        "ec", "ci", "c", "cm", "cn", "ct", "ch" -> "🌧️"
+        "ec", "ci", "c", "cm", "ct", "ch" -> "🌧️"
         "t", "tr", "cv" -> "⛈️"
-        "pp", "pc", "pcm", "pcn", "pct", "pnt", "pnm", "pnn", "pt", "pm", "in", "np", "npp" -> "🌦️"
-        "pn", "ps", "vn" -> "🌤️"
+        "pp", "pc", "pcm", "pct", "pnt", "pnm", "pt", "pm", "in", "np", "npp" -> "🌦️"
+        "pn", "ps", "vn", "cn", "pcn", "pnn" -> "🌤️"
         "n", "e", "nv", "npt", "npm", "npn" -> "☁️"
         "cl" -> "☀️"
         else -> "🌤️"

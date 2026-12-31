@@ -31,11 +31,15 @@ data class DayForecast(
     val morningRainProbability: Int = rainProbability,
     val afternoonRainProbability: Int = rainProbability
 ) {
-    /** Single-line format: "💧 M: 50% | T: 75%" */
+    /** Single-line format for Weekend widget: "💧 M: 50% | T: 75%" */
     val rainPeriodSingleLine: String
         get() = "💧 M: $morningRainProbability% | T: $afternoonRainProbability%"
 
-    /** Stacked 2-line format for narrow 6-day columns */
+    /** Compact single-line format for 6-day columns so font can be larger without wrapping: "💧M:50%|T:75%" */
+    val rainPeriodCompact: String
+        get() = "💧M:$morningRainProbability%|T:$afternoonRainProbability%"
+
+    /** Stacked 2-line format (retained for reference/compatibility) */
     val rainPeriodStacked: String
         get() = "💧 M: $morningRainProbability%\nT: $afternoonRainProbability%"
 }
