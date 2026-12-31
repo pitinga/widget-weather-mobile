@@ -125,13 +125,90 @@ class ForecastMergerTest {
     @Test
     fun `resolveCondition handles all daytime rain thresholds deterministically`() {
         assertEquals(WeatherCondition.CLEAR, ForecastMerger.resolveCondition(WeatherCondition.CLEAR, 10, false))
+        assertEquals(WeatherCondition.CLEAR, ForecastMerger.resolveCondition(WeatherCondition.PARTLY_CLOUDY, 6, false, hasClearSignal = true))
+        assertEquals(WeatherCondition.CLOUDY, ForecastMerger.resolveCondition(WeatherCondition.CLOUDY, 5, false, hasClearSignal = true))
         assertEquals(WeatherCondition.PARTLY_CLOUDY, ForecastMerger.resolveCondition(WeatherCondition.RAIN, 25, false))
         assertEquals(WeatherCondition.PARTLY_CLOUDY, ForecastMerger.resolveCondition(WeatherCondition.SHOWERS, 44, false))
         assertEquals(WeatherCondition.SHOWERS, ForecastMerger.resolveCondition(WeatherCondition.PARTLY_CLOUDY, 45, false))
         assertEquals(WeatherCondition.SHOWERS, ForecastMerger.resolveCondition(WeatherCondition.CLEAR, 59, false))
         assertEquals(WeatherCondition.SHOWERS, ForecastMerger.resolveCondition(WeatherCondition.RAIN, 74, false))
-        assertEquals(WeatherCondition.STORM, ForecastMerger.resolveCondition(WeatherCondition.SHOWERS, 65, true))
+        // 45..74% never escalates to STORM so 74% cannot outrank a 76% RAIN day
+        assertEquals(WeatherCondition.SHOWERS, ForecastMerger.resolveCondition(WeatherCondition.SHOWERS, 74, true))
         assertEquals(WeatherCondition.RAIN, ForecastMerger.resolveCondition(WeatherCondition.SHOWERS, 75, false))
         assertEquals(WeatherCondition.STORM, ForecastMerger.resolveCondition(WeatherCondition.CLEAR, 90, true))
+    }
+
+    @Test
+    fun `mergeDay prevents 74 percent day from showing severer icon than 76 percent day and shows sun on very dry clear days`() {
+        // Porto Alegre Seg 04 (T:76%, no storm -> 🌧️) vs Ter 05 (T:74%, auxiliary storm signal -> 🌦️)
+        val poaSeg = ForecastMerger.mergeDay(
+            listOf(
+                WeightedSourceDay("cptec", 0.60, SourceDayForecast("2027-01-04", 22.0, 29.0, condition = WeatherCondition.RAIN)),
+                WeightedSourceDay("open_meteo", 0.40, SourceDayForecast("2027-01-04", 22.0, 29.0, morningRainProbability = 46, afternoonRainProbability = 76, condition = WeatherCondition.RAIN))
+            )
+        )
+        val poaTer = ForecastMerger.mergeDay(
+            listOf(
+                WeightedSourceDay("cptec", 0.60, SourceDayForecast("2027-01-05", 22.0, 29.0, condition = WeatherCondition.SHOWERS)),
+                WeightedSourceDay("open_meteo", 0.40, SourceDayForecast("2027-01-05", 22.0, 29.0, morningRainProbability = 62, afternoonRainProbability = 74, condition = WeatherCondition.STORM))
+            )
+        )
+        assertEquals("🌧️", poaSeg.weatherEmoji)
+        assertEquals("🌦️", poaTer.weatherEmoji)
+
+        // Butiá Sex 01 (M:4% | T:6%, CPTEC partly cloudy + Open-Meteo clear -> ☀️)
+        val butiaSex = ForecastMerger.mergeDay(
+            listOf(
+                WeightedSourceDay("cptec", 0.60, SourceDayForecast("2027-01-01", 18.0, 26.0, condition = WeatherCondition.PARTLY_CLOUDY)),
+                WeightedSourceDay("open_meteo", 0.40, SourceDayForecast("2027-01-01", 18.0, 26.0, morningRainProbability = 4, afternoonRainProbability = 6, condition = WeatherCondition.CLEAR))
+            )
+        )
+        assertEquals("☀️", butiaSex.weatherEmoji)
+    }
+
+    @Test
+    fun `OpenMeteoSource uses daytime 06h-17h multi-model median condition and ignores nighttime or single-model outlier storms`() {
+        val city = DefaultCities.RS_WEEKEND_ROUTE.first()
+        val json = """
+            [
+              {
+                "daily": {
+                  "time": ["2027-01-05"],
+                  "temperature_2m_min_ecmwf_ifs025": [22],
+                  "temperature_2m_min_gfs_seamless": [22],
+                  "temperature_2m_min_icon_seamless": [22],
+                  "temperature_2m_max_ecmwf_ifs025": [29],
+                  "temperature_2m_max_gfs_seamless": [29],
+                  "temperature_2m_max_icon_seamless": [29],
+                  "precipitation_probability_max_ecmwf_ifs025": [80],
+                  "precipitation_probability_max_gfs_seamless": [70],
+                  "precipitation_probability_max_icon_seamless": [75],
+                  "weather_code_ecmwf_ifs025": [95],
+                  "weather_code_gfs_seamless": [95],
+                  "weather_code_icon_seamless": [95]
+                },
+                "hourly": {
+                  "time": [
+                    "2027-01-05T02:00",
+                    "2027-01-05T10:00",
+                    "2027-01-05T15:00",
+                    "2027-01-05T22:00"
+                  ],
+                  "precipitation_probability_ecmwf_ifs025": [90, 60, 74, 95],
+                  "precipitation_probability_gfs_seamless": [90, 64, 74, 95],
+                  "precipitation_probability_icon_seamless": [90, 62, 74, 95],
+                  "weather_code_ecmwf_ifs025": [95, 2, 95, 95],
+                  "weather_code_gfs_seamless": [95, 2, 61, 95],
+                  "weather_code_icon_seamless": [95, 2, 80, 95]
+                }
+              }
+            ]
+        """.trimIndent()
+
+        val parsed = br.com.pitinga.widgetweather.forecast.sources.OpenMeteoSource.parseBatchJson(json, listOf(city))
+        val day = parsed[city.cptecId]!!["2027-01-05"]!!
+        // At 02:00 and 22:00 all 3 models say 95 (STORM), but during daytime (10:00 & 15:00):
+        // ecmwf=STORM(95), gfs=RAIN(61), icon=SHOWERS(80) -> median is RAIN, ignoring night storms and single outlier!
+        assertEquals(WeatherCondition.RAIN, day.condition)
     }
 }

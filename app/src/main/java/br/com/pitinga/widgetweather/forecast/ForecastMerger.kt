@@ -18,15 +18,16 @@ object ForecastMerger {
 
     /**
      * Deterministic icon reconciliation strictly driven by daytime (06h-18h) peak rain risk:
-     * - >= 75%: STORM if any source signals storm, else RAIN
-     * - 45..74%: STORM if any source signals storm and rain >= 60%, else SHOWERS
-     * - 30..44%: keeps dry/cloud condition (demotes any rain icon to PARTLY_CLOUDY)
-     * - < 30%: keeps dry/fog condition (demotes any rain icon to PARTLY_CLOUDY)
+     * - >= 75%: STORM if any source signals daytime storm, else RAIN
+     * - 45..74%: always SHOWERS (never outranks a >=75% RAIN day with a STORM icon)
+     * - < 45%: demotes any rain icon to PARTLY_CLOUDY; promotes to CLEAR when rain <= 10%
+     *   and at least one source reports CLEAR (without overriding CLOUDY/FOG)
      */
     fun resolveCondition(
         preferred: WeatherCondition,
         daytimeRainProbability: Int,
-        hasStormSignal: Boolean
+        hasStormSignal: Boolean,
+        hasClearSignal: Boolean = false
     ): WeatherCondition = when {
         daytimeRainProbability >= 75 ->
             if (preferred == WeatherCondition.STORM || hasStormSignal) {
@@ -35,13 +36,17 @@ object ForecastMerger {
                 WeatherCondition.RAIN
             }
         daytimeRainProbability >= 45 ->
-            if (daytimeRainProbability >= 60 && (preferred == WeatherCondition.STORM || hasStormSignal)) {
-                WeatherCondition.STORM
+            WeatherCondition.SHOWERS
+        else -> {
+            val dryBase = if (preferred.isRain) WeatherCondition.PARTLY_CLOUDY else preferred
+            if (daytimeRainProbability <= 10 && hasClearSignal &&
+                dryBase != WeatherCondition.CLOUDY && dryBase != WeatherCondition.FOG
+            ) {
+                WeatherCondition.CLEAR
             } else {
-                WeatherCondition.SHOWERS
+                dryBase
             }
-        else ->
-            if (preferred.isRain) WeatherCondition.PARTLY_CLOUDY else preferred
+        }
     }
 
     /**
@@ -75,7 +80,8 @@ object ForecastMerger {
             ?: WeatherCondition.PARTLY_CLOUDY
 
         val hasStormSignal = contributions.any { it.forecast.condition == WeatherCondition.STORM }
-        val resolvedCondition = resolveCondition(preferredCondition, effectiveRain, hasStormSignal)
+        val hasClearSignal = contributions.any { it.forecast.condition == WeatherCondition.CLEAR }
+        val resolvedCondition = resolveCondition(preferredCondition, effectiveRain, hasStormSignal, hasClearSignal)
 
         val roundedMin = minTemp.roundToInt()
         val roundedMax = maxTemp.roundToInt()

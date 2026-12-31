@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.10.1] - 2026-12-31
+### Fixed
+- **Hierarquia monotônica de severidade e consenso diurno multi-modelo (`ForecastMerger` + `OpenMeteoSource`):**
+  - `OpenMeteoSource` agora solicita `weather_code` horário (`06h–17h`) e calcula a **mediana de severidade entre ECMWF, GFS e ICON**, impedindo que trovoadas noturnas (`18h–05h`) ou um único modelo outlier classifiquem o período diurno como `STORM` (`⛈️`).
+  - `ForecastMerger.resolveCondition` restringe `⛈️` (`STORM`) a `≥ 75%` de risco diurno; a faixa `45%–74%` exibe sempre `🌦️` (`SHOWERS`), impedindo que um dia de `74%` apareça mais severo (`⛈️`) que um dia de `76%`–`91%` (`🌧️`).
+- **Exibição de sol pleno (`☀️`) em dias secos (`CptecSource`, `CptecParser`, `ForecastMerger`):**
+  - Sigla `"ps"` (*predomínio de sol*) do CPTEC mapeada para `CLEAR` (`☀️`) ao lado de `"cl"`.
+  - Dias com risco diurno residual (`≤ 10%`, ex.: `M: 4% | T: 6%`) e sinal de céu aberto em qualquer fonte ativa promovem `PARTLY_CLOUDY` para `CLEAR` (`☀️`), preservando `☁️`/`🌫️`.
+- **Isolamento do rótulo de fontes e clique nos cards dos widgets (`WeatherWidgetProvider`, `SixDayWidgetProvider`, `MainActivity`):**
+  - Removido `compactSources` dos `AppWidgetProvider` e o default hardcoded `"Open-Meteo"` dos snapshots: o rodapé exibe diretamente o `sourcesLabel` resolvido pelo `ForecastAggregator` (e omite o sufixo quando o cache está vazio).
+  - Registrado `setPendingIntentTemplate` nos dois widgets para abrir a `MainActivity` diretamente na aba correspondente (`Fim de Semana` ou `Próximos 6 Dias`) ao tocar em um card.
+- **Fim de truncamento e padronização visual entre os dois widgets:**
+  - **Fim de Semana (`widget_list_row.xml`, `widget_city_card.xml`):** cabeçalho em `sans-serif-condensed` (`11.0sp` bold + padding horizontal `6dp`), eliminando reticências em nomes longos como `4. São Francisco de Paula` e `16. São José dos Ausentes`.
+  - **Próximos 6 Dias (`widget_six_day_card.xml`, `SixDayWidgetService`, `MainActivity`):** unificados o formato `M: XX% | T: YY%` (`7.3sp` `sans-serif-condensed` com `1.5dp` de folga lateral junto às divisórias) e a unidade `min°-max°C` (`9.3sp` `sans-serif-condensed`).
+
 ## [0.10.0] - 2026-12-31
 ### Changed
 - **Separação completa entre camada de previsão/merge e camada de apresentação (`forecast/`):**

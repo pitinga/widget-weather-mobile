@@ -10,8 +10,8 @@ android {
         applicationId = "br.com.pitinga.widgetweather"
         minSdk = 26
         targetSdk = 35
-        versionCode = 27
-        versionName = "0.10.0"
+        versionCode = 28
+        versionName = "0.10.1"
     }
 
     val ksPath = System.getenv("KEYSTORE_PATH")

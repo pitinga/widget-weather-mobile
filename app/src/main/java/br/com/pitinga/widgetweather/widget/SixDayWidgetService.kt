@@ -71,13 +71,13 @@ private class SixDayWidgetFactory(
                     val emoji = day.forecast.weatherEmoji.ifBlank { "🌤️" }
                     row.setTextViewText(labelId, day.shortLabel)
                     row.setTextViewText(iconId, emoji)
-                    row.setTextViewText(tempId, "${day.forecast.minTemp}°-${day.forecast.maxTemp}°")
-                    row.setTextViewText(rainId, day.forecast.rainPeriodCompact)
+                    row.setTextViewText(tempId, "${day.forecast.minTemp}°-${day.forecast.maxTemp}°C")
+                    row.setTextViewText(rainId, day.forecast.rainPeriodSingleLine)
                 } else {
                     row.setTextViewText(labelId, "--")
                     row.setTextViewText(iconId, "🌤️")
-                    row.setTextViewText(tempId, "--°")
-                    row.setTextViewText(rainId, "M:--% | T:--%")
+                    row.setTextViewText(tempId, "--°C")
+                    row.setTextViewText(rainId, "M: --% | T: --%")
                 }
             }
         } else {
@@ -88,8 +88,8 @@ private class SixDayWidgetFactory(
                 val (labelId, iconId, tempId, rainId) = DAY_IDS[i]
                 row.setTextViewText(labelId, "--")
                 row.setTextViewText(iconId, "🌤️")
-                row.setTextViewText(tempId, "--°")
-                row.setTextViewText(rainId, "M:--% | T:--%")
+                row.setTextViewText(tempId, "--°C")
+                row.setTextViewText(rainId, "M: --% | T: --%")
             }
         }
 

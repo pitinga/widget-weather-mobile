@@ -45,7 +45,7 @@ class OpenMeteoSource(
                 "?latitude=$lats" +
                 "&longitude=$lons" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-                "&hourly=precipitation_probability" +
+                "&hourly=precipitation_probability,weather_code" +
                 "&models=$models" +
                 "&timezone=America%2FSao_Paulo" +
                 "&forecast_days=$forecastDays"
@@ -84,7 +84,7 @@ class OpenMeteoSource(
                     val dailyRain = averageAcrossModels(daily, "precipitation_probability_max", idx)
                         ?.roundToInt()?.coerceIn(0, 100)
                     val periodRain = extractMorningAfternoonRain(cityObj, isoDate)
-                    val code = pickPreferredWeatherCode(daily, idx)
+                    val condition = resolveConsensusCondition(cityObj, daily, isoDate, idx)
 
                     dayMap[isoDate] = SourceDayForecast(
                         date = isoDate,
@@ -93,7 +93,7 @@ class OpenMeteoSource(
                         morningRainProbability = periodRain?.first,
                         afternoonRainProbability = periodRain?.second,
                         dailyRainProbability = dailyRain,
-                        condition = wmoCodeToCondition(code)
+                        condition = condition
                     )
                 }
                 result[city.cptecId] = dayMap
@@ -179,15 +179,83 @@ class OpenMeteoSource(
             } else null
         }
 
-        private fun pickPreferredWeatherCode(daily: JSONObject, idx: Int): Int {
+        /**
+         * Resolves Open-Meteo's weather condition using daytime hours (06h-17h) when available,
+         * taking the median severity across ECMWF/GFS/ICON so a single outlier model or
+         * nighttime thunderstorm cannot skew the daytime icon.
+         */
+        internal fun resolveConsensusCondition(
+            cityObj: JSONObject,
+            daily: JSONObject,
+            isoDate: String,
+            idx: Int
+        ): WeatherCondition {
+            extractDaytimeConditionsFromHourly(cityObj, isoDate)?.let { daytimeConditions ->
+                return medianCondition(daytimeConditions)
+            }
+            val dailyConditions = mutableListOf<WeatherCondition>()
             for (model in AUX_MODELS) {
                 val arr = daily.optJSONArray("weather_code_$model") ?: continue
                 if (idx < arr.length() && !arr.isNull(idx)) {
-                    return arr.optInt(idx, 0)
+                    dailyConditions.add(wmoCodeToCondition(arr.optInt(idx, 0)))
                 }
             }
-            val plain = daily.optJSONArray("weather_code") ?: return 0
-            return if (idx < plain.length() && !plain.isNull(idx)) plain.optInt(idx, 0) else 0
+            if (dailyConditions.isNotEmpty()) {
+                return medianCondition(dailyConditions)
+            }
+            val plain = daily.optJSONArray("weather_code") ?: return WeatherCondition.CLEAR
+            val code = if (idx < plain.length() && !plain.isNull(idx)) plain.optInt(idx, 0) else 0
+            return wmoCodeToCondition(code)
+        }
+
+        private fun extractDaytimeConditionsFromHourly(
+            cityObj: JSONObject,
+            isoDate: String
+        ): List<WeatherCondition>? {
+            val hourly = cityObj.optJSONObject("hourly") ?: return null
+            val timeArr = hourly.optJSONArray("time") ?: return null
+            val daytimeIndices = mutableListOf<Int>()
+            for (i in 0 until timeArr.length()) {
+                val ts = timeArr.optString(i, "")
+                if (ts.length >= 13 && ts.startsWith(isoDate)) {
+                    val hour = ts.substring(11, 13).toIntOrNull() ?: continue
+                    if (hour in 6..17) daytimeIndices.add(i)
+                }
+            }
+            if (daytimeIndices.isEmpty()) return null
+
+            val perModel = mutableListOf<WeatherCondition>()
+            for (model in AUX_MODELS) {
+                val arr = hourly.optJSONArray("weather_code_$model") ?: continue
+                var peakCondition: WeatherCondition? = null
+                for (i in daytimeIndices) {
+                    if (i < arr.length() && !arr.isNull(i)) {
+                        val cond = wmoCodeToCondition(arr.optInt(i, 0))
+                        if (peakCondition == null || cond.ordinal > peakCondition.ordinal) {
+                            peakCondition = cond
+                        }
+                    }
+                }
+                if (peakCondition != null) perModel.add(peakCondition)
+            }
+            if (perModel.isNotEmpty()) return perModel
+
+            val plain = hourly.optJSONArray("weather_code") ?: return null
+            var peakCondition: WeatherCondition? = null
+            for (i in daytimeIndices) {
+                if (i < plain.length() && !plain.isNull(i)) {
+                    val cond = wmoCodeToCondition(plain.optInt(i, 0))
+                    if (peakCondition == null || cond.ordinal > peakCondition.ordinal) {
+                        peakCondition = cond
+                    }
+                }
+            }
+            return peakCondition?.let { listOf(it) }
+        }
+
+        private fun medianCondition(conditions: List<WeatherCondition>): WeatherCondition {
+            val sorted = conditions.sortedBy { it.ordinal }
+            return sorted[(sorted.size - 1) / 2]
         }
     }
 }

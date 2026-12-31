@@ -115,13 +115,30 @@ class SixDayWidgetProvider : AppWidgetProvider() {
                     val fmt = SimpleDateFormat("HH:mm", Locale("pt", "BR"))
                     " • ${fmt.format(Date(updatedAtMillis))}"
                 } else ""
-                val sourcePart = compactSources(sourcesLabel)
+                val sourcePart = if (sourcesLabel.isNotBlank() && sourcesLabel != "—") {
+                    " • $sourcesLabel"
+                } else ""
                 root.setTextViewText(
                     R.id.tv_legend_dates,
-                    "$datePart • Chuva M: Manhã | T: Tarde$timePart • $sourcePart"
+                    "$datePart • Chuva M: Manhã | T: Tarde$timePart$sourcePart"
                 )
                 root.setTextViewText(R.id.btn_widget_refresh, "↻")
             }
+
+            val openAppIntent = Intent(context, br.com.pitinga.widgetweather.ui.MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(
+                    br.com.pitinga.widgetweather.ui.MainActivity.EXTRA_INITIAL_TAB,
+                    br.com.pitinga.widgetweather.model.WidgetListType.SIX_DAY.name
+                )
+            }
+            val openAppPending = PendingIntent.getActivity(
+                context,
+                11,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            root.setPendingIntentTemplate(R.id.widget_list, openAppPending)
 
             val refreshIntent = Intent(context, SixDayWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
@@ -136,11 +153,6 @@ class SixDayWidgetProvider : AppWidgetProvider() {
             root.setOnClickPendingIntent(R.id.legend_bar, refreshPending)
 
             appWidgetManager.updateAppWidget(appWidgetId, root)
-        }
-
-        private fun compactSources(label: String): String = when {
-            label.contains("CPTEC") || label.isBlank() -> "CPTEC+Multi"
-            else -> "Multi"
         }
     }
 }

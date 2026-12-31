@@ -79,14 +79,14 @@ data class WeatherSnapshot(
     val updatedAtMillis: Long,
     val forecasts: List<CityForecast>,
     val weekendDatesLabel: String = "",
-    val sourcesLabel: String = "Open-Meteo"
+    val sourcesLabel: String = ""
 )
 
 data class MultiDayWeatherSnapshot(
     val updatedAtMillis: Long,
     val forecasts: List<MultiDayCityForecast>,
     val dateRangeLabel: String = "",
-    val sourcesLabel: String = "Open-Meteo"
+    val sourcesLabel: String = ""
 )
 
 object DefaultCities {

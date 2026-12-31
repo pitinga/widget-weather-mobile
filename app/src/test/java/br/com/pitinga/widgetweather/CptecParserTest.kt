@@ -53,6 +53,7 @@ class CptecParserTest {
     @Test
     fun `conditionToEmoji maps CPTEC acronyms`() {
         assertEquals("☀️", CptecParser.conditionToEmoji("cl"))
+        assertEquals("☀️", CptecParser.conditionToEmoji("ps"))
         assertEquals("🌤️", CptecParser.conditionToEmoji("pn"))
         assertEquals("🌦️", CptecParser.conditionToEmoji("pc"))
         assertEquals("🌧️", CptecParser.conditionToEmoji("c"))

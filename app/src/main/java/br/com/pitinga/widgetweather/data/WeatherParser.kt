@@ -116,8 +116,9 @@ object WeatherParser {
             .firstOrNull { it.emoji == rawEmoji }
             ?: br.com.pitinga.widgetweather.forecast.WeatherCondition.PARTLY_CLOUDY
         val hasStorm = auxWeatherCode >= 95
+        val hasClear = auxWeatherCode == 0
         return br.com.pitinga.widgetweather.forecast.ForecastMerger
-            .resolveCondition(preferred, rainProbability, hasStorm)
+            .resolveCondition(preferred, rainProbability, hasStorm, hasClear)
             .emoji
     }
 

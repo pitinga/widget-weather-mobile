@@ -61,9 +61,9 @@ class CptecSource(
             "ec", "ci", "c", "cm", "ct", "ch" -> WeatherCondition.RAIN
             "t", "tr", "cv" -> WeatherCondition.STORM
             "pp", "pc", "pcm", "pct", "pnt", "pnm", "pt", "pm", "in", "np", "npp" -> WeatherCondition.SHOWERS
-            "pn", "ps", "vn", "cn", "pcn", "pnn" -> WeatherCondition.PARTLY_CLOUDY
+            "pn", "vn", "cn", "pcn", "pnn" -> WeatherCondition.PARTLY_CLOUDY
             "n", "e", "nv", "npt", "npm", "npn" -> WeatherCondition.CLOUDY
-            "cl" -> WeatherCondition.CLEAR
+            "cl", "ps" -> WeatherCondition.CLEAR
             else -> WeatherCondition.PARTLY_CLOUDY
         }
     }

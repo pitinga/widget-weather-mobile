@@ -134,9 +134,28 @@ class MainActivity : AppCompatActivity() {
         lastSignatureWeekend = signatureFor(WidgetListType.WEEKEND)
         lastSignatureSixDay = signatureFor(WidgetListType.SIX_DAY)
 
+        applyInitialTabFromIntent(intent)
         updateTabStyles()
         updateWidgetSummary()
         renderActiveFromCacheOrFetch()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val requested = intent.getStringExtra(EXTRA_INITIAL_TAB)
+            ?.let { name -> WidgetListType.entries.firstOrNull { it.name == name } }
+        if (requested != null && requested != activeTab) {
+            switchTab(requested)
+        }
+    }
+
+    private fun applyInitialTabFromIntent(sourceIntent: Intent?) {
+        val requested = sourceIntent?.getStringExtra(EXTRA_INITIAL_TAB)
+            ?.let { name -> WidgetListType.entries.firstOrNull { it.name == name } }
+        if (requested != null) {
+            activeTab = requested
+        }
     }
 
     override fun onResume() {
@@ -464,9 +483,9 @@ class MainActivity : AppCompatActivity() {
                     card.findViewById<TextView>(lblId).text = day.shortLabel
                     card.findViewById<TextView>(iconId).text = emoji
                     card.findViewById<TextView>(tempRain.first).text =
-                        "${day.forecast.minTemp}°-${day.forecast.maxTemp}°"
+                        "${day.forecast.minTemp}°-${day.forecast.maxTemp}°C"
                     card.findViewById<TextView>(tempRain.second).text =
-                        day.forecast.rainPeriodCompact
+                        day.forecast.rainPeriodSingleLine
                 }
             }
             gridContainer.addView(card)
@@ -480,4 +499,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        const val EXTRA_INITIAL_TAB = "extra_initial_tab"
+    }
 }

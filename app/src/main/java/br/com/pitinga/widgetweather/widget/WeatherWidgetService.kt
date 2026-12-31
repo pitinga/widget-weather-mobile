@@ -59,7 +59,7 @@ private class WeatherWidgetFactory(
         bindCard(row, isLeft = true, city = leftCity, forecast = leftCity?.let { forecastByNumber[it.number] })
         bindCard(row, isLeft = false, city = rightCity, forecast = rightCity?.let { forecastByNumber[it.number] })
 
-        // Fill-in intent triggers the root ListView PendingIntent template (refresh)
+        // Fill-in intent triggers the root ListView PendingIntent template (opens app)
         row.setOnClickFillInIntent(R.id.row_container, Intent())
         return row
     }

@@ -88,9 +88,9 @@ object CptecParser {
         "ec", "ci", "c", "cm", "ct", "ch" -> "🌧️"
         "t", "tr", "cv" -> "⛈️"
         "pp", "pc", "pcm", "pct", "pnt", "pnm", "pt", "pm", "in", "np", "npp" -> "🌦️"
-        "pn", "ps", "vn", "cn", "pcn", "pnn" -> "🌤️"
+        "pn", "vn", "cn", "pcn", "pnn" -> "🌤️"
         "n", "e", "nv", "npt", "npm", "npn" -> "☁️"
-        "cl" -> "☀️"
+        "cl", "ps" -> "☀️"
         else -> "🌤️"
     }
 
