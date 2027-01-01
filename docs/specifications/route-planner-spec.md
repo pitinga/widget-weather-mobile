@@ -17,8 +17,7 @@
 | Valhalla `trip.legs[*].shape` | Encoded Polyline **6** (`1e6`) | `PolylineCodec.decode(shape, 6)` |
 | OSRM URL waypoints | `{lon},{lat};{lon},{lat}` | String decimal `.` |
 | OSRM `geometry` (`geometries=polyline6`) | Encoded Polyline **6** (`1e6`) | `PolylineCodec.decode(shape, 6)` |
-| MapLibre `LatLng` | `(latitude, longitude)` | `LatLng(lat, lon)` |
-| MapLibre GeoJSON `Point` | `(longitude, latitude)` | `Point.fromLngLat(lon, lat)` |
+| MapLibre GL JS `LngLat` / GeoJSON `Point` | `[longitude, latitude]` | Array JSON `[lon, lat]` |
 
 ## 3. Fórmula Determinística de Pontuação Climática
 - **Chuva (`rainScore`, 0..100):** usa `peakRain = max(morningRainProbability, afternoonRainProbability)` (ou `rainProbability` quando `!hasRainProbability`), com penalidade linear `100 - peakRain * 1.15` (limitado `0..100`) e penalização extra por severidade (`STORM: -25`, `RAIN: -15`, `SHOWERS: -8`).
@@ -52,4 +51,5 @@
 - **OSRM público** (`https://router.project-osrm.org/route/v1/driving/`): fallback imediato caso Valhalla falhe, com auditoria geométrica ponto-segmento contra cidades bloqueadas.
 - **Haversine offline:** fallback final sempre disponível (fator rodoviário `1,28×`, velocidade média `58 km/h`).
 - **Cache em disco:** JSON em `cacheDir/route_geometry_cache/` com chave SHA-256 (waypoints + bloqueadas + `excludeUnpaved`), TTL de **7 dias** e limite de 50 arquivos.
-- **OpenFreeMap:** estilo padrão `https://tiles.openfreemap.org/styles/liberty` (alternativa escura `https://tiles.openfreemap.org/styles/fiord`), com atribuição obrigatória **`© OpenStreetMap • OpenFreeMap`** no mapa e na imagem exportada.
+- **OpenFreeMap + MapLibre GL JS 5.1.0:** renderizado em Android `WebView` endurecido (`allowFileAccess=false`, `allowContentAccess=false`, `MIXED_CONTENT_NEVER_ALLOW`, origem virtual `https://appassets.androidplatform.net/assets/maplibre/` com whitelist de 3 arquivos locais) e licença BSD-3-Clause embarcada em `assets/maplibre/LICENSE.txt`. Estilo padrão `https://tiles.openfreemap.org/styles/liberty` (alternativa escura `https://tiles.openfreemap.org/styles/fiord`), com atribuição obrigatória **`© OpenStreetMap • OpenFreeMap`** no mapa e na imagem exportada.
+  - **Motivo do pivô (vs. MapLibre Native AAR):** `repo.maven.apache.org` retornou `HTTP 429` no ambiente de build para `org.maplibre.gl:android-sdk-opengl:13.8.1`; o bundle offline MapLibre GL JS 5.1.0 entrega a mesma cartografia vetorial OpenFreeMap com zero novas dependências Gradle, compatibilidade universal API 26–36 e AAB muito menor.

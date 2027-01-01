@@ -34,64 +34,65 @@ Execução autônoma em marcos incrementais na branch **`develop`** (mantendo `m
 - **GOAL-000**: Contratos documentados em `docs/specifications/route-planner-spec.md` e plano indexado.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-001 | Criar `docs/plans/feature-weather-route-planner-1.1.0.md` e indexar em `docs/plans/README.md` | In progress | 2027-01-01 |
-| TASK-002 | Criar `docs/specifications/route-planner-spec.md` com contratos, fórmulas, fair-use e ordem de coordenadas | In progress | 2027-01-01 |
+| TASK-001 | Criar `docs/plans/feature-weather-route-planner-1.1.0.md` e indexar em `docs/plans/README.md` | Yes | 2027-01-01 |
+| TASK-002 | Criar `docs/specifications/route-planner-spec.md` com contratos, fórmulas, fair-use e ordem de coordenadas | Yes | 2027-01-01 |
 
 ### Phase 1 — Catálogo IBGE & Motor Geométrico (`route/` puro JVM)
 - **GOAL-001**: Descobrir municípios na região de 4 cidades com `< 35` candidatas balanceadas espacialmente e 100% testes verdes.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-003 | Gerar `app/src/main/assets/br_municipalities.csv` (~5.570 municípios IBGE) | In progress | 2027-01-01 |
-| TASK-004 | Criar `model/RouteModels.kt`, `route/GeoMath.kt`, `route/MunicipalityCatalog.kt` e testes JUnit | No | |
+| TASK-003 | Gerar `app/src/main/assets/br_municipalities.csv` (5.571 municípios IBGE, 238 KB) | Yes | 2027-01-01 |
+| TASK-004 | Criar `model/RouteModels.kt`, `route/GeoMath.kt`, `route/MunicipalityCatalog.kt` e testes JUnit | Yes | 2027-01-01 |
 
 ### Phase 2 — Pontuação Climática, Planejador, Resumo e Anti-Colisão (`route/` puro JVM)
 - **GOAL-002**: Gerar até 3 rotas ranqueadas por dia, *Melhor Janela* e layout anti-colisão em 8 direções, testados em JUnit.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-005 | Criar `RouteWeatherScorer`, `RoutePlanner`, `RouteSummaryFormatter`, `LabelPlacementSolver` e testes | No | |
+| TASK-005 | Criar `RouteWeatherScorer`, `RoutePlanner`, `RouteSummaryFormatter`, `LabelPlacementSolver` e testes | Yes | 2027-01-01 |
 
 ### Phase 3 — Roteamento Rodoviário Plugável, Cache e Repositório (`route/` + `data/`)
 - **GOAL-003**: Cadeia `Valhalla → OSRM → Haversine`, `PolylineCodec` (5/6), `RouteConfigStore`, `RouteGeometryCache` e `RouteRepository`.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-006 | Implementar providers, codec, cache, config store, repositório, backup rules e testes offline com fixtures | No | |
+| TASK-006 | Implementar providers, codec, cache, config store, repositório, backup rules e testes offline com fixtures | Yes | 2027-01-01 |
 
 ### Phase 4 — Tela de Configuração de Rota (`ui/route/`)
-- **GOAL-004**: Configuração intuitiva com busca offline nos 5.570 municípios e atalho discreto na `MainActivity`.
+- **GOAL-004**: Configuração intuitiva com busca offline nos 5.571 municípios e atalho discreto na `MainActivity`.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-007 | Adicionar entrada em `MainActivity`, criar `MunicipalityPickerDialog`, `RouteConfigActivity`, layouts XML e manifest | No | |
+| TASK-007 | Adicionar entrada em `MainActivity`, criar `MunicipalityPickerDialog`, `RouteConfigActivity`, layouts XML e manifest | Yes | 2027-01-01 |
 
 ### Phase 5 — Mapa Interativo MapLibre (`ui/route/`)
 - **GOAL-005**: Renderizar rodovia real, setas direcionais, pinos, cards climáticos clicáveis e toggle claro/escuro.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-008 | Adicionar `org.maplibre.gl:android-sdk-opengl:13.8.1`, regras R8, `RouteCardBitmapRenderer` e `RouteMapActivity` | No | |
+| TASK-008 | Embutir `maplibre-gl@5.1.0` em `WebView` endurecido (`route_map.html`), regras R8 `MapBridge` e `RouteMapActivity` | Yes | 2027-01-01 |
 
 ### Phase 6 — Exportação PNG, Navegação Externa, Docs e Verificação
 - **GOAL-006**: Compartilhamento via `FileProvider`, abertura no Google Maps, política de privacidade, `testDebugUnitTest`, `assembleDebug`, `bundleRelease` e `HANDOFF.md`.
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| TASK-009 | Implementar `RouteExportComposer`, `file_paths.xml`, `ExternalNavigationLauncher`, atualizar `PRIVACY_POLICY.md`, validar builds e `HANDOFF.md` | No | |
+| TASK-009 | Implementar `RouteExportComposer`, `file_paths.xml`, `ExternalNavigationLauncher`, atualizar `PRIVACY_POLICY.md`, validar builds e `HANDOFF.md` | Yes | 2027-01-01 |
 
 ## 3. Alternatives
-- **ALT-001**: `org.maplibre.gl:android-sdk-opengl:13.8.1` (OpenGL ES) escolhido em vez do artefato default Vulkan-only para garantir compatibilidade universal Android 8–16 na Play Store.
-- **ALT-002**: Cards climáticos em overlay nativo sincronizado com `mapLibreMap.projection.toScreenLocation` + `LabelPlacementSolver` em vez de `SymbolLayer` de texto para preservar emojis coloridos nítidos, clique direto e composição WYSIWYG no PNG exportado.
-- **ALT-003**: Triagem regional em lote via `OpenMeteoSource` (1 request) + mesclagem de cache CPTEC/Open-Meteo nas paradas já presentes nos widgets, evitando dezenas de requests XML por planejamento.
+- **ALT-001 (aplicada)**: `WebView` endurecido + bundle offline **`maplibre-gl@5.1.0`** (BSD-3-Clause) + OpenFreeMap Liberty/Fiord — adotado após `HTTP 429` do Maven Central no artefato `org.maplibre.gl:android-sdk-opengl:13.8.1`, entregando a mesma cartografia vetorial sem novas dependências Gradle e com AAB significativamente menor.
+- **ALT-002 (aplicada)**: Cards climáticos em overlay nativo sincronizado com `map.project([lon, lat])` + `LabelPlacementSolver` em vez de texto WebGL/SDF para preservar emojis coloridos nítidos, clique direto e composição WYSIWYG no PNG exportado.
+- **ALT-003 (aplicada)**: Triagem regional em lote via `OpenMeteoSource` (1 request) + mesclagem de cache CPTEC/Open-Meteo nas paradas já presentes nos widgets, evitando dezenas de requests XML por planejamento.
 
 ## 4. Dependencies
-- **DEP-001**: `org.maplibre.gl:android-sdk-opengl:13.8.1` (Maven Central, BSD-2-Clause).
+- **DEP-001**: Assets embarcados `app/src/main/assets/maplibre/` (`maplibre-gl@5.1.0`, BSD-3-Clause, com `LICENSE.txt` incluído). Zero novas dependências Maven/Gradle.
 - **DEP-002**: Dataset `br_municipalities.csv` derivado de dados públicos IBGE / `kelvins/municipios-brasileiros` (MIT).
 - **DEP-003**: Serviços comunitários sem chave: OpenFreeMap (`tiles.openfreemap.org`), Valhalla FOSSGIS (`valhalla1.openstreetmap.de`), OSRM (`router.project-osrm.org`).
 
 ## 5. Files
 - `docs/specifications/route-planner-spec.md`, `docs/plans/feature-weather-route-planner-1.1.0.md`, `docs/plans/README.md`
 - `app/src/main/assets/br_municipalities.csv`
+- `app/src/main/assets/maplibre/{route_map.html,maplibre-gl.js,maplibre-gl.css,LICENSE.txt}`
 - `app/src/main/java/br/com/pitinga/widgetweather/model/RouteModels.kt`
 - `app/src/main/java/br/com/pitinga/widgetweather/route/*.kt`
 - `app/src/main/java/br/com/pitinga/widgetweather/data/Route*.kt`
 - `app/src/main/java/br/com/pitinga/widgetweather/ui/route/*.kt`
-- `app/src/main/res/layout/activity_route_*.xml`, `app/src/main/res/xml/file_paths.xml`
+- `app/src/main/res/layout/activity_route_*.xml`, `app/src/main/res/drawable/bg_*_light.xml`, `app/src/main/res/xml/file_paths.xml`
 - `app/src/test/java/br/com/pitinga/widgetweather/route/*.kt`
 
 ## 6. Testing

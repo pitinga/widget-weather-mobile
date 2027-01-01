@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rota Clima Map</title>
+  <link rel="stylesheet" href="./maplibre-gl.css" />
+  <style>
+    html, body, #map {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+    .maplibregl-ctrl-logo {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="./maplibre-gl.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var STYLE_LIBERTY = 'https://tiles.openfreemap.org/styles/liberty';
+      var currentStyle = STYLE_LIBERTY;
+      var styleReady = false;
+      var lastPayload = null;
+      var pendingFit = null;
+      var projectScheduled = false;
+
+      var map = new maplibregl.Map({
+        container: 'map',
+        style: currentStyle,
+        center: [-51.0, -29.6],
+        zoom: 8,
+        preserveDrawingBuffer: true,
+        dragRotate: false,
+        pitchWithRotate: false,
+        attributionControl: false
+      });
+
+      function createArrowImageData() {
+        var size = 40;
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var pad = 9;
+        var mid = size / 2;
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(pad, pad);
+        ctx.lineTo(size - pad, mid);
+        ctx.lineTo(pad, size - pad);
+        ctx.strokeStyle = '#9A3412';
+        ctx.lineWidth = 8.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pad, pad);
+        ctx.lineTo(size - pad, mid);
+        ctx.lineTo(pad, size - pad);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4.6;
+        ctx.stroke();
+
+        return ctx.getImageData(0, 0, size, size);
+      }
+
+      function createStopPinImageData(isOriginOrDest) {
+        var w = 52;
+        var h = 64;
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        var cx = w / 2;
+        var cy = 24;
+        var r = 18;
+
+        var fill = isOriginOrDest ? '#16A34A' : '#F97316';
+        var border = isOriginOrDest ? '#14532D' : '#9A3412';
+
+        function drawDrop(scale, yShift, color) {
+          ctx.save();
+          ctx.translate(cx, cy + yShift);
+          ctx.scale(scale, scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, r, Math.PI * 0.18, Math.PI * 0.82, true);
+          ctx.lineTo(0, h - cy - 4);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawDrop(1.0, 0, border);
+        drawDrop(0.84, -1, fill);
+
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+
+        return ctx.getImageData(0, 0, w, h);
+      }
+
+      function createBlockedImageData() {
+        var size = 44;
+        var canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        var ctx = canvas.getContext('2d');
+        var c = size / 2;
+        var r = 16;
+
+        ctx.beginPath();
+        ctx.arc(c, c, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#DC2626';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(c - 7, c - 7);
+        ctx.lineTo(c + 7, c + 7);
+        ctx.moveTo(c + 7, c - 7);
+        ctx.lineTo(c - 7, c + 7);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        return ctx.getImageData(0, 0, size, size);
+      }
+
+      function emptyCollection() {
+        return { type: 'FeatureCollection', features: [] };
+      }
+
+      function addCustomLayers() {
+        if (!map.hasImage('img_route_arrow')) {
+          map.addImage('img_route_arrow', createArrowImageData(), { pixelRatio: 2 });
+        }
+        if (!map.hasImage('img_pin_stop')) {
+          map.addImage('img_pin_stop', createStopPinImageData(false), { pixelRatio: 2 });
+        }
+        if (!map.hasImage('img_pin_origin')) {
+          map.addImage('img_pin_origin', createStopPinImageData(true), { pixelRatio: 2 });
+        }
+        if (!map.hasImage('img_blocked')) {
+          map.addImage('img_blocked', createBlockedImageData(), { pixelRatio: 2 });
+        }
+
+        if (!map.getSource('src_region')) {
+          map.addSource('src_region', { type: 'geojson', data: emptyCollection() });
+        }
+        if (!map.getSource('src_route_line')) {
+          map.addSource('src_route_line', { type: 'geojson', data: emptyCollection() });
+        }
+        if (!map.getSource('src_stops')) {
+          map.addSource('src_stops', { type: 'geojson', data: emptyCollection() });
+        }
+        if (!map.getSource('src_blocked')) {
+          map.addSource('src_blocked', { type: 'geojson', data: emptyCollection() });
+        }
+
+        map.addLayer({
+          id: 'layer_region_fill',
+          type: 'fill',
+          source: 'src_region',
+          paint: { 'fill-color': '#2563EB', 'fill-opacity': 0.06 }
+        });
+        map.addLayer({
+          id: 'layer_region_line',
+          type: 'line',
+          source: 'src_region',
+          paint: {
+            'line-color': '#3B82F6',
+            'line-width': 1.5,
+            'line-dasharray': [4, 4]
+          }
+        });
+        map.addLayer({
+          id: 'layer_route_casing',
+          type: 'line',
+          source: 'src_route_line',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#9A3412', 'line-width': 7.5 }
+        });
+        map.addLayer({
+          id: 'layer_route_main',
+          type: 'line',
+          source: 'src_route_line',
+          layout: { 'line-cap': 'round', 'line-join': 'round' },
+          paint: { 'line-color': '#F97316', 'line-width': 4.5 }
+        });
+        map.addLayer({
+          id: 'layer_route_arrows',
+          type: 'symbol',
+          source: 'src_route_line',
+          layout: {
+            'symbol-placement': 'line',
+            'symbol-spacing': 95,
+            'icon-image': 'img_route_arrow',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            'icon-size': 0.95
+          }
+        });
+        map.addLayer({
+          id: 'layer_blocked',
+          type: 'symbol',
+          source: 'src_blocked',
+          layout: {
+            'icon-image': 'img_blocked',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            'icon-size': 0.9
+          }
+        });
+        map.addLayer({
+          id: 'layer_stops',
+          type: 'symbol',
+          source: 'src_stops',
+          layout: {
+            'icon-image': ['get', 'icon'],
+            'icon-anchor': 'bottom',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true,
+            'icon-size': 1.0
+          }
+        });
+      }
+
+      function applyPayload(payload) {
+        if (!styleReady || !payload) return;
+
+        var region = payload.region || [];
+        var regionSrc = map.getSource('src_region');
+        if (regionSrc) {
+          if (region.length >= 3) {
+            var ring = region.slice();
+            ring.push(region[0]);
+            regionSrc.setData({
+              type: 'FeatureCollection',
+              features: [{
+                type: 'Feature',
+                geometry: { type: 'Polygon', coordinates: [ring] },
+                properties: {}
+              }]
+            });
+          } else {
+            regionSrc.setData(emptyCollection());
+          }
+        }
+
+        var routeCoords = payload.route || [];
+        var routeSrc = map.getSource('src_route_line');
+        if (routeSrc) {
+          if (routeCoords.length >= 2) {
+            routeSrc.setData({
+              type: 'FeatureCollection',
+              features: [{
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates: routeCoords },
+                properties: {}
+              }]
+            });
+          } else {
+            routeSrc.setData(emptyCollection());
+          }
+        }
+
+        var stops = payload.stops || [];
+        var stopsSrc = map.getSource('src_stops');
+        if (stopsSrc) {
+          stopsSrc.setData({
+            type: 'FeatureCollection',
+            features: stops.map(function (s) {
+              return {
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
+                properties: {
+                  id: String(s.id),
+                  icon: s.isEndpoint ? 'img_pin_origin' : 'img_pin_stop'
+                }
+              };
+            })
+          });
+        }
+
+        var blocked = payload.blocked || [];
+        var blockedSrc = map.getSource('src_blocked');
+        if (blockedSrc) {
+          blockedSrc.setData({
+            type: 'FeatureCollection',
+            features: blocked.map(function (b) {
+              return {
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [b[0], b[1]] },
+                properties: {}
+              };
+            })
+          });
+        }
+
+        if (payload.fitBounds && routeCoords.length >= 2) {
+          window.fitToRoute(
+            payload.padTop || 140,
+            payload.padBottom || 180,
+            payload.padSide || 48
+          );
+        } else if (pendingFit && routeCoords.length >= 2) {
+          window.fitToRoute(pendingFit.top, pendingFit.bottom, pendingFit.side);
+          pendingFit = null;
+        }
+        scheduleProject();
+      }
+
+      function emitProjectedPoints() {
+        projectScheduled = false;
+        if (!styleReady || !lastPayload) return;
+        if (!window.AndroidBridge || !window.AndroidBridge.onProjectedPoints) return;
+
+        var stops = lastPayload.stops || [];
+        var projectedStops = stops.map(function (s) {
+          var p = map.project([s.lon, s.lat]);
+          return { id: String(s.id), x: p.x, y: p.y };
+        });
+
+        var routeCoords = lastPayload.route || [];
+        var step = Math.max(1, Math.floor(routeCoords.length / 80));
+        var projectedRoute = [];
+        for (var i = 0; i < routeCoords.length; i += step) {
+          var rp = map.project(routeCoords[i]);
+          projectedRoute.push([Math.round(rp.x * 10) / 10, Math.round(rp.y * 10) / 10]);
+        }
+
+        window.AndroidBridge.onProjectedPoints(JSON.stringify({
+          stops: projectedStops,
+          route: projectedRoute
+        }));
+      }
+
+      function scheduleProject() {
+        if (projectScheduled) return;
+        projectScheduled = true;
+        window.requestAnimationFrame(emitProjectedPoints);
+      }
+
+      map.on('style.load', function () {
+        addCustomLayers();
+        styleReady = true;
+        if (lastPayload) {
+          applyPayload(lastPayload);
+        }
+        if (window.AndroidBridge && window.AndroidBridge.onMapReady) {
+          window.AndroidBridge.onMapReady();
+        }
+      });
+
+      map.on('move', scheduleProject);
+      map.on('zoom', scheduleProject);
+      map.on('idle', scheduleProject);
+      map.on('resize', scheduleProject);
+
+      window.setBasemapStyle = function (styleUrl) {
+        if (!styleUrl || styleUrl === currentStyle) return;
+        currentStyle = styleUrl;
+        styleReady = false;
+        map.setStyle(styleUrl);
+      };
+
+      window.renderRouteData = function (payload) {
+        lastPayload = payload;
+        if (styleReady) {
+          applyPayload(payload);
+        }
+      };
+
+      window.fitToRoute = function (padTop, padBottom, padSide) {
+        if (!lastPayload || !lastPayload.route || lastPayload.route.length < 2) {
+          pendingFit = { top: padTop, bottom: padBottom, side: padSide };
+          return;
+        }
+        var bounds = new maplibregl.LngLatBounds();
+        for (var i = 0; i < lastPayload.route.length; i++) {
+          bounds.extend(lastPayload.route[i]);
+        }
+        map.fitBounds(bounds, {
+          padding: {
+            top: padTop || 140,
+            bottom: padBottom || 180,
+            left: padSide || 48,
+            right: padSide || 48
+          },
+          duration: 450
+        });
+      };
+
+      window.requestSnapshot = function () {
+        try {
+          map.triggerRepaint();
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              var dataUrl = map.getCanvas().toDataURL('image/png');
+              if (window.AndroidBridge && window.AndroidBridge.onSnapshotReady) {
+                window.AndroidBridge.onSnapshotReady(dataUrl);
+              }
+            });
+          });
+        } catch (err) {
+          if (window.AndroidBridge && window.AndroidBridge.onSnapshotError) {
+            window.AndroidBridge.onSnapshotError(String(err));
+          }
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
