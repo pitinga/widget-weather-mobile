@@ -28,6 +28,14 @@
             android:name=".ui.CitiesActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.route.RouteConfigActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.route.RouteMapActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".widget.WeatherWidgetProvider"
             android:exported="true"

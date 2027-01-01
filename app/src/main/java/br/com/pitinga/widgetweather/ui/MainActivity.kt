@@ -108,6 +108,10 @@ class MainActivity : AppCompatActivity() {
         tabWeekend.setOnClickListener { switchTab(WidgetListType.WEEKEND) }
         tabSixDay.setOnClickListener { switchTab(WidgetListType.SIX_DAY) }
 
+        findViewById<Button>(R.id.btn_plan_routes).setOnClickListener {
+            startActivity(Intent(this, br.com.pitinga.widgetweather.ui.route.RouteConfigActivity::class.java))
+        }
+
         findViewById<Button>(R.id.btn_help).setOnClickListener {
             showHelpDialog()
         }

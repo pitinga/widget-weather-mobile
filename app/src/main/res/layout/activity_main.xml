@@ -68,10 +68,27 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btn_plan_routes"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:backgroundTint="@color/surface_container_high"
+            android:contentDescription="Planejar rota climática"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:text="🗺️ Rotas"
+            android:textAllCaps="false"
+            android:textColor="@color/on_surface"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btn_help"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:background="@drawable/bg_refresh_btn"
             android:contentDescription="Ajuda"
             android:minWidth="48dp"
