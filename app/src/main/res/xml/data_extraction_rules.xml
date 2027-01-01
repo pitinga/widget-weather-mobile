@@ -3,11 +3,13 @@
     <cloud-backup>
         <include domain="sharedpref" path="cities_prefs.xml" />
         <include domain="sharedpref" path="weather_sync_prefs.xml" />
+        <include domain="sharedpref" path="route_config_prefs.xml" />
         <exclude domain="sharedpref" path="weather_cache.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="cities_prefs.xml" />
         <include domain="sharedpref" path="weather_sync_prefs.xml" />
+        <include domain="sharedpref" path="route_config_prefs.xml" />
         <exclude domain="sharedpref" path="weather_cache.xml" />
     </device-transfer>
 </data-extraction-rules>

@@ -2,5 +2,6 @@
 <full-backup-content>
     <include domain="sharedpref" path="cities_prefs.xml" />
     <include domain="sharedpref" path="weather_sync_prefs.xml" />
+    <include domain="sharedpref" path="route_config_prefs.xml" />
     <exclude domain="sharedpref" path="weather_cache.xml" />
 </full-backup-content>
