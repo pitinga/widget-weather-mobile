@@ -2,7 +2,7 @@
 
 [![Android APK Build](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml/badge.svg)](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml)
 [![Latest Release](https://img.shields.io/github/v/release/pitinga/widget-weather-mobile?label=release)](https://github.com/pitinga/widget-weather-mobile/releases/latest)
-[![Android API](https://img.shields.io/badge/Android-API%2026%E2%80%9335-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![Android API](https://img.shields.io/badge/Android-API%2026%E2%80%9336-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
 [![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
 
 Aplicativo Android nativo (**Kotlin** + `AppWidgetProvider` + `RemoteViewsService` + `WorkManager`) com **dois widgets de previsão do tempo independentes e roláveis**, sem depender de KWGT ou chaves de API pagas.
@@ -26,11 +26,11 @@ Otimizado para telas AMOLED 20:9 (**Motorola Edge 30**, `1080 × 2400`) e totalm
   </tr>
 </table>
 
-> *Nota:* a captura do widget **Próximos 6 Dias** acima foi tirada na série `v0.11.x` antes do empilhamento da chuva; na **`v1.0.0`**, os dois widgets exibem `Manhã: XX%` e `Tarde: YY%` empilhados e o ajuste lateral do cabeçalho para nomes longos como `São Francisco de Paula`.
+> *Nota:* a captura do widget **Próximos 6 Dias** acima foi tirada na série `v0.11.x` antes do empilhamento da chuva; a partir da **`v1.0.0`**, os dois widgets exibem `Manhã: XX%` e `Tarde: YY%` empilhados e o ajuste lateral do cabeçalho para nomes longos como `São Francisco de Paula`.
 
 ---
 
-## Principais funcionalidades (`v1.0.0`)
+## Principais funcionalidades (`v1.0.1`)
 
 ### 1. Dois widgets nativos independentes com rolagem
 | Widget | Layout | Capacidade visível sem rolar | Destaque |
@@ -57,22 +57,26 @@ Otimizado para telas AMOLED 20:9 (**Motorola Edge 30**, `1080 × 2400`) e totalm
 ### 3. Gerenciador (`MainActivity` + `CitiesActivity`)
 - **Fluxo único sem confusão:** a aba escolhida na tela principal (**Fim de Semana** ou **Próximos 6 Dias**) controla estritamente todas as ações abaixo dela (`Editar cidades`, `Atualizar`, `+ Na tela inicial`).
 - **Listas de cidades 100% separadas:** busque qualquer município brasileiro na base oficial do **CPTEC**, adicione com geocodificação automática, reordene arrastando o ícone **`☰`**, remova com barra inline de **`Desfazer`** (Undo) e veja a dobra de visibilidade do widget (`↑ Visíveis sem rolar • ↓ Aparecem ao rolar`).
-- **Versão instalada visível** no topo e no rodapé (`v1.0.0`) + **intervalo de atualização automática configurável** (`15 min`, `30 min`, `1 hora`, `2 horas`, `6 horas` ou `Somente manual`).
+- **Versão instalada visível** no topo e no rodapé (`v1.0.1`) + **intervalo de atualização automática configurável** (`15 min`, `30 min`, `1 hora`, `2 horas`, `6 horas` ou `Somente manual`).
 - **Material 3 / Ergonomia / Acessibilidade (WCAG 2.2 AA):** suporte nativo a **Edge-to-Edge** (`WindowInsets` + `ime`), alvos de toque `≥ 48 dp`, `LiveRegion`, `contentDescription`, barra de carregamento linear e aviso offline não-bloqueante com **`Tentar novamente`**.
 
 ---
 
 ## Como baixar e instalar o APK
 
-1. Acesse a [última Release (`v1.0.0`)](https://github.com/pitinga/widget-weather-mobile/releases/latest) ou a aba [Actions](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml) e baixe o arquivo assinado **`rota-clima-rs-v1.0.0.apk`** diretamente (sem `.zip`).
+1. Acesse a [última Release (`v1.0.0`)](https://github.com/pitinga/widget-weather-mobile/releases/latest) ou a aba [Actions](https://github.com/pitinga/widget-weather-mobile/actions/workflows/android-apk.yml) e baixe o arquivo assinado **`rota-clima-rs-vX.Y.Z.apk`** diretamente (sem `.zip`).
 2. Instale no Android. Desde a `v0.3.0`, os builds do CI usam **assinatura persistente** via GitHub Secrets — novas versões atualizam por cima **sem precisar desinstalar** e preservando suas listas de cidades.
+
+### Publicação na Google Play Store (AAB)
+- O workflow [`.github/workflows/android-play-aab.yml`](.github/workflows/android-play-aab.yml) gera e valida (`jarsigner -verify -strict`) o **`.aab` assinado** (`targetSdk 36`, R8 + `mapping.txt`), com upload manual opcional para a Play Store via `workflow_dispatch`.
+- Consulte o guia completo em [docs/guides/play-store-publishing.md](docs/guides/play-store-publishing.md) e a política pública em [PRIVACY_POLICY.md](PRIVACY_POLICY.md).
 
 ---
 
 ## Stack & Arquitetura
 
 - **Build & Toolchain:** Gradle **9.9.4** (Wrapper `./gradlew`) • Android Gradle Plugin **9.5.3** (Kotlin integrado) • **JDK 21 LTS**
-- **Android SDK:** `minSdk 26` • `compileSdk / targetSdk 35` • Build Tools `36.0.0`
+- **Android SDK:** `minSdk 26` • `compileSdk / targetSdk 36` *(Android 16)* • Build Tools `36.0.0`
 - **Bibliotecas:** `androidx.core:core-ktx`, `androidx.appcompat`, `androidx.recyclerview`, `androidx.work:work-runtime-ktx`, `kotlinx-coroutines-android`, `junit`
 
 A camada de apresentação (`ui/` e `widget/`) é isolada da busca, parsing e merge (`forecast/`):
@@ -94,19 +98,22 @@ app/src/main/java/br/com/pitinga/widgetweather/
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
+./gradlew bundleRelease
 ```
 
 - Os **30 testes unitários** (`CptecParserTest`: 5, `ForecastMergerTest`: 9, `WeatherParserTest`: 16) validam parsing XML do CPTEC, consenso diurno multi-modelo, fallback sem chuva numérica, deduplicação de lote, cache resolvido, formatação empilhada `Manhã:`/`Tarde:`, modo domingo e previsão de 6 dias.
 - A verificação de fronteira garante que `widget/` e `ui/` não referenciam parsers, fontes nem `widgetweather.forecast.*`.
-- O APK local é gerado em `app/build/outputs/apk/debug/app-debug.apk` *(sem a assinatura persistente do CI)*.
-- No GitHub Actions, o workflow [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) roda os testes e publica o APK assinado e versionado (`rota-clima-rs-v<versão>.apk`).
+- O APK local é gerado em `app/build/outputs/apk/debug/app-debug.apk` e o AAB em `app/build/outputs/bundle/release/app-release.aab` *(sem a assinatura persistente do CI)*.
+- No GitHub Actions, [`.github/workflows/android-apk.yml`](.github/workflows/android-apk.yml) publica o APK versionado (`rota-clima-rs-v<versão>.apk`) e [`.github/workflows/android-play-aab.yml`](.github/workflows/android-play-aab.yml) gera o AAB assinado + `mapping.txt` para a Play Store.
 
 ---
 
 ## Documentação e governança
 
-- [CHANGELOG.md](CHANGELOG.md) — histórico completo de versões (`v0.1.0` → `v1.0.0`)
+- [CHANGELOG.md](CHANGELOG.md) — histórico completo de versões (`v0.1.0` → `v1.0.1`)
 - [ROADMAP.md](ROADMAP.md) — fases concluídas e próximas evoluções
 - [HANDOFF.md](HANDOFF.md) — checkpoint técnico atual
 - [AGENTS.md](AGENTS.md) — regras de engenharia e governança do repositório
+- [PRIVACY_POLICY.md](PRIVACY_POLICY.md) — política de privacidade (PT-BR / EN)
+- [docs/guides/play-store-publishing.md](docs/guides/play-store-publishing.md) — checklist e guia de publicação na Google Play Store
 - [docs/guides/ai-screenshot-review-guide.md](docs/guides/ai-screenshot-review-guide.md) — guia de auditoria visual por IA

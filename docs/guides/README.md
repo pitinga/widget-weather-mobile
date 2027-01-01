@@ -4,3 +4,4 @@ Armazene procedimentos verificáveis de setup, uso, desenvolvimento, operação 
 
 ## Guias disponíveis
 - [ai-screenshot-review-guide.md](ai-screenshot-review-guide.md) — Instruções e checklist exaustivo para outra IA auditar capturas de tela dos widgets e telas do Rota Clima RS.
+- [play-store-publishing.md](play-store-publishing.md) — Checklist completo de publicação na Google Play Store, AAB assinado, Data Safety e upload via GitHub Actions.

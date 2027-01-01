@@ -1,0 +1,5 @@
+Versão 1.0.1 — Pronta para o Google Play:
+• Atualizado para Android 16 (API 36) com otimização R8 e regras seguras de backup.
+• Dois widgets independentes: Fim de Semana (até 16 cidades) e Próximos 6 Dias (7 cidades).
+• Cards com borda sobreposta, Manhã/Tarde empilhados e leitura refinada.
+• Previsão multi-fonte (CPTEC/INPE + Open-Meteo ECMWF/GFS/ICON) com busca unificada e cache offline.

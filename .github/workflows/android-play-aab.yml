@@ -1,0 +1,180 @@
+name: Android Play Store AAB
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_to_play:
+        description: 'Publicar no Google Play Console (requer secret PLAY_SERVICE_ACCOUNT_JSON)'
+        type: boolean
+        required: false
+        default: false
+      play_track:
+        description: 'Faixa de distribuição no Google Play'
+        type: choice
+        required: false
+        default: internal
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      release_status:
+        description: 'Status da release no Google Play'
+        type: choice
+        required: false
+        default: draft
+        options:
+          - draft
+          - completed
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-play-aab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-aab:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 21 (LTS)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Decode release/upload keystore
+        env:
+          PLAY_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD }}
+          PLAY_UPLOAD_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
+          PLAY_UPLOAD_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$PLAY_UPLOAD_KEYSTORE_BASE64" ]; then
+            KS_B64="$PLAY_UPLOAD_KEYSTORE_BASE64"
+            KS_PASS="$PLAY_UPLOAD_KEYSTORE_PASSWORD"
+            KS_ALIAS="$PLAY_UPLOAD_KEY_ALIAS"
+            KEY_PASS="$PLAY_UPLOAD_KEY_PASSWORD"
+            echo "Usando keystore dedicada de upload do Google Play (PLAY_UPLOAD_KEYSTORE_*)."
+          elif [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KS_B64="$ANDROID_KEYSTORE_BASE64"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KS_ALIAS="$ANDROID_KEY_ALIAS"
+            KEY_PASS="$ANDROID_KEY_PASSWORD"
+            echo "Usando keystore persistente existente (ANDROID_KEYSTORE_*)."
+          else
+            echo "::error::Nenhuma keystore configurada. Defina PLAY_UPLOAD_KEYSTORE_* ou ANDROID_KEYSTORE_* nos GitHub Secrets."
+            exit 1
+          fi
+
+          if [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Secrets de senha/alias da keystore incompletos."
+            exit 1
+          fi
+
+          KEYSTORE_FILE="${{ runner.temp }}/release.jks"
+          echo "$KS_B64" | base64 --decode > "$KEYSTORE_FILE"
+          chmod 600 "$KEYSTORE_FILE"
+          echo "RELEASE_KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build signed Release AAB
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEYSTORE_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS || secrets.ANDROID_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD || secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Verify AAB signature and package versioned artifacts
+        run: |
+          AAB_SRC="app/build/outputs/bundle/release/app-release.aab"
+          MAPPING_SRC="app/build/outputs/mapping/release/mapping.txt"
+
+          if [ ! -f "$AAB_SRC" ]; then
+            echo "::error::AAB não encontrado em $AAB_SRC"
+            exit 1
+          fi
+
+          jarsigner -verify -strict "$AAB_SRC"
+
+          APP_VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          VERSION_CODE=$(grep -E 'versionCode\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/[^0-9]*([0-9]+).*/\1/')
+          AAB_NAME="rota-clima-rs-v${APP_VERSION}-vc${VERSION_CODE}.aab"
+          MAPPING_NAME="rota-clima-rs-v${APP_VERSION}-vc${VERSION_CODE}-mapping.txt"
+
+          cp "$AAB_SRC" "$AAB_NAME"
+          if [ -f "$MAPPING_SRC" ]; then
+            cp "$MAPPING_SRC" "$MAPPING_NAME"
+          else
+            echo "::error::Arquivo de mapeamento R8 não encontrado em $MAPPING_SRC"
+            exit 1
+          fi
+
+          {
+            echo "APP_VERSION=${APP_VERSION}"
+            echo "VERSION_CODE=${VERSION_CODE}"
+            echo "AAB_NAME=${AAB_NAME}"
+            echo "MAPPING_NAME=${MAPPING_NAME}"
+          } >> "$GITHUB_ENV"
+
+          ls -lh "$AAB_NAME" "$MAPPING_NAME"
+
+      - name: Upload signed AAB artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.AAB_NAME }}
+          path: ${{ env.AAB_NAME }}
+          archive: false
+          retention-days: 90
+
+      - name: Upload R8 mapping.txt artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.MAPPING_NAME }}
+          path: ${{ env.MAPPING_NAME }}
+          archive: false
+          retention-days: 90
+
+      - name: Validate Google Play service account secret
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_to_play == true
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Secret PLAY_SERVICE_ACCOUNT_JSON não configurado. Consulte docs/guides/play-store-publishing.md."
+            exit 1
+          fi
+
+      - name: Publish AAB to Google Play Console
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_to_play == true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: br.com.pitinga.widgetweather
+          releaseFiles: ${{ env.AAB_NAME }}
+          mappingFile: ${{ env.MAPPING_NAME }}
+          whatsNewDirectory: distribution/whatsnew
+          tracks: ${{ inputs.play_track }}
+          status: ${{ inputs.release_status }}
+          releaseName: v${{ env.APP_VERSION }} (${{ env.VERSION_CODE }})
+
+      - name: Clean up temporary keystore
+        if: always()
+        run: rm -f "${{ runner.temp }}/release.jks"

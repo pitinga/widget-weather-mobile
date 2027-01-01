@@ -1,7 +1,7 @@
 # Guia de Revisão de Capturas de Tela para IA — Rota Clima RS
 
 > **Uso:** Envie este documento junto com as capturas de tela (widgets **Fim de Semana**, **Próximos 6 Dias** e/ou telas do app **Rota Clima RS**) para outra IA executar uma auditoria exaustiva, célula por célula, encontrando erros de dados, lógica, layout e consistência.
-> **Referência de regras:** `v1.0.0` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
+> **Referência de regras:** `v1.0.1` • Dispositivo-alvo: Motorola Edge 30 (`1080×2400`, tema AMOLED escuro).
 
 ---
 

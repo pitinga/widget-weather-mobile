@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.1] - 2026-12-31
+### Added
+- **Workflow de AAB para a Google Play Store (`.github/workflows/android-play-aab.yml`):**
+  - Disparado em tags `v*` ou manualmente (`workflow_dispatch`), com `publish_to_play` (`default: false`), `play_track` (`internal` por padrão) e `release_status` (`draft` por padrão).
+  - Usa keystore dedicada `PLAY_UPLOAD_KEYSTORE_*` se configurada, com fallback automático para `ANDROID_KEYSTORE_*`; falha imediatamente se ausente (nunca gera `.aab` sem assinatura).
+  - Roda testes unitários, compila `bundleRelease`, valida a assinatura com `jarsigner -verify -strict`, publica os artefatos versionados (`rota-clima-rs-v<versão>-vc<versionCode>.aab` e `-mapping.txt`) por 90 dias e suporta upload via `r0adkll/upload-google-play@v1.1.5` (pinado por SHA).
+- **Kit completo de publicação na Play Store:**
+  - `PRIVACY_POLICY.md` (PT-BR e resumo EN)
+  - `distribution/whatsnew/whatsnew-pt-BR` (≤ 500 caracteres)
+  - `docs/play-store/ic_launcher_512.png` (`512×512`) e `docs/play-store/feature-graphic-1024x500.png` (`1024×500`)
+  - `docs/guides/play-store-publishing.md` (checklist, textos prontos da ficha, respostas de *Data Safety*, primeiro envio manual e setup de Service Account), indexado em `docs/guides/README.md`.
+
+### Changed
+- **Conformidade Google Play 2026 e endurecimento de release (`app/build.gradle.kts`, `app/proguard-rules.pro`, `AndroidManifest.xml`, `backup_rules.xml`, `data_extraction_rules.xml`):**
+  - `compileSdk` e `targetSdk` atualizados para **`36`** (Android 16), `versionCode = 34`, `versionName = "1.0.1"`.
+  - Habilitados `isMinifyEnabled = true`, `isShrinkResources = true` e `isDebuggable = false` no build `release`, com regras R8 preservando `SourceFile,LineNumberTable`, `WeatherWorker` e `widget.**`.
+  - Adicionados `android:usesCleartextTraffic="false"`, `backup_rules.xml` e `data_extraction_rules.xml` (preservando `cities_prefs.xml` e `weather_sync_prefs.xml` e excluindo `weather_cache.xml`).
+  - Atualizados `activity_main.xml`, `SourceHttpClient.kt`, `README.md`, `ROADMAP.md` e `docs/guides/ai-screenshot-review-guide.md`.
+
 ## [1.0.0] - 2026-12-31
 ### Released
 - **Fechamento da versão `1.0.0` (`versionCode = 33`)** consolidando toda a evolução desde a `v0.8.2`:
